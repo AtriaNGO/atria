@@ -39,7 +39,7 @@ export function OnboardingPage() {
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined} style={{ flex: 1 }}>
             <div className="at-bar" role="progressbar" aria-label={`${t.onboarding.progress}: ${i + 1}`} aria-valuemin={0} aria-valuemax={1} aria-valuenow={i <= step ? 1 : 0}><span style={{ width: i <= step ? "100%" : "0" }} /></div>
-            <div className="at-meta"><span>{i + 1}. {s}</span></div>
+            <div className="muted">{i + 1}. {s}</div>
           </li>
         ))}
       </ol>

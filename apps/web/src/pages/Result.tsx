@@ -50,7 +50,7 @@ export function ResultPage() {
           {preview.length === 0 ? <p>{r.previewEmpty}</p> : (
             <ul className="plain">
               {preview.map((e, i) => (
-                <li key={i}><span className="mono">{r.debit} {e.debit}</span> / <span className="mono">{r.credit} {e.credit}</span> · <span className="mono">{formatMoney(e.amount)}</span></li>
+                <li key={i}>{r.debit} <span className="mono">{e.debit}</span> / {r.credit} <span className="mono">{e.credit}</span> · <span className="mono">{formatMoney(e.amount)}</span></li>
               ))}
             </ul>
           )}

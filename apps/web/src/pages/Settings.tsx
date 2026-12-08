@@ -34,7 +34,7 @@ export function SettingsPage() {
       <Card>
         <h3>{t.settings.org}</h3>
         <Field label={t.onboarding.name} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name.trim() !== org.name && updateOrg({ name: name.trim() })} />
-        <p>{t.onboarding.regime}: <Badge>{org.regime === "full" ? t.onboarding.full : t.onboarding.uepik}</Badge> · {t.onboarding.year}: <span className="num">{org.fiscalYear}</span></p>
+        <p>{t.onboarding.regime}: <strong>{org.regime === "full" ? t.onboarding.full : t.onboarding.uepik}</strong> · {t.onboarding.year}: <span className="num">{org.fiscalYear}</span></p>
         {org.example && <p><Badge tone="warn">{t.app.example}</Badge></p>}
       </Card>
       <div style={{ height: 16 }} />

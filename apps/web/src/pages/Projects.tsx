@@ -101,7 +101,7 @@ export function ProjectsPage() {
         return (
           <section key={p.id} style={{ marginBottom: 24 }} aria-labelledby={`p-${p.id}`}>
             <Card>
-              <div className="at-card-top"><h2 id={`p-${p.id}`} style={{ fontSize: 22 }}>{p.name}</h2><Badge>{p.funder || t.projects.noFunder}</Badge></div>
+              <div className="at-card-top"><h2 id={`p-${p.id}`} style={{ fontSize: 22 }}>{p.name}</h2><span className="muted">{p.funder || t.projects.noFunder}</span></div>
               <p>{p.start && p.end ? `${formatDate(p.start)} – ${formatDate(p.end)}` : ""}</p>
               {warns.length > 0 && <ul className="plain" aria-label={t.projects.warnings}>{warns.map((w) => <li key={w.code}><Badge tone="warn">{t.projects.attention}</Badge> {t.projects.warn[w.code](w.count ?? 0, formatMoney(w.spent ?? 0), formatMoney(w.grant ?? 0))}</li>)}</ul>}
               <div className="at-bar" role="progressbar" aria-label={t.projects.spent} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
