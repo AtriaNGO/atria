@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -42,6 +42,15 @@ export const pl = {
   dashboard: {
     lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",
     waiting: (n: number) => (n === 1 ? "1 faktura czeka na zapłatę" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? `${n} faktury czekają na zapłatę` : `${n} faktur czeka na zapłatę`),
+  },
+  journal: { title: "Dziennik", lead: "Wszystkie zapisy w kolejności dat.", debit: "Wn", credit: "Ma" },
+  statement: {
+    title: "Wyciąg bankowy", lead: "Dodaj operacje z wyciągu. Dla każdej od razu widzisz, jak zostanie zaksięgowana.", operation: "Operacja", noEntry: "Wpisz kwotę, żeby zobaczyć księgowanie.",
+    addRow: "Dodaj operację", remove: "Usuń operację", save: "Zaksięguj wyciąg",
+    kinds: {
+      zapFZ: "Zapłata faktury od dostawcy", wypUZ: "Wypłata z umowy", wplFS: "Wpływ za fakturę", dotacja: "Dotacja", darowizna: "Darowizna", zus: "Składki ZUS", pit: "Zaliczka na PIT",
+      oplata: "Opłata bankowa", odsetki: "Odsetki bankowe", wydatek: "Wydatek bez faktury", zwrot: "Zwrot dotacji", doKasy: "Wypłata do kasy", doBanku: "Wpłata z kasy", inne: "Inna operacja",
+    },
   },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
-import { postPayment, postPurchaseInvoice, type Document, type Organization } from "@atria/domain";
+import { postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -14,6 +14,7 @@ interface Store {
   updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { counterparty: string; number: string; date: string; amount: number }): Promise<void>;
   pay(id: string): Promise<void>;
+  addStatement(i: { date: string; number: string; ops: Operation[] }): Promise<void>;
 }
 const Ctx = createContext<Store | null>(null);
 export const useStore = () => {
@@ -76,6 +77,15 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: "FZ", number: i.number, date: i.date,
         counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: postPurchaseInvoice(i.amount),
+      });
+      await reloadDocs(org.id);
+    },
+    async addStatement(i) {
+      if (!org) return;
+      const entries = i.ops.flatMap((o) => postOperation(o));
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "WB", number: i.number, date: i.date, counterparty: "Bank",
+        description: `Wyciąg: ${i.ops.length} operacji`, amount: entries.reduce((x, e) => x + e.amount, 0), paid: true, entries,
       });
       await reloadDocs(org.id);
     },

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -9,6 +9,8 @@ import { DocumentsPage } from "./pages/Documents";
 import { TrialPage } from "./pages/Trial";
 import { DashboardPage } from "./pages/Dashboard";
 import { OnboardingPage } from "./pages/Onboarding";
+import { JournalPage } from "./pages/Journal";
+import { StatementPage } from "./pages/Statement";
 import { SettingsPage } from "./pages/Settings";
 
 const GROUPS = [
@@ -16,6 +18,8 @@ const GROUPS = [
   { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
+    { to: "/wyciag", label: t.nav.statement, icon: Landmark },
+    { to: "/dziennik", label: t.nav.journal, icon: BookOpen },
     { to: "/zois", label: t.nav.trial, icon: Scale },
   ] },
 ];
@@ -65,6 +69,8 @@ function Shell() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dokumenty" element={<DocumentsPage />} />
+          <Route path="/wyciag" element={<StatementPage />} />
+          <Route path="/dziennik" element={<JournalPage />} />
           <Route path="/zois" element={<TrialPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
         </Routes>)}
