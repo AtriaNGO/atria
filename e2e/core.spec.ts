@@ -66,3 +66,50 @@ test("kopia zapasowa: pobranie i wczytanie jako nowa organizacja", async ({ page
   await page.getByRole("button", { name: "Wczytaj jako nową organizację" }).click();
   await expect(page.getByText("Kopia wczytana.")).toBeVisible();
 });
+
+test("kadry: rachunek do umowy trafia do dokumentów księgowych", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/kadry");
+  await page.getByRole("button", { name: "Dodaj osobę" }).first().click();
+  const person = page.getByRole("dialog");
+  await person.getByLabel("Imię").fill("Anna");
+  await person.getByLabel("Nazwisko").fill("Testowa");
+  await person.getByLabel("PESEL").fill("44051401359");
+  await person.getByRole("button", { name: "Zapisz osobę" }).click();
+  await expect(person).toBeHidden();
+  await page.getByRole("button", { name: "Nowy rachunek" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Rodzaj umowy").selectOption({ label: "Umowa o dzieło" });
+  await dialog.getByLabel(/Kwota brutto/).fill("1000,00");
+  await expect(dialog.getByText("Do wypłaty")).toBeVisible();
+  const number = await dialog.getByLabel("Numer").inputValue();
+  await dialog.getByRole("button", { name: /^Zaksięguj|^Zapisz/ }).click();
+  await expect(dialog).toBeHidden();
+  await page.goto("/#/dokumenty");
+  await expect(page.getByText(number).first()).toBeVisible();
+});
+
+test("projekt: przesunięcie środków mieści się w limicie, większe jest odrzucone", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/projekty");
+  await page.getByRole("button", { name: "Dodaj projekt" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Nazwa projektu").fill("Projekt E2E");
+  await form.getByLabel("Kwota dotacji").fill("2000,00");
+  await form.getByLabel("Pozycja 1").fill("Materiały");
+  await form.getByLabel("Plan").first().fill("1000,00");
+  await form.getByRole("button", { name: "Dodaj pozycję" }).click();
+  await form.getByLabel("Pozycja 2").fill("Usługi");
+  await form.getByLabel("Plan").nth(1).fill("1000,00");
+  await form.getByRole("button", { name: "Zapisz projekt" }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole("button", { name: "Przesuń środki" }).last().click();
+  const shift = page.getByRole("dialog");
+  await shift.getByLabel("Kwota").fill("500,00");
+  await shift.getByRole("button", { name: "Przesuń", exact: true }).click();
+  await expect(shift.getByRole("alert")).toBeVisible();
+  await shift.getByLabel("Kwota").fill("50,00");
+  await shift.getByRole("button", { name: "Przesuń", exact: true }).click();
+  await expect(shift).toBeHidden();
+  await expect(page.getByText("Po przesunięciu").first()).toBeVisible();
+});
