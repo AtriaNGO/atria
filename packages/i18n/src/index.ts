@@ -32,8 +32,8 @@ export const pl = {
   documents: {
     title: "Dokumenty księgowe", lead: "Faktury, wyciągi i zapisy ręczne tej organizacji.", add: "Dodaj dokument",
     emptyTitle: "Nie ma jeszcze dokumentów", emptyText: "Dodaj pierwszy dokument, a zaksięgujemy go za ciebie.",
-    cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
-    remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Oznacz jako zapłaconą", overdue: (d: string) => `Po terminie od ${d}`, filtered: (n: number) => `Pokazuję tylko faktury do zapłaty: ${n}.`, clearFilter: "Pokaż wszystkie", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
+    cols: { what: "Czego dotyczy",  number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
+    remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Oznacz jako zapłaconą", overdue: (d: string) => `Po terminie od ${d}`, overdueShort: "Po terminie", due: "termin", filtered: (n: number) => `Pokazuję tylko faktury do zapłaty: ${n}.`, clearFilter: "Pokaż wszystkie", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
   a11y: { theme: "Motyw", auto: "Auto", light: "Jasny", dark: "Ciemny", textSize: "Rozmiar tekstu", contrast: "Wysoki kontrast", invert: "Odwrócone kolory", links: "Podkreślone linki", spacing: "Większe odstępy", motion: "Wstrzymaj animacje" },
   common: { more: "Więcej", homeLink: "Atria, przejdź na pulpit", close: "Zamknij", a11y: "Dostępność", resetDefaults: "Przywróć domyślne", organization: "Organizacja", mainMenu: "Menu główne", loading: "Ładowanie…", crashTitle: "Coś poszło nie tak", crashText: "Twoje dane są bezpieczne w tej przeglądarce. Odśwież stronę i spróbuj ponownie.", reload: "Odśwież stronę", urgent: "Pilne", check: "Sprawdź", info: "Info", confirmRemove: (n: string) => `Usuń „${n}” na stałe`, keep: "Zostaw", saveFailed: "Nie udało się zapisać zmian. Spróbuj ponownie, a jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach." },

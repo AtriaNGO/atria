@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { FileText, ArrowDownToLine, CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
@@ -177,26 +177,35 @@ export function DocumentsPage() {
             {projects.length > 0 && <FilterSelect label={t.filters.project} value={proj} onChange={setProj} options={[{ value: "", label: t.filters.all }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />}
           </>} />
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title} style={{ ["--table-offset" as string]: "400px" }}>
-          <table className="at-table stack"><caption className="sr-only">{t.documents.title}</caption>
-            <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
+          <table className="at-table stack doc-table"><caption className="sr-only">{t.documents.title}</caption>
+            <colgroup><col className="c-num" /><col className="c-date" /><col className="c-who" /><col /><col className="c-amt" /><col className="c-stat" /><col className="c-act" /></colgroup>
+            <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th>{t.documents.cols.what}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
             <tbody>
-              {shown.map((d) => (
+              {shown.map((d) => {
+                const open = !d.paid && (d.kind === "FZ" || d.kind === "FS" || d.kind === "UZ" || !!d.delegation);
+                const late = open && d.kind !== "FS" && !!d.dueDate && d.dueDate < todayIso;
+                return (
                 <tr key={d.id}>
                   <th scope="row" data-label={t.documents.cols.number} className="mono">{d.number}</th>
                   <td data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</td>
-                  <td data-label={t.documents.cols.counterparty}><span className="cell-2"><span>{d.counterparty}</span>{d.description && <span className="cell-sub">{d.description}</span>}</span></td>
+                  <td data-label={t.documents.cols.counterparty} className="cell-clip" title={d.counterparty}>{d.counterparty}</td>
+                  <td data-label={t.documents.cols.what} className="cell-clip cell-desc" title={d.description}>{d.description || "–"}</td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(d.amount)}</td>
                   <td data-label={t.documents.cols.status}>
-                    {!d.delegation && (d.kind === "PK" || d.kind === "BO" || d.kind === "WB" || d.kind === "RK") ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
-                      <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                        <Badge tone={d.dueDate && d.dueDate < todayIso && d.kind !== "FS" ? "bad" : "warn"}>{d.kind === "FS" ? t.documents.toReceive : d.dueDate && d.dueDate < todayIso ? t.documents.overdue(formatDate(d.dueDate)) : t.documents.unpaid}</Badge>
-                        <Button variant="line" className="at-btn-sm" aria-label={`${d.kind === "FS" ? t.documents.receive : t.documents.pay} ${d.number}`} onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
-                      </span>
-                    )}
+                    {!d.delegation && (d.kind === "PK" || d.kind === "BO" || d.kind === "WB" || d.kind === "RK") ? <Badge tone="info">{t.documents.manual}</Badge>
+                      : !open ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge>
+                      : <span className="cell-2"><Badge tone={late ? "bad" : "warn"}>{d.kind === "FS" ? t.documents.toReceive : late ? t.documents.overdueShort : t.documents.unpaid}</Badge>{d.dueDate && <span className="cell-sub mono">{t.documents.due} {formatDate(d.dueDate)}</span>}</span>}
                   </td>
-                  <td data-label={t.docCard.title} className="actions"><Link className="iconbtn icon-act" to={`/dokumenty/${d.id}/opis`} title={t.docCard.title} aria-label={`${t.docCard.title} ${d.number}`}><FileText aria-hidden /></Link>{acts.buttons(d)}</td>
+                  <td data-label={t.docCard.title} className="actions doc-acts">
+                    <span className="pay-slot">{open && (d.kind === "FZ" || d.kind === "FS") && (
+                      <button type="button" className="iconbtn icon-pay" title={d.kind === "FS" ? t.documents.receive : t.documents.pay} aria-label={`${d.kind === "FS" ? t.documents.receive : t.documents.pay} ${d.number}`}
+                        onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? <ArrowDownToLine aria-hidden /> : <CircleCheck aria-hidden />}</button>
+                    )}</span>
+                    <Link className="iconbtn icon-act" to={`/dokumenty/${d.id}/opis`} title={t.docCard.title} aria-label={`${t.docCard.title} ${d.number}`}><FileText aria-hidden /></Link>{acts.buttons(d)}
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

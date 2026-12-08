@@ -33,7 +33,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title={t.settings.title} lead={t.settings.lead} />
-      <div className="at-seg proj-tabs" role="group" aria-label={t.settings.title}>
+      <div className="at-seg proj-tabs" style={{ marginTop: 0 }} role="group" aria-label={t.settings.title}>
         <button type="button" aria-pressed={tab === "general"} onClick={() => setTab("general")}>{t.settings.tabGeneral}</button>
         <button type="button" aria-pressed={tab === "nav"} onClick={() => setTab("nav")}>{t.settings.nav.title}</button>
       </div>
