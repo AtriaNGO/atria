@@ -3,8 +3,8 @@ import { formatMoney } from "@atria/domain";
 export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
-    groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
+    groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -86,6 +86,19 @@ export const pl = {
     statuses: { draft: "W przygotowaniu", submitted: "Złożony", awarded: "Przyznany", rejected: "Odrzucony" },
     createProject: "Utwórz projekt", openProject: "Otwórz projekty", remove: "Usuń", summary: (n: number) => `Wniosków: ${n}`,
     hasProject: "Projekt utworzony", changeStatus: "Zmień stan wniosku",
+  },
+  hr: {
+    title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",
+    people: "Osoby", addPerson: "Dodaj osobę", emptyTitle: "Nie dodano jeszcze osób", emptyText: "Dodaj osobę, z którą zawierasz umowę, a policzymy rachunek.",
+    firstName: "Imię", lastName: "Nazwisko", pesel: "PESEL", peselHint: "11 cyfr. Z numeru odczytamy datę urodzenia.", errPesel: "Nieprawidłowy PESEL. Sprawdź cyfry.",
+    zus: "Składki ZUS", zusOptions: { full: "Pełne składki", healthOnly: "Tylko zdrowotna (osoba ma inną umowę lub etat)", exempt: "Bez składek (np. student do 26 lat)" },
+    savePerson: "Zapisz osobę", remove: "Usuń", born: "Ur.", age: (n: number) => `${n} lat`,
+    newBill: "Nowy rachunek", billTitle: "Nowy rachunek do umowy", person: "Osoba", type: "Rodzaj umowy", types: { zlecenie: "Umowa zlecenia", dzielo: "Umowa o dzieło", volunteer: "Porozumienie wolontariackie" },
+    number: "Numer rachunku", date: "Data", gross: "Kwota brutto", hours: "Liczba godzin (opcjonalnie)", hoursHint: "Sprawdzimy, czy stawka godzinowa nie jest niższa od minimalnej.",
+    copyright: "Prawa autorskie (koszty 50%)", sickness: "Dobrowolna składka chorobowa", errMin: "Stawka godzinowa jest niższa od minimalnej. Zwiększ kwotę lub zmniejsz liczbę godzin.", errNoPerson: "Najpierw dodaj osobę.",
+    preview: "Wyliczenie", net: "Do wypłaty", social: "Składki społeczne pracownika", health: "Składka zdrowotna", pit: "Zaliczka PIT", employer: "Składki płatnika (koszt organizacji)", saveBill: "Zaksięguj rachunek",
+    summary: "Zestawienie ZUS i PIT", summaryEmpty: "Rachunki pojawią się tutaj po zaksięgowaniu.", month: "Miesiąc", gross2: "Brutto", zusEmp: "ZUS pracownika", zusPayer: "ZUS płatnika", pitCol: "PIT",
+    ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.",
   },
   uepik: {
     title: "Przychody i koszty", lead: "Każdy wpis trafia do zestawienia przychodów i kosztów. Nie trzeba znać kont ani dekretów.", add: "Dodaj wpis",

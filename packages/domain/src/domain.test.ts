@@ -238,3 +238,39 @@ describe("UEPiK (załącznik 1)", () => {
     expect(validateUepikEntry({ date: "2026-03-01", number: "1", amount: 5, revenue: "paid", cost: "deductible" }, 2026)).toEqual(["category"]);
   });
 });
+
+import { ageOn, belowMinHourly, birthDateFromPesel, calcPayroll, isValidPesel } from "./index";
+describe("kadry: rachunki, PESEL", () => {
+  it("wolontariat: netto = brutto, bez składek", () => {
+    expect(calcPayroll({ type: "volunteer", gross: 100000, zus: "full", under26: false })).toMatchObject({ net: 100000, pit: 0, employeeZus: 0 });
+  });
+  it("zlecenie ze składkami: 1000 zł brutto", () => {
+    const r = calcPayroll({ type: "zlecenie", gross: 100000, zus: "full", under26: false });
+    expect(r.social).toBe(9760 + 1500); // 112,60 zł
+    expect(r.health).toBe(Math.round(((100000 - 11260) * 9) / 100)); // 798,89 * 0,09 = 79,86
+    expect(r.taxBase).toBe(Math.round((100000 - 11260 - 20000) / 100) * 100); // 687,40 -> 687 zł
+    expect(r.pit).toBe(8200); // 12% z 687 zł = 82,44 -> 82 zł
+    expect(r.net).toBe(100000 - r.employeeZus - r.pit);
+    expect(r.employerZus).toBeGreaterThan(0);
+  });
+  it("tylko zdrowotna oraz ulga dla młodych zerują składki lub PIT", () => {
+    const h = calcPayroll({ type: "zlecenie", gross: 100000, zus: "healthOnly", under26: false });
+    expect([h.social, h.health, h.employerZus]).toEqual([0, 9000, 0]);
+    expect(calcPayroll({ type: "zlecenie", gross: 100000, zus: "exempt", under26: true })).toMatchObject({ pit: 0, net: 100000 });
+  });
+  it("dzieło bez składek, ryczałt do 200 zł, koszty 50% przy prawach autorskich", () => {
+    expect(calcPayroll({ type: "dzielo", gross: 10000, zus: "full", under26: false })).toMatchObject({ employeeZus: 0, pit: 1200 });
+    expect(calcPayroll({ type: "dzielo", gross: 100000, zus: "full", under26: false, copyright: true }).taxBase).toBe(50000);
+  });
+  it("stawka godzinowa poniżej minimalnej", () => {
+    expect(belowMinHourly(30000, 10)).toBe(true);
+    expect(belowMinHourly(32000, 10)).toBe(false);
+  });
+  it("PESEL: suma kontrolna, data urodzenia, wiek", () => {
+    expect(isValidPesel("44051401359")).toBe(true);
+    expect(isValidPesel("44051401358")).toBe(false);
+    expect(birthDateFromPesel("44051401359")).toBe("1944-05-14");
+    expect(ageOn("2000-06-15", "2026-06-14")).toBe(25);
+    expect(ageOn("2000-06-15", "2026-06-15")).toBe(26);
+  });
+});

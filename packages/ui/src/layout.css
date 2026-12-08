@@ -74,3 +74,6 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0
 
 fieldset.at-group { border: 1px solid var(--line, currentColor); border-radius: 12px; padding: 1rem; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
 fieldset.at-group legend { padding: 0 0.5rem; font-weight: 600; }
+
+.at-check { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; margin-bottom: 0.5rem; }
+.at-check input { width: 24px; height: 24px; }

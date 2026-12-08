@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -18,6 +18,7 @@ import { ChartPage } from "./pages/Chart";
 import { DonationsPage } from "./pages/Donations";
 import { UepikEntriesPage } from "./pages/UepikEntries";
 import { UepikStatementPage } from "./pages/UepikStatement";
+import { PeoplePage } from "./pages/People";
 import { ApplicationsPage } from "./pages/Applications";
 import { ResultPage } from "./pages/Result";
 import { SettingsPage } from "./pages/Settings";
@@ -25,6 +26,7 @@ import { SettingsPage } from "./pages/Settings";
 const groupsFor = (uepik: boolean) => [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
   { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, ...(uepik ? [] : [{ to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }])] },
+  { title: t.nav.groups.people, items: [{ to: "/kadry", label: t.nav.people, icon: UserRound }] },
   { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: uepik ? [
     { to: "/dokumenty", label: t.nav.uepikEntries, icon: FileText },
@@ -87,6 +89,7 @@ function Shell() {
           <Route path="/dokumenty" element={org?.regime === "uepik" ? <UepikEntriesPage /> : <DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
           <Route path="/dziennik" element={<JournalPage />} />
+          <Route path="/kadry" element={<PeoplePage />} />
           <Route path="/zestawienie" element={<UepikStatementPage />} />
           <Route path="/wnioski" element={<ApplicationsPage />} />
           <Route path="/wynik" element={<ResultPage />} />

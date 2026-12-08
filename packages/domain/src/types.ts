@@ -41,6 +41,8 @@ export interface Document {
   lineId?: string;
   /** Wpis uproszczonej ewidencji (bez dekretów). Gdy ustawione, `entries` jest puste. */
   uepik?: UepikData;
+  /** Rachunek do umowy (dokument UZ): kwoty do zestawienia ZUS i PIT. */
+  payroll?: { personId: string; gross: Grosze; employeeZus: Grosze; pit: Grosze; employerZus: Grosze; net: Grosze };
 }
 
 export interface Organization {
@@ -78,4 +80,10 @@ export type ApplicationStatus = "draft" | "submitted" | "awarded" | "rejected";
 export interface Application {
   id: string; organizationId: OrganizationId; name: string; funder: string; amount: Grosze;
   status: ApplicationStatus; resultDate?: string; projectId?: string;
+}
+
+/** Osoba z umową (dane osobowe: w demie wyłącznie przykładowe). PESEL tylko tutaj, nie w dowodach księgowych. */
+export interface Person {
+  id: string; organizationId: OrganizationId; firstName: string; lastName: string; pesel: string; birthDate: string;
+  zus: "exempt" | "healthOnly" | "full";
 }

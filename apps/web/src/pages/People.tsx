@@ -1,0 +1,131 @@
+import { useMemo, useState } from "react";
+import { ageOn, belowMinHourly, birthDateFromPesel, calcPayroll, parseMoney, type ContractType, type Person, type ZusMode } from "@atria/domain";
+import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { formatDate, formatMoney, t } from "@atria/i18n";
+import { useStore } from "../store";
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function NewPerson({ onClose }: { onClose: () => void }) {
+  const { addPerson } = useStore();
+  const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", zus: "full" as ZusMode });
+  const [touched, setTouched] = useState(false);
+  const birth = birthDateFromPesel(v.pesel.trim());
+  const err = { firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
+  return (
+    <Sheet title={t.hr.addPerson} titleId="np2" onClose={onClose}>
+      <form noValidate onSubmit={async (e) => {
+        e.preventDefault();
+        if (err.firstName || err.lastName || err.pesel) return setTouched(true);
+        await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus });
+        onClose();
+      }}>
+        <p role="note" className="muted">{t.hr.demoWarn}</p>
+        <Field label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
+        <Field label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
+        <Field label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
+        <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
+          <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
+            {(Object.keys(t.hr.zusOptions) as ZusMode[]).map((k) => <option key={k} value={k}>{t.hr.zusOptions[k]}</option>)}
+          </select></div>
+        <div className="actions"><Button variant="accent" type="submit">{t.hr.savePerson}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+      </form>
+    </Sheet>
+  );
+}
+
+function NewBill({ people, onClose }: { people: Person[]; onClose: () => void }) {
+  const { addBill, docs } = useStore();
+  const [v, setV] = useState({ personId: people[0]?.id ?? "", type: "zlecenie" as ContractType, number: `${new Date().getFullYear()}/${String(docs.filter((d) => d.kind === "UZ").length + 1).padStart(2, "0")}`, date: today(), gross: "", hours: "", copyright: false, sickness: false });
+  const [touched, setTouched] = useState(false);
+  const person = people.find((p) => p.id === v.personId);
+  const gross = parseMoney(v.gross) ?? 0;
+  const hours = Number(v.hours.replace(",", ".")) || 0;
+  const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, copyright: v.copyright, sickness: v.sickness } : null;
+  const calc = input && gross > 0 ? calcPayroll(input) : null;
+  const err = {
+    number: v.number.trim() ? null : t.form.errRequired,
+    gross: gross > 0 ? null : t.form.errAmount,
+    hours: v.type === "zlecenie" && belowMinHourly(gross, hours) ? t.hr.errMin : null,
+  };
+  const row = (label: string, g: number, strong = false) => <tr><th scope="row">{label}</th><td className="num">{strong ? <strong>{formatMoney(g)}</strong> : formatMoney(g)}</td></tr>;
+  return (
+    <Sheet title={t.hr.billTitle} titleId="nb" onClose={onClose}>
+      <form noValidate onSubmit={async (e) => {
+        e.preventDefault();
+        if (!person || err.number || err.gross || err.hours) return setTouched(true);
+        await addBill({ person, input: input!, number: v.number.trim(), date: v.date, description: t.hr.types[v.type] });
+        onClose();
+      }}>
+        <div className="at-field"><label htmlFor="bp">{t.hr.person}</label>
+          <select id="bp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
+        <div className="at-field"><label htmlFor="bt">{t.hr.type}</label>
+          <select id="bt" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ContractType })}>{(Object.keys(t.hr.types) as ContractType[]).map((k) => <option key={k} value={k}>{t.hr.types[k]}</option>)}</select></div>
+        <Field label={t.hr.number} value={v.number} error={touched ? err.number : null} onChange={(e) => setV({ ...v, number: e.target.value })} />
+        <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+        <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={touched ? err.gross : null} onChange={(e) => setV({ ...v, gross: e.target.value })} />
+        {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={err.hours} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
+        {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
+        {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
+        {calc && (
+          <Card>
+            <h3>{t.hr.preview}</h3>
+            <table className="at-table"><tbody>
+              {row(t.hr.gross, calc.gross)}{row(t.hr.social, calc.social)}{row(t.hr.health, calc.health)}{row(t.hr.pit, calc.pit)}{row(t.hr.net, calc.net, true)}{row(t.hr.employer, calc.employerZus)}
+            </tbody></table>
+            <p className="muted">{t.hr.ratesNote}</p>
+          </Card>
+        )}
+        <div className="actions"><Button variant="accent" type="submit">{t.hr.saveBill}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+      </form>
+    </Sheet>
+  );
+}
+
+export function PeoplePage() {
+  const { people, docs, removePerson } = useStore();
+  const [sheet, setSheet] = useState<"person" | "bill" | null>(null);
+  const bills = docs.filter((d) => d.payroll);
+  const byMonth = useMemo(() => {
+    const m = new Map<string, { gross: number; emp: number; payer: number; pit: number }>();
+    for (const d of bills) {
+      const k = d.date.slice(0, 7); const x = m.get(k) ?? { gross: 0, emp: 0, payer: 0, pit: 0 };
+      x.gross += d.payroll!.gross; x.emp += d.payroll!.employeeZus; x.payer += d.payroll!.employerZus; x.pit += d.payroll!.pit; m.set(k, x);
+    }
+    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [bills]);
+  const add = <Button variant="accent" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>;
+  return (
+    <>
+      <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button> : undefined} />
+      <p role="note" className="muted">{t.hr.demoWarn}</p>
+      <h2>{t.hr.people}</h2>
+      {people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
+        <>
+          <ul className="plain">
+            {people.map((p) => (
+              <li key={p.id}>
+                <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
+                <Button variant="line" onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button>
+              </li>
+            ))}
+          </ul>
+          {add}
+        </>
+      )}
+      <h2 style={{ marginTop: 32 }}>{t.hr.summary}</h2>
+      {byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary}>
+          <table className="at-table stack"><caption className="sr-only">{t.hr.summary}</caption>
+            <thead><tr><th>{t.hr.month}</th><th className="num">{t.hr.gross2}</th><th className="num">{t.hr.zusEmp}</th><th className="num">{t.hr.zusPayer}</th><th className="num">{t.hr.pitCol}</th></tr></thead>
+            <tbody>{byMonth.map(([m, x]) => (
+              <tr key={m}><th scope="row" data-label={t.hr.month} className="mono">{m}</th><td data-label={t.hr.gross2} className="num">{formatMoney(x.gross)}</td><td data-label={t.hr.zusEmp} className="num">{formatMoney(x.emp)}</td><td data-label={t.hr.zusPayer} className="num">{formatMoney(x.payer)}</td><td data-label={t.hr.pitCol} className="num">{formatMoney(x.pit)}</td></tr>))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {sheet === "person" && <NewPerson onClose={() => setSheet(null)} />}
+      {sheet === "bill" && <NewBill people={people} onClose={() => setSheet(null)} />}
+    </>
+  );
+}

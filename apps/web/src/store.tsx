@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
-import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, type PayrollInput, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -9,6 +9,10 @@ interface Store {
   docs: Document[];
   projects: Project[];
   applications: Application[];
+  people: Person[];
+  addPerson(p: Omit<Person, "id" | "organizationId">): Promise<void>;
+  removePerson(id: string): Promise<void>;
+  addBill(i: { person: Person; input: PayrollInput; number: string; date: string; description: string }): Promise<void>;
   addApplication(a: { name: string; funder: string; amount: number; status: ApplicationStatus; resultDate?: string }): Promise<void>;
   setApplicationStatus(id: string, status: ApplicationStatus): Promise<void>;
   removeApplication(id: string): Promise<void>;
@@ -43,6 +47,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [docs, setDocs] = useState<Document[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
@@ -50,6 +55,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     setDocs(id ? await r.documents.list(id) : []);
     setProjects(id ? await r.projects.list(id) : []);
     setApplications(id ? await r.applications.list(id) : []);
+    setPeople(id ? await r.people.list(id) : []);
   }, [r]);
 
   useEffect(() => {
@@ -64,7 +70,27 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const value: Store = {
-    loading, orgs, org, docs, projects, applications,
+    loading, orgs, org, docs, projects, applications, people,
+    async addPerson(p) {
+      if (!org) return;
+      await r.people.save({ ...p, id: crypto.randomUUID(), organizationId: org.id });
+      await reloadDocs(org.id);
+    },
+    async removePerson(id) {
+      if (!org) return;
+      await r.people.remove(org.id, id);
+      await reloadDocs(org.id);
+    },
+    async addBill({ person, input, number, date, description }) {
+      if (!org) return;
+      const c = calcPayroll(input);
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "UZ", number, date, counterparty: `${person.firstName} ${person.lastName}`,
+        description, amount: c.gross, paid: false, entries: postContract(c, false),
+        payroll: { personId: person.id, gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus, net: c.net },
+      });
+      await reloadDocs(org.id);
+    },
     async addApplication(a) {
       if (!org) return;
       await r.applications.save({ ...a, id: crypto.randomUUID(), organizationId: org.id });
@@ -185,6 +211,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async pay(id) {
       const d = docs.find((x) => x.id === id);
       if (!org || !d || d.paid) return;
+      if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: true, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, true) }); await reloadDocs(org.id); return; }
       await r.documents.save({ ...d, paid: true, entries: d.kind === "FS" ? [...postSalesInvoice(d.amount), ...postReceipt(d.amount)] : [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
       await reloadDocs(org.id);
     },
