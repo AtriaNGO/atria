@@ -138,6 +138,7 @@ td.actions{display:table-cell;margin-top:0}
   .drawer svg{width:18px;height:18px;flex:none}
   .topbar{grid-template-columns:auto 1fr auto}
   .topbar .brand{justify-self:start}
+  .body[data-nonav]{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Dół menu: konto (organizacja), dostępność i ustawienia jako ikona koła zębatego. Zawsze widoczny. */
