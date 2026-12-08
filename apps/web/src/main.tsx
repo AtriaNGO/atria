@@ -10,3 +10,7 @@ setSheetTexts(t.sheet);
 createRoot(document.getElementById("root")!).render(
   <StrictMode><HashRouter><App /></HashRouter></StrictMode>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => { void navigator.serviceWorker.register("sw.js").catch(() => undefined); });
+}
