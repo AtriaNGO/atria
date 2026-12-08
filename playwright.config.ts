@@ -1,0 +1,9 @@
+import { defineConfig } from "@playwright/test";
+
+/** Testy E2E używają zainstalowanego Chrome (channel), bez pobierania przeglądarek. Uruchomienie: pnpm e2e */
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 30_000,
+  use: { baseURL: "http://localhost:4173", channel: "chrome", locale: "pl-PL" },
+  webServer: { command: "pnpm --filter @atria/web exec vite preview --port 4173 --strictPort", url: "http://localhost:4173", reuseExistingServer: true, timeout: 60_000 },
+});

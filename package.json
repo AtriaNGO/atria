@@ -11,10 +11,12 @@
     "check:boundaries": "node tools/check-boundaries.mjs",
     "verify": "pnpm check:boundaries && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "lint": "eslint packages apps",
-    "format": "prettier --check packages apps tools"
+    "format": "prettier --check packages apps tools",
+    "e2e": "pnpm --filter @atria/web build && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
     "turbo": "^2.11.14",

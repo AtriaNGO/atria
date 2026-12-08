@@ -47,3 +47,7 @@ jobs:
       - name: Weryfikacja
         if: steps.scaffold.outputs.present == 'true'
         run: pnpm verify
+
+      - name: Testy E2E (Chrome z runnera)
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm e2e

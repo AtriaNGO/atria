@@ -57,7 +57,7 @@ export const pl = {
     },
   },
   docCard: {
-    title: "Opis dokumentu księgowego", back: "Wróć do dokumentów", open: "Opis", print: "Drukuj opis",
+    title: "Opis dokumentu księgowego", back: "Wróć do dokumentów", open: "Opis", print: "Drukuj lub zapisz jako PDF",
     notFound: "Nie znaleziono dokumentu.", dateBooked: "Data księgowania", counterparty: "Kontrahent", what: "Czego dotyczy", amount: "Kwota",
     project: "Projekt i pozycja budżetu", entries: "Dekret", debit: "Winien (Wn)", credit: "Ma", none: "Brak",
     signatures: ["Sporządził(a)", "Sprawdzono pod względem merytorycznym", "Sprawdzono pod względem formalno-rachunkowym", "Zatwierdził(a) do wypłaty"],
@@ -70,7 +70,7 @@ export const pl = {
     number: "Numer", name: "Nazwa", date: "Data nabycia", value: "Wartość", location: "Miejsce", holder: "Osoba odpowiedzialna", project: "Projekt", docNumber: "Numer faktury lub dokumentu", none: "Bez projektu",
     status: "Stan", inUse: "W użyciu", writtenOff: (d: string) => `Wycofane ${d}`, writeOff: "Wycofaj z użycia", restore: "Przywróć", remove: "Usuń", save: "Zapisz pozycję",
     emptyTitle: "Brak pozycji", emptyText: "Dodaj pierwszy sprzęt, a nadamy mu numer.", totals: "Razem w użyciu", more: "Więcej szczegółów",
-    print: "Drukuj wykaz", errName: "Podaj nazwę.", errValue: "Podaj wartość większą od zera.",
+    print: "Drukuj lub zapisz jako PDF", errName: "Podaj nazwę.", errValue: "Podaj wartość większą od zera.",
   },
   templates: {
     title: "Wzory dokumentów", lead: "Wybierz wzór, uzupełnij i wydrukuj albo pobierz. Znaczniki w nawiasach {{ }} uzupełniamy za ciebie.",
@@ -167,7 +167,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
   },
   errors: { loading: "Ładowanie danych…", title: "Ta strona nie mogła się wyświetlić", text: "Twoje dane są bezpieczne. Spróbuj jeszcze raz albo wróć na pulpit. Jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach.", retry: "Spróbuj ponownie", home: "Wróć na pulpit", notFoundTitle: "Nie ma takiej strony", notFoundText: "Adres jest nieprawidłowy albo strona została przeniesiona." },
   hr: {
-    docs: { button: "Dokumenty", title: "Dokumenty osoby", pick: "Dokument", fill: "Uzupełnij dane", print: "Drukuj", word: "Pobierz do Worda", minorNote: "Osoba jest niepełnoletnia. Dokumenty podpisuje także rodzic lub opiekun.", draftNote: "To wzór roboczy. Przed użyciem zleć jego sprawdzenie księgowej lub prawnikowi.", fields: { number: "Numer", subject: "Przedmiot", amount: "Kwota brutto", from: "Od", to: "Do", guardian: "Rodzic lub opiekun" }, unfilled: (l: string) => `Do uzupełnienia w tekście: ${l}`, allFilled: "Wszystkie dane uzupełnione" },
+    docs: { button: "Dokumenty", title: "Dokumenty osoby", pick: "Dokument", fill: "Uzupełnij dane", print: "Drukuj lub zapisz jako PDF", word: "Pobierz do Worda", minorNote: "Osoba jest niepełnoletnia. Dokumenty podpisuje także rodzic lub opiekun.", draftNote: "To wzór roboczy. Przed użyciem zleć jego sprawdzenie księgowej lub prawnikowi.", fields: { number: "Numer", subject: "Przedmiot", amount: "Kwota brutto", from: "Od", to: "Do", guardian: "Rodzic lub opiekun" }, unfilled: (l: string) => `Do uzupełnienia w tekście: ${l}`, allFilled: "Wszystkie dane uzupełnione" },
     title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",
     people: "Osoby", addPerson: "Dodaj osobę", emptyTitle: "Nie dodano jeszcze osób", emptyText: "Dodaj osobę, z którą zawierasz umowę, a policzymy rachunek.",
     firstName: "Imię", lastName: "Nazwisko", pesel: "PESEL", peselHint: "11 cyfr. Z numeru odczytamy datę urodzenia.", errPesel: "Nieprawidłowy PESEL. Sprawdź cyfry.", guardian: "Rodzic lub opiekun prawny", guardianHint: "Imię i nazwisko. Osoba ma mniej niż 18 lat, więc umowy i zgody podpisuje także opiekun.", errGuardian: "Podaj rodzica lub opiekuna osoby niepełnoletniej.", minorBadge: "niepełnoletnia", minorBillWarn: "Osoba ma mniej niż 16 lat. Odpłatna umowa wymaga zgody opiekuna i sprawdzenia przepisów o pracy małoletnich.",
