@@ -3,6 +3,7 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 export function DonationsPage() {
   const { docs, org } = useStore();
@@ -15,6 +16,7 @@ export function DonationsPage() {
   const f = useFilters();
   const acts = useDocActions();
   const shown = f.apply([...rows].sort((a, b) => b.d.date.localeCompare(a.d.date)), { text: (r) => [r.d.number, r.d.counterparty, r.d.description], date: (r) => r.d.date, amount: (r) => r.amount });
+  const sm = useShowMore(shown);
   return (
     <>
       <PageHead title={t.donations.title} lead={t.donations.lead} />
@@ -31,7 +33,7 @@ export function DonationsPage() {
             <table className="at-table stack">
               <caption className="sr-only">{t.donations.title}</caption>
               <thead><tr><th>{t.documents.cols.date}</th><th>{t.documents.cols.number}</th><th>{t.donations.donor}</th><th>{t.donations.what}</th><th className="num">{t.documents.cols.amount}</th><th><span className="sr-only">{t.edit.title}</span></th></tr></thead>
-              <tbody>{shown.map(({ d, amount }, i) => (
+              <tbody>{sm.visible.map(({ d, amount }, i) => (
                 <tr key={i}>
                   <th scope="row" data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</th>
                   <td data-label={t.documents.cols.number} className="mono">{d.number}</td>
@@ -40,7 +42,7 @@ export function DonationsPage() {
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(amount)}</td>
                   <td className="actions">{acts.buttons(d)}</td>
                 </tr>))}</tbody>
-            </table>
+            </table>{sm.more}
           </div>
         </>
       )}

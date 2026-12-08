@@ -6,6 +6,7 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -75,6 +76,7 @@ export function UepikEntriesPage() {
   const acts = useDocActions();
   const list = docs.filter((d) => d.uepik).sort((a, b) => b.date.localeCompare(a.date));
   const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => (d.uepik?.revenue ? `r:${d.uepik.revenue}` : `c:${d.uepik?.cost ?? ""}`) });
+  const sm = useShowMore(shown);
   const kindOpts = [{ value: "", label: t.filters.all }, { value: "r:", label: t.uepik.revenue }, ...Object.entries(t.uepik.revenues).map(([k, v]) => ({ value: `r:${k}`, label: `— ${v}` })), { value: "c:", label: t.uepik.cost }, ...Object.entries(t.uepik.costs).map(([k, v]) => ({ value: `c:${k}`, label: `— ${v}` }))];
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.uepik.add}</Button>;
   return (
@@ -86,7 +88,7 @@ export function UepikEntriesPage() {
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.uepik.title}</caption>
             <thead><tr><th>{t.uepik.doc}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th><th className="num">{t.uepik.amount}</th><th /><th><span className="sr-only">{t.edit.title}</span></th></tr></thead>
-            <tbody>{shown.map((d) => (
+            <tbody>{sm.visible.map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.uepik.doc} className="mono">{d.number}</th>
                 <td data-label={t.uepik.dateCol} className="mono">{formatDate(d.date)}</td>
@@ -97,7 +99,7 @@ export function UepikEntriesPage() {
                 <td className="actions">{acts.buttons(d)}</td>
               </tr>))}
             </tbody>
-          </table>
+          </table>{sm.more}
         </div>
         </>
       )}

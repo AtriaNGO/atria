@@ -8,6 +8,7 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./tokens.css";
 import "./components.css";
 import "./layout.css";
+import "./mobile.css";
 export * from "./filters";
 
 type Variant = "dark" | "accent" | "line";

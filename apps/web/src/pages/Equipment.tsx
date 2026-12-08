@@ -7,6 +7,7 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useConfirm } from "../useConfirm";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const KINDS: EquipmentKind[] = ["W", "ST", "WNiP"];
@@ -62,6 +63,7 @@ export function EquipmentPage() {
   const totals = equipmentTotals(equipment);
   const f = useFilters();
   const shown = f.apply(rows, { text: (e) => [e.number, e.name, e.holder, e.location], date: (e) => e.date, amount: (e) => e.value, kind: (e) => e.kind });
+  const sm = useShowMore(shown);
   return (
     <>
       <PageHead title={t.equipment.title} lead={t.equipment.lead} actions={<Button variant="accent" onClick={() => setOpen(true)}>{t.equipment.add}</Button>} />
@@ -79,10 +81,10 @@ export function EquipmentPage() {
               <caption className="sr-only">{t.equipment.title}</caption>
               <thead><tr><th>{t.equipment.number}</th><th>{t.equipment.name}</th><th>{t.equipment.date}</th><th className="num">{t.equipment.value}</th><th>{t.equipment.status}</th><th><span className="sr-only">{t.equipment.remove}</span></th></tr></thead>
               <tbody>
-                {shown.map((e) => (
+                {sm.visible.map((e) => (
                   <tr key={e.id}>
                     <td data-label={t.equipment.number} className="num">{e.number}</td>
-                    <td data-label={t.equipment.name}>{e.name}{e.holder ? <><br /><span className="muted">{e.holder}{e.location ? `, ${e.location}` : ""}</span></> : null}</td>
+                    <td data-label={t.equipment.name}><span className="cell-2"><span>{e.name}</span>{e.holder && <span className="cell-sub">{e.holder}{e.location ? `, ${e.location}` : ""}</span>}</span></td>
                     <td data-label={t.equipment.date}>{formatDate(e.date)}</td>
                     <td data-label={t.equipment.value} className="num">{formatMoney(e.value)}</td>
                     <td data-label={t.equipment.status}>{e.writtenOff ? <Badge tone="warn">{t.equipment.writtenOff(formatDate(e.writtenOff))}</Badge> : <Badge tone="ok">{t.equipment.inUse}</Badge>}</td>
@@ -93,7 +95,7 @@ export function EquipmentPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table>{sm.more}
           </div>
         </>
       )}

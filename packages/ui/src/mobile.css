@@ -1,0 +1,125 @@
+/* Telefony (do 640 px): wspólne reguły układu. Ładowany po layout.css, więc wygrywa przy tej samej specyficzności. */
+@media (max-width:640px){
+  /* Powłoka: baner w jednej linii, menu boczne bardziej zwarte */
+  .demo-banner{font-size:12px;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawer{padding:var(--space-3)}
+  .drawer a{font-size:17px;min-height:44px}
+  main{padding-left:var(--space-3);padding-right:var(--space-3)}
+  .page-head{margin-bottom:var(--space-4);gap:10px}
+  .page-head h1{font-size:30px;line-height:1.1}
+  .page-head p{font-size:15px}
+  .page-head>div:last-child{flex-wrap:wrap;width:100%}
+  .page-head>div:last-child>.at-btn,.page-head>div:last-child>a.at-btn{flex:1 1 auto;justify-content:center}
+
+  /* Zakładki (segmenty): mieszczą się w szerokości, a gdy jest ich dużo, przewijają się w poziomie */
+  .at-seg{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .at-seg::-webkit-scrollbar{display:none}
+  .at-seg button{flex:1 0 auto;padding:0 12px;white-space:nowrap}
+
+  /* Liczby w kafelkach: kwota w jednej linii */
+  .cards.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+  .cards.kpi>.at-card{padding:var(--space-3)}
+  .cards.kpi .stat{font-size:15px;white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
+
+  /* Tabele jako karty: nagłówek wiersza u góry, pola etykieta–wartość, akcje w osobnym pasku po prawej */
+  .table-wrap{border-radius:var(--radius-xl)}
+  .at-table.stack tr{display:block;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .at-table.stack tr:last-child{border-bottom:0}
+  .at-table.stack th[scope="row"]{display:block;border:0;padding:0 0 6px;font-weight:600;font-size:15px;width:auto}
+  .at-table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:3px 0;font-size:14px;min-height:0;text-align:right}
+  .at-table.stack td::before{content:attr(data-label);flex:none;max-width:45%;color:var(--ink-3);font:400 13px/1.4 var(--font-sans);text-align:left}
+  .at-table.stack td:not([data-label])::before,.at-table.stack td[data-label=""]::before{content:none}
+  .at-table.stack td.cell-clip{white-space:normal;overflow:visible;text-overflow:clip}
+  .at-table.stack td>*{min-width:0}
+  .at-table.stack td>.cell-2{align-items:flex-end;text-align:right}
+  .at-table.stack td.actions{justify-content:flex-end;gap:4px;padding-top:6px;margin-top:6px;border-top:1px dashed var(--line);white-space:normal;flex-wrap:wrap}
+  .at-table.stack td.actions::before{content:none}
+  .at-table.stack td.actions .iconbtn{width:44px;height:44px}
+  .at-table.stack tfoot tr{background:var(--surface-2)}
+
+  /* Dokumenty: numer i kwota w pierwszej linii, kontrahent i data pod spodem, opis, potem stan i akcje */
+  .doc-table tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .doc-table th[scope="row"]{grid-column:1;grid-row:1;padding:0}
+  .doc-table td:nth-child(5){grid-column:2;grid-row:1;font:600 15px var(--font-mono);padding:0}
+  .doc-table td:nth-child(3){grid-column:1/-1;grid-row:2;justify-content:flex-start;text-align:left;font-weight:500;padding-top:4px}
+  .doc-table td:nth-child(2){grid-column:2;grid-row:2;font-size:13px;color:var(--ink-2);padding-top:4px}
+  .doc-table td:nth-child(4){grid-column:1/-1;grid-row:3;justify-content:flex-start;text-align:left;color:var(--ink-2);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .doc-table td:nth-child(6){grid-column:1;grid-row:4;justify-content:flex-start;text-align:left;padding-top:8px}
+  .doc-table td:nth-child(7){grid-column:2;grid-row:4;border-top:0;margin-top:0;padding-top:8px;flex-wrap:nowrap}
+  .doc-table td:nth-child(2)::before,.doc-table td:nth-child(3)::before,.doc-table td:nth-child(4)::before,.doc-table td:nth-child(5)::before,.doc-table td:nth-child(6)::before{content:none}
+  .doc-table td:nth-child(3){grid-column:1}
+  .doc-table .pay-slot:empty{display:none}
+  .doc-table td.actions .iconbtn{width:40px;height:40px}
+  .at-table.doc-table td>.cell-2{align-items:center;flex-direction:row;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+
+  /* Karty list (wnioski, wyposażenie, pisma): akcje w jednym rzędzie */
+  .item-foot{gap:8px}
+  .item-foot select{flex:1 1 140px;min-width:0}
+  .item-foot .grow{display:none}
+  .item-foot .iconbtn{margin-left:auto;margin-right:-6px}
+  .reg-list li{grid-template-columns:32px minmax(0,1fr) auto;row-gap:6px;align-items:start}
+  .reg-list .reg-ico{grid-column:1;grid-row:1}
+  .reg-list li>.cell-2{grid-column:2;grid-row:1}
+  .reg-status{grid-column:2/-1}
+  .reg-status:empty{display:none}
+  .reg-act{display:contents}
+  .reg-act .iconbtn{grid-column:3;grid-row:1;margin:-8px -8px 0 0}
+  .reg-act .at-btn{grid-column:2/-1;justify-self:start}
+
+  /* Okna (arkusze) na telefonie: od dołu, pełna szerokość, przyciski na całą szerokość */
+  .sheet-actions,.sheet .actions{flex-wrap:wrap}
+  .fb-panel{left:0;right:0;width:auto;max-width:none;display:grid;gap:14px;max-height:70vh;overflow:auto}
+  .fb-panel fieldset{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .fb-panel legend{float:none;margin-bottom:6px}
+  .fb-pair label{font-size:12px}
+  .fb-pair input[type="date"],.fb-pair input.mono{width:100%;min-height:44px}
+  .fb-extra{display:grid;grid-template-columns:1fr;gap:12px}
+  .fb-select{font-size:12px}
+  .fb-select select{width:100%;min-height:44px}
+
+  /* Dziennik: numer i kwota, pod spodem data oraz Wn/Ma; akcje po prawej */
+  .jr-table tr{display:flex!important;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px}
+  .jr-table td{padding:0!important}
+  .jr-table td::before{content:none!important}
+  .jr-table td:nth-child(2){order:1;flex:1 0 60%;justify-content:flex-start;font-weight:600;font-size:15px}
+  .jr-table td:nth-child(5){order:2;flex:1 0 auto;font:600 15px var(--font-mono)}
+  .jr-table td:nth-child(1){order:3;font-size:13px;color:var(--ink-2)}
+  .jr-table td:nth-child(3){order:4}
+  .jr-table td:nth-child(4){order:5}
+  .jr-table td:nth-child(3),.jr-table td:nth-child(4){font-size:13px;gap:4px}
+  .jr-table td:nth-child(3)::before,.jr-table td:nth-child(4)::before{content:attr(data-label)!important;max-width:none;font-size:12px}
+  .at-table.jr-table td.actions{order:6;margin:0 -8px 0 auto;border:0;padding:0!important;flex-wrap:nowrap}
+  .jr-table td.actions .iconbtn{width:40px;height:40px}
+
+  /* Pasek filtrów: wyszukiwarka i przycisk Filtry w jednym rzędzie, licznik pod spodem */
+  .filterbar{flex-wrap:wrap;row-gap:6px}
+  .fb-search{flex:1 1 0;min-width:0}
+  .fb-count{order:3;flex-basis:100%;margin:0}
+  .fb-toggle,.fb-search input{min-height:44px}
+
+  /* Pulpit: wiersze list jako wygodne cele dotyku */
+  .dash-list li{min-height:44px}
+  .dash-grid li a,.dash-grid p a{display:inline-block;padding:6px 0}
+
+  /* Wiersz z jedną wartością (np. pozycja RZiS i kwota): nazwa i wartość w jednej linii */
+  .at-table.stack tr:has(>th[scope="row"]):has(>td:only-of-type:not(.actions)){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .at-table.stack tr:has(>th[scope="row"]):has(>td:only-of-type:not(.actions))>th{padding:0;flex:1 1 auto}
+  .at-table.stack tr:has(>th[scope="row"]):has(>td:only-of-type:not(.actions))>td{padding:0;flex:none}
+  .at-table.stack tr:has(>th[scope="row"]):has(>td:only-of-type:not(.actions))>td::before{content:none}
+
+  /* Wzory: wybór wzoru jako przewijany pasek zamiast siatki 13 kafelków */
+  .tpl-layout,.tpl-aside,.tpl-aside>section{grid-template-columns:minmax(0,1fr);min-width:0}
+  .tpl-aside .tiles-compact{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;scrollbar-width:none}
+  .tpl-aside .tiles-compact::-webkit-scrollbar{display:none}
+  .tpl-aside .tiles-compact .tile{position:relative;flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;white-space:nowrap;flex-direction:row;align-items:center;gap:8px}
+
+  /* Pokaż więcej */
+  .show-more{display:flex;justify-content:center;margin:var(--space-3) 0}
+  .show-more .at-btn{width:100%;justify-content:center}
+}
+@media (min-width:641px){.show-more{display:none}}
+@media (max-width:380px){
+  .topbar .right .iconbtn{width:40px}
+  .cards.kpi .stat{font-size:14px}
+  .page-head h1{font-size:27px}
+}

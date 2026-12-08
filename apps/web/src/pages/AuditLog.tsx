@@ -4,6 +4,7 @@ import { Badge, EmptyState, FilterBar, FilterSelect, PageHead } from "@atria/ui"
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 const TONE = { create: "ok", update: "warn", delete: "bad", event: "info" } as const;
 const time = (iso: string) => `${formatDate(iso.slice(0, 10))} ${new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`;
@@ -18,6 +19,7 @@ export function AuditLogPage() {
   useEffect(() => { void listAudit().then(setLog); }, [listAudit, docs, projects, people, letters, equipment, applications, drafts]);
   const shown = f.apply(log, { text: (e) => [e.label, e.actor, ...(e.changes ?? []).flatMap((c) => [field(c.field), c.before, c.after])], date: (e) => e.at.slice(0, 10), kind: (e) => e.action })
     .filter((e) => !entity || e.entity === entity);
+  const sm = useShowMore(shown);
   return (
     <>
       <PageHead title={t.audit.title} lead={t.audit.lead} />
@@ -33,7 +35,7 @@ export function AuditLogPage() {
               <caption className="sr-only">{t.audit.title}</caption>
               <thead><tr><th>{t.audit.cols.when}</th><th>{t.audit.cols.what}</th><th>{t.audit.cols.item}</th><th>{t.audit.cols.changes}</th><th>{t.audit.cols.who}</th></tr></thead>
               <tbody>
-                {shown.map((e) => (
+                {sm.visible.map((e) => (
                   <tr key={e.id}>
                     <td data-label={t.audit.cols.when} className="mono">{time(e.at)}</td>
                     <td data-label={t.audit.cols.what}><Badge tone={TONE[e.action]}>{t.audit.actions[e.action]}</Badge> <span className="cell-sub">{t.audit.entities[e.entity]}</span></td>
@@ -47,7 +49,7 @@ export function AuditLogPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table>{sm.more}
           </div>
         </>
       )}

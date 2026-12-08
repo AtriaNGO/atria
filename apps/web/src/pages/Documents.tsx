@@ -8,6 +8,7 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 type NewKind = "FZ" | "FS" | "PK" | "BO";
 
@@ -157,6 +158,7 @@ export function DocumentsPage() {
   const shown = f.apply(base, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => d.kind })
     .filter((d) => !status || (status === "paid" ? !isOpen(d) : status === "open" ? isOpen(d) : isOpen(d) && !!d.dueDate && d.dueDate < todayIso))
     .filter((d) => !proj || d.projectId === proj);
+  const sm = useShowMore(shown);
   const [toast, setToast] = useState("");
   const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
   useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 20000); return () => clearTimeout(id); } }, [toast]);
@@ -181,7 +183,7 @@ export function DocumentsPage() {
             <colgroup><col className="c-num" /><col className="c-date" /><col className="c-who" /><col /><col className="c-amt" /><col className="c-stat" /><col className="c-act" /></colgroup>
             <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th>{t.documents.cols.what}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
             <tbody>
-              {shown.map((d) => {
+              {sm.visible.map((d) => {
                 const open = !d.paid && (d.kind === "FZ" || d.kind === "FS" || d.kind === "UZ" || !!d.delegation);
                 const late = open && d.kind !== "FS" && !!d.dueDate && d.dueDate < todayIso;
                 return (
@@ -207,7 +209,7 @@ export function DocumentsPage() {
                 );
               })}
             </tbody>
-          </table>
+          </table>{sm.more}
         </div>
         </>
       )}

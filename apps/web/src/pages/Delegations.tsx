@@ -8,6 +8,7 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 const now = () => new Date().toISOString().slice(0, 16);
 const isDelegation = (d: { number: string; kind: string }) => d.kind === "PK" && d.number.startsWith("DL/");
@@ -78,6 +79,7 @@ export function DelegationsPage() {
   const [adding, setAdding] = useState(false);
   const list = docs.filter(isDelegation).sort((a, b) => b.date.localeCompare(a.date));
   const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => d.counterparty });
+  const sm = useShowMore(shown);
   const add = people.length ? <Button variant="accent" onClick={() => setAdding(true)}>{t.delegations.add}</Button> : <p>{t.delegations.needPerson} <Link to="/kadry">{t.nav.people}</Link></p>;
   return (
     <>
@@ -88,7 +90,7 @@ export function DelegationsPage() {
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.delegations.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.delegations.title}</caption>
             <thead><tr><th>{t.delegations.cols.number}</th><th>{t.delegations.cols.date}</th><th>{t.delegations.cols.person}</th><th>{t.delegations.cols.purpose}</th><th className="num">{t.delegations.cols.total}</th><th><span className="sr-only">{t.delegations.cols.actions}</span></th></tr></thead>
-            <tbody>{shown.map((d) => (
+            <tbody>{sm.visible.map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.delegations.cols.number} className="mono">{d.number}</th>
                 <td data-label={t.delegations.cols.date} className="mono">{formatDate(d.date)}</td>
@@ -98,7 +100,7 @@ export function DelegationsPage() {
                 <td className="actions">{acts.buttons(d)}</td>
               </tr>))}
             </tbody>
-          </table>
+          </table>{sm.more}
         </div>
         </>
       )}

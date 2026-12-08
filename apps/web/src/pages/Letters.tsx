@@ -7,6 +7,7 @@ import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { useConfirm } from "../useConfirm";
 import { useFilters } from "../useFilters";
+import { useShowMore } from "../useShowMore";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -65,6 +66,7 @@ export function LettersPage() {
   const all = [...letters].filter((l) => filter === "all" || l.direction === filter).sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
   const f = useFilters();
   const rows = f.apply(all, { text: (l) => [l.number, l.party, l.subject, l.note], date: (l) => l.date });
+  const sm = useShowMore(rows);
   return (
     <>
       <PageHead title={t.letters.title} lead={t.letters.lead} actions={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
@@ -80,7 +82,7 @@ export function LettersPage() {
             </div>} />
           <Card className="reg-card">
             <ul className="reg-list">
-              {rows.map((l) => {
+              {sm.visible.map((l) => {
                 const waiting = l.direction === "in" && !!l.replyDue && !l.replied;
                 const Icon = l.direction === "in" ? ArrowDownLeft : ArrowUpRight;
                 return (
@@ -100,7 +102,7 @@ export function LettersPage() {
                   </li>
                 );
               })}
-            </ul>
+            </ul>{sm.more}
           </Card>
         </>
       )}
