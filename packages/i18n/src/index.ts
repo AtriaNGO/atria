@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -61,6 +61,13 @@ export const pl = {
     spent: "Wydano z dotacji", spentCol: "Wydano", left: "Zostało",
     states: { ok: "W planie", afterShift: "Po przesunięciu", withinShift: "W ramach przesunięcia", overLimit: "Ponad limit, potrzebny aneks" },
   },
+  deadlines: {
+    title: "Terminy", lead: "Co i kiedy trzeba złożyć.", what: "Co", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
+    status: { overdue: "Po terminie", soon: "Wkrótce", later: "Później" },
+  },
+  settlements: { title: "Rozrachunki", lead: "Kto jest ci winien i komu jesteś winien.", payable: "Do zapłaty", receivable: "Do otrzymania", emptyTitle: "Wszystko rozliczone", emptyText: "Nie ma nieopłaconych faktur." },
+  chart: { title: "Plan kont", lead: "Konta, na które księgujemy dokumenty." },
+  donations: { title: "Darowizny", lead: "Wpływy na konto darowizn.", total: "Razem", emptyTitle: "Brak darowizn", emptyText: "Dodaj operację „Darowizna” na wyciągu bankowym." },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 

@@ -139,3 +139,26 @@ describe("raport budżetu", () => {
     expect(r[1].state).toBe("overLimit");
   });
 });
+
+import { autoDeadlines, deadlineStatus, settlements } from "./index";
+describe("terminy i rozrachunki", () => {
+  it("terminy ustawowe w roku następnym i terminy projektu (koniec + 30 / + 15 dni)", () => {
+    const d = autoDeadlines(2026, [{ id: "p", name: "Projekt", end: "2026-12-31" }]);
+    expect(d.find((x) => x.id === "report")!.date).toBe("2027-03-31");
+    expect(d.find((x) => x.id === "rep-p")!.date).toBe("2027-01-30");
+    expect(d.find((x) => x.id === "ret-p")!.date).toBe("2027-01-15");
+    expect(d.map((x) => x.date)).toEqual([...d.map((x) => x.date)].sort());
+  });
+  it("status terminu", () => {
+    expect(deadlineStatus("2026-01-01", "2026-02-01")).toBe("overdue");
+    expect(deadlineStatus("2026-02-10", "2026-02-01")).toBe("soon");
+    expect(deadlineStatus("2026-06-10", "2026-02-01")).toBe("later");
+  });
+  it("rozrachunki sumują nieopłacone per kontrahent", () => {
+    const r = settlements([
+      { kind: "FZ", counterparty: "A", amount: 100, paid: false }, { kind: "FZ", counterparty: "A", amount: 50, paid: false },
+      { kind: "FZ", counterparty: "B", amount: 70, paid: true }, { kind: "FS", counterparty: "C", amount: 30, paid: false },
+    ]);
+    expect(r).toEqual([{ counterparty: "A", receivable: 0, payable: 150 }, { counterparty: "C", receivable: 30, payable: 0 }]);
+  });
+});

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -12,17 +12,23 @@ import { OnboardingPage } from "./pages/Onboarding";
 import { JournalPage } from "./pages/Journal";
 import { StatementPage } from "./pages/Statement";
 import { ProjectsPage } from "./pages/Projects";
+import { DeadlinesPage } from "./pages/Deadlines";
+import { SettlementsPage } from "./pages/Settlements";
+import { ChartPage } from "./pages/Chart";
+import { DonationsPage } from "./pages/Donations";
 import { SettingsPage } from "./pages/Settings";
 
 const GROUPS = [
-  { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }] },
-  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }] },
+  { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
+  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }] },
   { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
     { to: "/wyciag", label: t.nav.statement, icon: Landmark },
     { to: "/dziennik", label: t.nav.journal, icon: BookOpen },
+    { to: "/rozrachunki", label: t.nav.settlements, icon: Users },
     { to: "/zois", label: t.nav.trial, icon: Scale },
+    { to: "/plan-kont", label: t.nav.chart, icon: ListTree },
   ] },
 ];
 
@@ -75,6 +81,10 @@ function Shell() {
           <Route path="/dziennik" element={<JournalPage />} />
           <Route path="/zois" element={<TrialPage />} />
           <Route path="/projekty" element={<ProjectsPage />} />
+          <Route path="/terminy" element={<DeadlinesPage />} />
+          <Route path="/rozrachunki" element={<SettlementsPage />} />
+          <Route path="/plan-kont" element={<ChartPage />} />
+          <Route path="/darowizny" element={<DonationsPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
         </Routes>)}
       </main>
