@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { budgetReport, shiftRange, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
@@ -114,6 +114,13 @@ export function ProjectsPage() {
   const [shifting, setShifting] = useState<Project | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
   const [tab, setTab] = useState<"budget" | "indicators" | "contributions">("budget");
+  // Nowo dodany projekt od razu staje się wybrany.
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const ids = new Set(projects.map((p) => p.id));
+    if (known.current) { const added = projects.find((p) => !known.current!.has(p.id)); if (added) { setSelId(added.id); setTab("budget"); } }
+    known.current = ids;
+  }, [projects]);
   const sel = projects.find((x) => x.id === selId) ?? projects[0];
   const stats = (p: Project) => {
     const mine = docs.filter((d) => d.projectId === p.id && isProjectCost(d));

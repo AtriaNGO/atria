@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { t } from "@atria/i18n";
-import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
+import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, SAMPLE_VERSION, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
 import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type DocDraft, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
@@ -268,9 +268,12 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async loadSample(regime = "full") {
       const sample = regime === "uepik" ? SAMPLE_UEPIK_ORG : SAMPLE_ORG;
-      if (orgs.some((o) => o.id === sample.id) && (await r.projects.list(sample.id)).length === 0) {
-        // Starsze dane demo bez projektów i kadr: uzupełnij (te same identyfikatory, bez duplikatów).
+      const existing = orgs.find((o) => o.id === sample.id);
+      if (existing && (existing.sampleVersion ?? 1) < SAMPLE_VERSION) {
+        // Starsza wersja danych przykładowych: uzupełnij (te same identyfikatory, bez duplikatów) i zapisz wersję.
         await saveBundle((regime === "uepik" ? seedUepikBundle : seedBundle)(sample.id));
+        await r.organizations.save({ ...existing, sampleVersion: SAMPLE_VERSION });
+        await reloadOrgs();
       }
       if (!orgs.some((o) => o.id === sample.id)) {
         await r.organizations.save(sample);

@@ -57,6 +57,8 @@ export interface Organization {
   regime: Regime;
   fiscalYear: number;
   example: boolean;
+  /** Wersja danych przykładowych (tylko organizacje przykładowe). */
+  sampleVersion?: number;
   /** Informacja dodatkowa do sprawozdania rocznego (wolny tekst). */
   reportNotes?: string;
   /** Papier firmowy: nagłówek i stopka dokumentów z edytora wzorów. */

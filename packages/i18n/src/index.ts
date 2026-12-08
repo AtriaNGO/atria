@@ -2,7 +2,7 @@ import { formatMoney } from "@atria/domain";
 
 export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
-  account: { switchTitle: "Twoje organizacje", addOrg: "Dodaj organizację", regime: { full: "Pełne księgi", uepik: "Uproszczona (UEPiK)" }, example: "Przykład", year: (n: number) => `rok ${n}`, current: "Wybrana", settings: "Ustawienia", a11y: "Dostępność" },
+  account: { switchTitle: "Twoje organizacje", addOrg: "Dodaj organizację", regime: { full: "Pełne księgi", uepik: "Uproszczona (UEPiK)" }, example: "Przykład", samplesTitle: "Przykłady z danymi z całego roku", sampleFull: "Pełna księgowość (wszystkie moduły)", sampleUepik: "Uproszczona ewidencja", year: (n: number) => `rok ${n}`, current: "Wybrana", settings: "Ustawienia", a11y: "Dostępność" },
   wizard: { step: (i: number, n: number) => `Krok ${i} z ${n}`, next: "Dalej", back: "Wstecz", summary: "Podsumowanie", summaryLead: "Sprawdź, czy wszystko się zgadza. Dane zapiszemy dopiero po kliknięciu przycisku.", saving: "Zapisuję…" },
   numbers: { auto: "Nadawany automatycznie", change: "Zmień", back: "Automatyczny" },
   nav: {
@@ -48,6 +48,7 @@ export const pl = {
     next: "Dalej", back: "Wstecz", finish: "Utwórz organizację",
   },
   settings: {
+    samplesTitle: "Dane przykładowe", samplesText: "Dane z całego 2026 roku w każdym module. Wszystkie funkcje (dziennik, kasa, sprawozdanie roczne) ma tylko pełna księgowość.", sampleFull: "Otwórz przykład: pełna księgowość", sampleUepik: "Otwórz przykład: uproszczona ewidencja",
     title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", switchTo: "Przełącz", addOrg: "Dodaj organizację",
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
     deleteScope: (d: number, p: number) => `Zostanie usuniętych: dokumentów ${d}, projektów ${p} oraz powiązane osoby, pisma i wyposażenie. Najpierw pobierz kopię zapasową.`,

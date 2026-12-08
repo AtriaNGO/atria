@@ -91,3 +91,30 @@ describe("bezpieczeństwo importu kopii", () => {
     expect(parseBackup(JSON.stringify(bad2))).toEqual({ ok: false, error: "content" });
   });
 });
+
+describe("dane przykładowe: cały rok", async () => {
+  const { seedBundle, SAMPLE_ORG } = await import("./index");
+  const b = seedBundle(SAMPLE_ORG.id);
+  it("każdy miesiąc ma dokumenty, każdy dokument ma dekret, numery się nie powtarzają", () => {
+    const months = new Set(b.documents.map((d) => d.date.slice(5, 7)));
+    expect(months.size).toBe(12);
+    for (const d of b.documents) expect(d.entries.length, d.number).toBeGreaterThan(0);
+    expect(new Set(b.documents.map((d) => d.number)).size).toBe(b.documents.length);
+  });
+  it("bank i kasa nigdy nie schodzą poniżej zera, wszystkie moduły mają dane", () => {
+    const sorted = [...b.documents].sort((x, y) => x.date.localeCompare(y.date));
+    const bal: Record<string, number> = { "130": 0, "100": 0 };
+    for (const d of sorted) for (const e of d.entries) {
+      if (e.debit in bal) bal[e.debit]! += e.amount;
+      if (e.credit in bal) bal[e.credit]! -= e.amount;
+      expect(bal["130"]!, d.number).toBeGreaterThanOrEqual(0);
+      expect(bal["100"]!, d.number).toBeGreaterThanOrEqual(0);
+    }
+    expect(b.projects.length).toBeGreaterThanOrEqual(2);
+    expect(b.letters.length).toBeGreaterThanOrEqual(5);
+    expect(b.equipment.length).toBeGreaterThanOrEqual(3);
+    expect(b.documents.some((d) => d.delegation)).toBe(true);
+    expect(b.documents.filter((d) => d.kind === "UZ").length).toBeGreaterThanOrEqual(4);
+    expect(b.documents.some((d) => !d.paid && d.kind === "FS")).toBe(true);
+  });
+});

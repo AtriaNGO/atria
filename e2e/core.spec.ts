@@ -22,7 +22,7 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
   await page.goto("/#/zois");
   const row = page.getByRole("row", { name: /^202/ });
   await expect(row).toBeVisible();
-  await expect(row).toContainText("4 490,00 zł Ma");
+  await expect(row).toContainText("8 162,00 zł Ma");
 });
 
 test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", async ({ page }) => {
@@ -36,6 +36,13 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("cell", { name: "Anna Darczyńca" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Kadry i umowy" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Delegacje i kilometrówka" })).toBeVisible();
+  // Z przełącznika organizacji jednym kliknięciem: pełny przykład ze wszystkimi modułami
+  await page.getByRole("button", { name: /^Organizacja:/ }).click();
+  await page.getByRole("button", { name: /Pełna księgowość \(wszystkie moduły\)/ }).click();
+  await page.getByRole("button", { name: "Raporty" }).or(page.getByText("Raporty", { exact: true })).first().click();
+  await expect(page.getByRole("link", { name: "Dziennik" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Raport kasowy" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sprawozdanie roczne" })).toBeVisible();
 });
 
 test("onboarding: Dalej na pustej nazwie pokazuje błąd i przenosi fokus", async ({ page }) => {

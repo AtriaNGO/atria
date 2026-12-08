@@ -5,7 +5,7 @@ import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 export function SettingsPage() {
-  const { org, orgs, docs, projects, updateOrg, removeOrg, switchOrg, exportBackup, previewBackup, restoreBackup } = useStore();
+  const { org, orgs, docs, projects, updateOrg, removeOrg, switchOrg, loadSample, exportBackup, previewBackup, restoreBackup } = useStore();
   const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; file: string } | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -42,6 +42,14 @@ export function SettingsPage() {
         <h2 className="h3">{t.settings.orgs}</h2>
         <ul className="plain dash-list org-list">{orgs.map((o) => <li key={o.id}><span>{o.name}</span>{o.id === org.id ? <Badge tone="info">{t.settings.current}</Badge> : <Button variant="line" aria-label={`${t.settings.switchTo} ${o.name}`} onClick={() => switchOrg(o.id)}>{t.settings.switchTo}</Button>}</li>)}</ul>
         <Button variant="line" onClick={() => switchOrg(null)}>{t.settings.addOrg}</Button>
+      </Card>
+      <Card>
+        <h2 className="h3">{t.settings.samplesTitle}</h2>
+        <p>{t.settings.samplesText}</p>
+        <div className="actions">
+          <Button variant="accent" onClick={() => void loadSample("full")}>{t.settings.sampleFull}</Button>
+          <Button variant="line" onClick={() => void loadSample("uepik")}>{t.settings.sampleUepik}</Button>
+        </div>
       </Card>
       <Card>
         <h2 className="h3">{t.settings.backup.title}</h2>

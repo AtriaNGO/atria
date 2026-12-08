@@ -177,7 +177,7 @@ export function PeoplePage() {
       )}
       <h2 className="h-sec" style={{ marginTop: 24 }}>{t.hr.summary}</h2>
       {byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary}>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary} style={{ ["--table-offset" as string]: "640px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.hr.summary}</caption>
             <thead><tr><th>{t.hr.month}</th><th className="num">{t.hr.gross2}</th><th className="num">{t.hr.zusEmp}</th><th className="num">{t.hr.zusPayer}</th><th className="num">{t.hr.pitCol}</th></tr></thead>
             <tbody>{byMonth.map(([m, x]) => (

@@ -7,7 +7,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const sub = (o: Organization) => `${o.regime === "uepik" ? t.account.regime.uepik : t.account.regime.full} · ${t.account.year(o.fiscalYear)}`;
 
 /** Przełącznik organizacji (konto): awatar z inicjałami, nazwa, forma ewidencji. Lista otwiera się do góry, bo stoi na dole menu. */
-export function OrgSwitcher({ orgs, current, onSwitch, onAdd }: { orgs: Organization[]; current: Organization; onSwitch: (id: string) => void; onAdd: () => void }) {
+export function OrgSwitcher({ orgs, current, onSwitch, onAdd, samples = [], onSample }: { orgs: Organization[]; current: Organization; onSwitch: (id: string) => void; onAdd: () => void; samples?: { regime: "full" | "uepik"; label: string }[]; onSample?: (regime: "full" | "uepik") => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -42,6 +42,12 @@ export function OrgSwitcher({ orgs, current, onSwitch, onAdd }: { orgs: Organiza
               <span className="org-av" aria-hidden>{initials(o.name)}</span>
               <span className="org-txt"><strong>{o.name}</strong><span>{sub(o)}{o.example ? ` · ${t.account.example}` : ""}</span></span>
               {o.id === current.id && <><Check size={16} aria-hidden /><span className="sr-only">{t.account.current}</span></>}
+            </button>
+          ))}
+          {samples.length > 0 && onSample && <p className="org-pop-h">{t.account.samplesTitle}</p>}
+          {onSample && samples.map((s) => (
+            <button key={s.regime} type="button" onClick={() => { setOpen(false); onSample(s.regime); }}>
+              <span className="org-av org-av-add" aria-hidden><Plus size={16} /></span><span className="org-txt"><strong>{s.label}</strong><span>{t.account.example}</span></span>
             </button>
           ))}
           <button type="button" className="org-add" onClick={() => { setOpen(false); onAdd(); }}><span className="org-av org-av-add" aria-hidden><Plus size={16} /></span><span className="org-txt"><strong>{t.account.addOrg}</strong></span></button>

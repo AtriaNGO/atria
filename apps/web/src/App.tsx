@@ -72,7 +72,9 @@ function Shell() {
   useEffect(() => { document.documentElement.dataset.drawer = open ? "open" : "closed"; }, [open]);
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
-  const { org, orgs, switchOrg, loading, undo, clearUndo } = useStore();
+  const { org, orgs, switchOrg, loadSample, loading, undo, clearUndo } = useStore();
+  const samples = ([["full", "org-przykladowa", t.account.sampleFull], ["uepik", "org-przykladowa-uepik", t.account.sampleUepik]] as const)
+    .filter(([, sid]) => !orgs.some((o) => o.id === sid)).map(([regime, , label]) => ({ regime, label }));
   useEffect(() => { if (!undo) return; const id = setTimeout(clearUndo, 20000); return () => clearTimeout(id); }, [undo, clearUndo]);
   const drawerRef = useRef<HTMLElement>(null);
   useFocusTrap(drawerRef, open, () => setOpen(false));
@@ -120,7 +122,7 @@ function Shell() {
         })}
         </div>
         <div className="navfoot">
-          <OrgSwitcher orgs={orgs} current={org} onSwitch={(id) => { switchOrg(id); setOpen(false); }} onAdd={() => { switchOrg(null); setOpen(false); }} />
+          <OrgSwitcher orgs={orgs} current={org} onSwitch={(id) => { switchOrg(id); setOpen(false); }} onAdd={() => { switchOrg(null); setOpen(false); }} samples={samples} onSample={(r) => { setOpen(false); void loadSample(r); }} />
         </div>
       </nav>}
       <main id="tresc" tabIndex={-1} ref={mainRef} inert={open}>
