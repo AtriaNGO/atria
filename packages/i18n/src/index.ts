@@ -68,6 +68,8 @@ export const pl = {
     attention: {
       overdueDeadline: (p: Record<string, string | number>) => `Termin minął (${p.date}): ${p.label}`,
       soonDeadline: (p: Record<string, string | number>) => `Termin zbliża się (${p.date}): ${p.label}`,
+      letterOverdue: (p: Record<string, string | number>) => `Odpowiedź na pismo po terminie (${p.date}): ${p.label}`,
+      letterSoon: (p: Record<string, string | number>) => `Zbliża się termin odpowiedzi na pismo (${p.date}): ${p.label}`,
       unpaid: (p: Record<string, string | number>) => `Faktury do zapłaty: ${p.count}, razem ${formatMoney(Number(p.sum))}`,
       numberGaps: (p: Record<string, string | number>) => `Luki w numeracji dokumentów: ${p.list}`,
       numberDuplicates: (p: Record<string, string | number>) => `Powtórzone numery dokumentów: ${p.list}`,

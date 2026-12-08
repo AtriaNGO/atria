@@ -5,11 +5,11 @@ import { formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 export function DashboardPage() {
-  const { docs, projects, org } = useStore();
+  const { docs, projects, org, letters } = useStore();
   const unpaid = docs.filter((d) => !d.paid);
   const sum = unpaid.reduce((s, d) => s + d.amount, 0);
   const today = new Date().toISOString().slice(0, 10);
-  const items = org ? attentionItems({ docs, projects, fiscalYear: org.fiscalYear, today }) : [];
+  const items = org ? attentionItems({ docs, projects, letters, fiscalYear: org.fiscalYear, today }) : [];
   return (
     <>
       <PageHead title={t.nav.dashboard} lead={t.dashboard.lead} />

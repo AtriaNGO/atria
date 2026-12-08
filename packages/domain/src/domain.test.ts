@@ -337,3 +337,11 @@ describe("rejestr pism", () => {
     expect(d[0].overdue).toBe(true);
   });
 });
+
+describe("pisma na liście do zrobienia", () => {
+  it("zaległa odpowiedź trafia do kontroli", () => {
+    const l: Letter = { id: "l", organizationId: "A", direction: "in", number: "WP/2026/1", date: "2026-01-02", party: "Urząd", subject: "Wezwanie", replyDue: "2026-02-01" };
+    const items = attentionItems({ docs: [], projects: [], letters: [l], fiscalYear: 2026, today: "2026-02-10" });
+    expect(items.some((x) => x.code === "letterOverdue" && x.to === "/pisma")).toBe(true);
+  });
+});

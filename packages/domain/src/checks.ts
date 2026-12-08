@@ -1,11 +1,12 @@
 import { budgetReport } from "./budget";
 import { autoDeadlines, deadlineStatus } from "./deadlines";
 import { findNumberIssues, type NumberingMode } from "./numbering";
+import { letterReplyDeadlines, type Letter } from "./letters";
 import type { Document, Project } from "./types";
 
 export type CheckCode =
   | "overdueDeadline" | "soonDeadline" | "unpaid" | "numberGaps" | "numberDuplicates"
-  | "projectOverLimit" | "projectGrantMismatch" | "projectNoLines" | "projectDocNoLine" | "dateOutsideYear";
+  | "projectOverLimit" | "projectGrantMismatch" | "projectNoLines" | "projectDocNoLine" | "dateOutsideYear" | "letterOverdue" | "letterSoon";
 
 /** Pozycja listy „do zrobienia / do sprawdzenia”. Teksty składa warstwa UI po `code` i `params`. */
 export interface Attention {
@@ -16,7 +17,7 @@ export interface Attention {
 }
 
 export interface CheckInput {
-  docs: Document[]; projects: Project[]; fiscalYear: number; today: string; numbering?: NumberingMode;
+  docs: Document[]; projects: Project[]; letters?: Letter[]; fiscalYear: number; today: string; numbering?: NumberingMode;
 }
 
 const RANK = { bad: 0, warn: 1, info: 2 } as const;
@@ -28,6 +29,11 @@ export function attentionItems(i: CheckInput): Attention[] {
     const s = deadlineStatus(d.date, i.today);
     if (s === "overdue") out.push({ code: "overdueDeadline", severity: "bad", params: { label: d.label, date: d.date }, to: "/terminy" });
     else if (s === "soon") out.push({ code: "soonDeadline", severity: "warn", params: { label: d.label, date: d.date }, to: "/terminy" });
+  }
+  for (const l of letterReplyDeadlines(i.letters ?? [], i.today)) {
+    const s = deadlineStatus(l.date, i.today);
+    if (s === "overdue") out.push({ code: "letterOverdue", severity: "bad", params: { label: l.label, date: l.date }, to: "/pisma" });
+    else if (s === "soon") out.push({ code: "letterSoon", severity: "warn", params: { label: l.label, date: l.date }, to: "/pisma" });
   }
   const unpaid = i.docs.filter((d) => !d.paid && d.kind === "FZ");
   if (unpaid.length) out.push({ code: "unpaid", severity: "info", params: { count: unpaid.length, sum: unpaid.reduce((s, d) => s + d.amount, 0) }, to: "/rozrachunki" });
