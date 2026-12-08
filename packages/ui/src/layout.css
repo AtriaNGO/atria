@@ -221,3 +221,7 @@ main a.at-btn-line,main a.at-btn-line:visited,a.at-btn-line:visited{color:var(--
   background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
 .at-field label{font:600 14px/1.4 var(--font-sans)}
 @media (forced-colors:active){.at-field input,.at-field select,.at-field textarea,main select{border:1px solid CanvasText}}
+/* Okna: wyraźna powierzchnia i krawędź także w ciemnym motywie, mocniejsze przyciemnienie tła */
+.sheet{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow-float)}
+[data-theme="dark"] .scrim{background:color-mix(in srgb,#000 65%,transparent)}
+.wiz-actions{background:var(--surface)}

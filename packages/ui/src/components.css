@@ -320,3 +320,5 @@ ul.dash-list{grid-template-columns:minmax(0,1fr)}
 .item-foot{flex-wrap:nowrap}
 .item-foot select{flex:0 1 170px;min-width:0;min-height:40px}
 .item-foot .at-btn{flex:none}
+/* Ledger ma jeden krój (400): nagłówki sekcji bez sztucznego pogrubienia */
+.h-sec{font-weight:400}
