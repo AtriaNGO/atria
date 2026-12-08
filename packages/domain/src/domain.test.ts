@@ -454,3 +454,20 @@ describe("poprawki z przeglądu kadrowej", () => {
     expect(_bd("44051401458")).toBe("1944-05-14");
   });
 });
+
+import { trialBalance as _tb, findNumberIssues as _fni, attentionItems as _ai, DEFAULT_CHART as _chart } from "./index";
+describe("wydajność: rok z 1200 dokumentami", () => {
+  it("ZOiS, kontrola numeracji i pulpit liczą się w rozsądnym czasie", () => {
+    const docs = Array.from({ length: 1200 }, (_, i) => ({
+      id: `d${i}`, organizationId: "o", kind: "FZ" as const, date: `2026-${String((i % 12) + 1).padStart(2, "0")}-15`, number: `${Math.floor(i / 12) + 1}/${String((i % 12) + 1).padStart(2, "0")}/2026`,
+      counterparty: `K${i % 40}`, amount: 10000 + i, paid: i % 3 === 0, dueDate: "2026-12-31",
+    }));
+    const entries = docs.flatMap((d) => [{ debit: "401-01", credit: "202", amount: d.amount }, ...(d.paid ? [{ debit: "202", credit: "130", amount: d.amount }] : [])]);
+    const t0 = performance.now();
+    const rows = _tb(entries, _chart);
+    _fni(docs as never, "monthly");
+    _ai({ docs: docs as never, projects: [], letters: [], fiscalYear: 2026, today: "2026-12-08" });
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(rows.reduce((s, r) => s + r.debit, 0)).toBe(rows.reduce((s, r) => s + r.credit, 0));
+  });
+});

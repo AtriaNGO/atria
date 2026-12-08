@@ -16,7 +16,17 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
   await page.getByRole("row", { name: /FV\/E2E\/1/ }).getByRole("button", { name: /^Oznacz jako zapłaconą/ }).click();
   await expect(page.getByText("Zapłacona").first()).toBeVisible();
   await page.goto("/#/zois");
-  await expect(page.getByText("202").first()).toBeVisible();
+  const row = page.getByRole("row", { name: /^202/ });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText("800,00 zł Ma");
+});
+
+test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: uproszczona ewidencja/ }).click();
+  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Dziennik/ })).toHaveCount(0);
 });
 
 test("onboarding od zera: walidacja nazwy i utworzenie organizacji", async ({ page }) => {
