@@ -145,7 +145,7 @@ export const pl = {
     nextDeadline: "Zobacz terminarz", newDoc: "Nowy dokument", upcoming: "Najbliższe terminy", noUpcoming: "Brak zbliżających się terminów.",
     allDeadlines: "Cały terminarz", chartTitle: (y: number) => `Przychody i koszty w ${y}`, chartLabel: "Wykres słupkowy: przychody i koszty w kolejnych miesiącach roku",
     chartTable: "Pokaż dane w tabeli", projectsTitle: "Wykorzystanie dotacji", noProjects: "Nie masz jeszcze projektów.", money: "Rozrachunki",
-    toPay: "Do zapłaty", toReceive: "Do otrzymania", settlements: "Rozrachunki", recent: "Ostatnie dokumenty", noDocs: "Brak dokumentów.", allProjects: "Wszystkie projekty", allDocs: "Wszystkie dokumenty",
+    toPay: "Do zapłaty", toReceive: "Do otrzymania", settlements: "Rozrachunki", recent: "Ostatnie dokumenty", noDocs: "Brak dokumentów.", allProjects: "Wszystkie projekty", cashTitle: "Środki na koncie i w kasie", cashLink: (c: string) => `w tym w kasie ${c} · wyciąg`, donationsYear: "Darowizny w roku", donationsLink: (n: number) => `wpłat: ${n} · zobacz darowizny`, toResult: "Wynik i zamknięcie roku", toStatement: "Zestawienie przychodów i kosztów", allDocs: "Wszystkie dokumenty",
     lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",
     todoTitle: "Do zrobienia teraz", backupDue: "Nie masz świeżej kopii zapasowej (brak albo starsza niż dwa tygodnie). Pobierz plik w Ustawieniach.", todoEmpty: "Nic nie wymaga uwagi. Możesz spokojnie pracować dalej.", open: "Otwórz",
     attention: {

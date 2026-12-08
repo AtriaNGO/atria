@@ -32,7 +32,7 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Dziennik/ })).toHaveCount(0);
   // Darowizny, kadry i delegacje działają także w ewidencji uproszczonej (plan M6.3)
-  await page.getByRole("link", { name: "Darowizny" }).click();
+  await page.getByRole("link", { name: "Darowizny", exact: true }).click();
   await expect(page.getByRole("cell", { name: "Anna Darczyńca" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Kadry i umowy" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Delegacje i kilometrówka" })).toBeVisible();
@@ -123,7 +123,7 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   const card = page.getByRole("region", { name: "Projekt E2E" });
   // Po zapisie lista projektów przerysowuje się (nowy projekt staje się wybrany); ponawiamy otwarcie menu „Więcej”.
   await expect(async () => {
-    if (!(await card.getByRole("button", { name: "Przesuń środki" }).isVisible())) await card.getByText("Więcej", { exact: true }).click();
+    await card.locator("details", { hasText: "Więcej" }).last().evaluate((d) => { (d as HTMLDetailsElement).open = true; });
     await expect(card.getByRole("button", { name: "Przesuń środki" })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 10000 });
   await card.getByRole("button", { name: "Przesuń środki" }).click();

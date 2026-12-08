@@ -586,3 +586,33 @@ ul.dash-proj{gap:10px}
 .fb-panel legend{float:left;width:100%;font:600 12px var(--font-sans);color:var(--ink);margin-bottom:4px;padding:0}
 .fb-extra{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 @media (max-width:640px){.filterbar{flex-wrap:wrap}.fb-panel{left:0;right:auto}}
+/* Pulpit: wykres wypełnia całą wysokość kafelka (tak jak kafelki obok), podpisy miesięcy pod spodem */
+.dash-chart-card{display:flex;flex-direction:column}
+.dash-chart-box{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.dash-chart-plot{position:relative;flex:1 1 auto;min-height:110px;border-bottom:1px solid var(--line)}
+.dash-chart-box .dash-chart{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.dash-chart .bar-hit{fill:transparent}
+.dash-chart g.bar-on .bar-hit,.dash-chart g:focus-visible .bar-hit{fill:var(--surface-2)}
+.dash-chart g[tabindex]:focus-visible rect.bar-rev,.dash-chart g.bar-on rect.bar-rev,.dash-chart g[tabindex]:focus-visible rect.bar-cost,.dash-chart g.bar-on rect.bar-cost{stroke:none}
+.dash-chart-axis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:11px;color:var(--ink-2);text-align:center;padding-top:4px}
+.dash-chart-box .legend{margin:6px 0 0;font-size:13px}
+.chart-tip{position:absolute;top:4px;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;gap:1px;padding:6px 8px;background:var(--surface);border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow-float);font-size:12px;white-space:nowrap;pointer-events:none;z-index:2}
+.chart-tip strong{font-size:12px}
+/* Pulpit: do zrobienia najwyżej 2 linie tekstu; najbliższe terminy równo na wysokość kafelka */
+.dash-todo .dash-list li>span:not(.at-badge){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dash-card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dash-card-h h2{margin-bottom:var(--space-3)}
+.dash-overdue{text-decoration:none!important}
+ul.dash-dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;flex:1 1 auto;gap:8px}
+.dash-dl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.dash-dl li:first-child{border-top:0;padding-top:0}
+.dash-dl-date{display:flex;align-items:center;gap:6px;font-size:14px}
+.dash-dl-date .mono{font-size:14px;font-weight:600}
+main a.dash-dl-title:not(.at-btn){color:var(--ink);font-weight:500;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+main a.dash-dl-title:not(.at-btn):hover{color:var(--accent)}
+.dash-cal .dash-more{margin-top:var(--space-2)}
+main .dash-dl a.dash-dl-title:not(.at-btn){color:var(--ink);-webkit-line-clamp:1;display:block;white-space:nowrap;text-overflow:ellipsis}
+main .dash-dl a.dash-dl-title:not(.at-btn):hover{color:var(--accent)}
+.dash-dl li{padding:6px 0}
+.dash-dl li{padding:2px 0}
+@media (min-width:900px){.dash-grid .at-card{padding:var(--space-3) var(--space-4)}}

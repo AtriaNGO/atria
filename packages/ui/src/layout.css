@@ -278,3 +278,8 @@ main a.go:hover{text-decoration:none}main a.go:hover svg{transform:translateX(2p
 .at-table td .at-btn:hover{transform:none}
 @media (min-width:1100px) and (pointer:fine){.drawer summary{margin:8px 0 0;min-height:22px}.drawer .navgroup:first-child+details>summary{margin-top:6px}}
 .page-head>div:last-child{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* Baner demo przyklejony nad paskiem górnym: menu boczne ma stałą wysokość okna minus nagłówek, także po przewinięciu na sam dół */
+body:has(.demo-banner) .demo-banner{position:sticky;top:0;z-index:21;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
+body:has(.demo-banner) .topbar{top:32px}
+@media (min-width:900px){body:has(.demo-banner) .drawer{top:92px;height:calc(100vh - 92px)}}
+@media (min-width:1100px){body:has(.demo-banner) .drawer{top:92px;height:calc(100vh - 92px)}}
