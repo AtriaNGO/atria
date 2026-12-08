@@ -3,6 +3,7 @@ import { nextLetterNumber, type LetterDirection } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { ConfirmRemove } from "../ConfirmRemove";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -79,7 +80,7 @@ export function LettersPage() {
                       </td>
                       <td className="actions">
                         {l.direction === "in" && l.replyDue && <Button variant="line" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
-                        <Button variant="line" onClick={() => removeLetter(l.id)}>{t.letters.remove}</Button>
+                        <ConfirmRemove label={t.letters.remove} name={l.subject} onConfirm={() => removeLetter(l.id)} />
                       </td>
                     </tr>
                   );

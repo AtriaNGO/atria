@@ -30,3 +30,7 @@ Naprawione: rozliczenie delegacji jest teraz „Do zapłaty” i po wypłacie ks
 ## Przegląd kadrowej (po poprawkach)
 Naprawione: flaga praw autorskich i chorobowa tylko dla właściwego typu umowy; zwolnienie studenta tylko do 26 lat; godziny wymagane przy zleceniu (kontrola stawki minimalnej); PESEL z przyszłości odrzucany; delegacja ignoruje wartości ujemne.
 Otwarte (do decyzji księgowej/kadrowej): narastający roczny limit ulgi dla młodych; wybór stawek po dacie (validFrom); przypomnienie o RUD przy dziele; klauzule i trzeci podpis dla małoletnich; lista 10 wymaganych dokumentów; numeracja delegacji wg maksimum i KM/; strefa czasowa domyślnych dat delegacji; roczny limit podstawy składek.
+
+## Przeglądy UX, prezesa, wydania i dostępności (stan)
+Naprawione: usunięcia z potwierdzeniem nazwą (osoby, wnioski, sprzęt, pisma); komunikat po nieudanym zapisie; lista zaległych faktur z filtrem i terminem w statusie; zakres przesunięć w formularzu; lazy loading tras; service worker z precache; README z uruchomieniem i wdrożeniem; ostatnia granica błędów; menu modalne (inert).
+Otwarte: błędy pól przy opuszczeniu pola (onBlur) w części formularzy; budżet 7 pól w formularzu projektu i polecenia księgowania (kroki); przełączanie rodzaju dokumentu gubi wpisane pola; faktury sprzedaży bez terminu płatności (brak alertu o należnościach); skala tekstu 130% i rozmiary w px; układ kart tabel na 360 px nie sprawdzony w przeglądarce; ikony PNG dla PWA; logo SVG z brandbooka (do ręcznego pobrania); decyzja księgowej w pozycjach z M-ksiegowa-ngo.md.

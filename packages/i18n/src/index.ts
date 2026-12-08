@@ -13,6 +13,7 @@ export const pl = {
     cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
     remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Oznacz jako zapłaconą", overdue: (d: string) => `Po terminie od ${d}`, filtered: (n: number) => `Pokazuję tylko faktury do zapłaty: ${n}.`, clearFilter: "Pokaż wszystkie", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
+  common: { confirmRemove: (n: string) => `Usuń „${n}” na stałe`, keep: "Zostaw", saveFailed: "Nie udało się zapisać zmian. Spróbuj ponownie, a jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach." },
   form: {
     dueDate: "Termin płatności", dueDateHint: "Zostaw puste, jeśli nie znasz terminu.",
     kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)", BO: "Bilans otwarcia (stany kont na 1 stycznia)" },

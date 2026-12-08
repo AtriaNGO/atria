@@ -18,6 +18,19 @@ import { t } from "@atria/i18n";
 
 setSheetTexts(t.sheet);
 
+/** Odrzucony zapis nie może wyglądać jak sukces: pokazujemy komunikat i nie ukrywamy go samoczynnie. */
+window.addEventListener("unhandledrejection", () => {
+  let box = document.getElementById("save-error");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "save-error";
+    box.setAttribute("role", "alert");
+    box.className = "demo-banner";
+    document.body.prepend(box);
+  }
+  box.textContent = t.common.saveFailed;
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode><RootBoundary><HashRouter><App /></HashRouter></RootBoundary></StrictMode>,
 );

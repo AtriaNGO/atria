@@ -3,6 +3,7 @@ import { ageOn, belowMinHourly, nextBillNumber, birthDateFromPesel, buildHrDocum
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { ConfirmRemove } from "../ConfirmRemove";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -141,7 +142,7 @@ export function PeoplePage() {
               <li key={p.id}>
                 <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
                 <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
-                <Button variant="line" onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button>
+                <ConfirmRemove label={t.hr.remove} name={`${p.firstName} ${p.lastName}`} onConfirm={() => removePerson(p.id)} />
               </li>
             ))}
           </ul>

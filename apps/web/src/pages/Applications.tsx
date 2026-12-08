@@ -4,6 +4,7 @@ import { applicationSummary, canCreateProject, parseMoney, STATUS_ORDER, type Ap
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { ConfirmRemove } from "../ConfirmRemove";
 
 const TONE: Record<ApplicationStatus, "ok" | "warn" | "bad" | "info"> = { draft: "info", submitted: "warn", awarded: "ok", rejected: "bad" };
 
@@ -70,7 +71,7 @@ export function ApplicationsPage() {
                     <td>
                       {canCreateProject(a) && <Button variant="accent" onClick={async () => { const id = await createProjectFromApplication(a.id); if (id) navigate(`/projekty?edytuj=${id}`); }}>{t.applications.createProject}</Button>}
                       {a.projectId && <Link to="/projekty">{t.applications.openProject}</Link>}{" "}
-                      <Button variant="line" onClick={() => void removeApplication(a.id)}>{t.applications.remove}</Button>
+                      <ConfirmRemove label={t.applications.remove} name={a.name} onConfirm={() => removeApplication(a.id)} />
                     </td>
                   </tr>
                 ))}
