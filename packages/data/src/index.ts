@@ -6,6 +6,8 @@ export interface DocumentRepository {
   list(org: OrganizationId): Promise<Document[]>;
   save(doc: Document): Promise<void>;
   clear(org: OrganizationId): Promise<void>;
+  /** Usuwa dokument tylko w obrębie podanej organizacji. */
+  remove(org: OrganizationId, id: string): Promise<void>;
 }
 export interface OrganizationRepository {
   list(): Promise<Organization[]>;
@@ -51,6 +53,7 @@ export function createDexieRepositories(): Repositories {
       list: (org) => db.documents.where("organizationId").equals(org).sortBy("date"),
       save: async (doc) => { await db.documents.put(doc); },
       clear: async (org) => { await db.documents.where("organizationId").equals(org).delete(); },
+      remove: async (org, id) => { await db.documents.where({ id, organizationId: org }).delete(); },
     },
     projects: {
       list: (org) => db.projects.where("organizationId").equals(org).toArray(),
@@ -80,6 +83,7 @@ export function createMemoryRepositories(): Repositories {
       list: async (org) => [...docs.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
       save: async (d) => { docs.set(d.id, d); },
       clear: async (org) => { for (const [k, d] of docs) if (d.organizationId === org) docs.delete(k); },
+      remove: async (org, id) => { if (docs.get(id)?.organizationId === org) docs.delete(id); },
     },
     projects: {
       list: async (org) => [...projects.values()].filter((p) => p.organizationId === org),

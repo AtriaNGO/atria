@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
-import { postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -17,6 +17,8 @@ interface Store {
   updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
   pay(id: string): Promise<void>;
+  closeYear(entries: Document["entries"]): Promise<void>;
+  reopenYear(): Promise<void>;
   addStatement(i: { date: string; number: string; ops: Operation[] }): Promise<void>;
 }
 const Ctx = createContext<Store | null>(null);
@@ -105,6 +107,19 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
         id: crypto.randomUUID(), organizationId: org.id, kind: "WB", number: i.number, date: i.date, counterparty: "Bank",
         description: `Wyciąg: ${i.ops.length} operacji`, amount: entries.reduce((x, e) => x + e.amount, 0), paid: true, entries,
       });
+      await reloadDocs(org.id);
+    },
+    async closeYear(entries) {
+      if (!org) return;
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number: closingNumber(org.fiscalYear), date: `${org.fiscalYear}-12-31`,
+        counterparty: "", description: "Zamknięcie roku obrotowego", amount: entries.reduce((x, e) => x + e.amount, 0), paid: true, entries,
+      });
+      await reloadDocs(org.id);
+    },
+    async reopenYear() {
+      if (!org) return;
+      for (const d of docs.filter(isClosingDoc)) await r.documents.remove(org.id, d.id);
       await reloadDocs(org.id);
     },
     async pay(id) {

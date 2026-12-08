@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", result: "Wynik i zamknięcie roku",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -68,6 +68,16 @@ export const pl = {
   settlements: { title: "Rozrachunki", lead: "Kto jest ci winien i komu jesteś winien.", payable: "Do zapłaty", receivable: "Do otrzymania", emptyTitle: "Wszystko rozliczone", emptyText: "Nie ma nieopłaconych faktur." },
   chart: { title: "Plan kont", lead: "Konta, na które księgujemy dokumenty." },
   donations: { title: "Darowizny", lead: "Wpływy na konto darowizn.", total: "Razem", emptyTitle: "Brak darowizn", emptyText: "Dodaj operację „Darowizna” na wyciągu bankowym." },
+  result: {
+    title: "Wynik i zamknięcie roku", lead: "Ile organizacja zyskała lub straciła w roku obrotowym i co się stanie po zamknięciu.",
+    resultLabel: "Wynik finansowy", surplus: "Nadwyżka", deficit: "Niedobór", cols: { item: "Pozycja", amount: "Kwota" },
+    previewTitle: "Co zrobi zamknięcie roku", previewText: "Przeniesiemy salda kont kosztów i przychodów na konto 860 jednym dokumentem z 31 grudnia.",
+    previewEmpty: "Nie ma jeszcze sald do przeniesienia.", close: "Zamknij rok", reopen: "Otwórz rok ponownie",
+    closedTitle: "Rok jest zamknięty", closedText: "Dokument zamknięcia został zaksięgowany. Możesz go cofnąć, jeśli trzeba coś poprawić.",
+    confirm: "Zamknięcie jest zapisane w księgach. Podgląd poniżej pokazuje dokładnie, co zostanie zaksięgowane.",
+    emptyTitle: "Brak wyniku do pokazania", emptyText: "Wynik pojawi się, gdy zaksięgujesz koszty lub przychody.",
+    debit: "Wn", credit: "Ma",
+  },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 

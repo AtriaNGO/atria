@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryRepositories, seedDocuments, SAMPLE_ORG } from "./index";
+import type { Document } from "@atria/domain";
 
 describe("izolacja organizacji", () => {
   it("lista dokumentów nie miesza organizacji, usunięcie czyści dane organizacji", async () => {
@@ -12,5 +13,17 @@ describe("izolacja organizacji", () => {
     await r.organizations.remove("A");
     expect(await r.documents.list("A")).toHaveLength(0);
     expect(await r.documents.list("B")).toHaveLength(2);
+  });
+});
+
+describe("usuwanie dokumentu", () => {
+  it("nie usuwa dokumentu innej organizacji", async () => {
+    const r = createMemoryRepositories();
+    const base: Omit<Document, "id" | "organizationId"> = { kind: "PK", number: "1", date: "2026-01-01", counterparty: "", description: "", amount: 1, paid: true, entries: [] };
+    await r.documents.save({ ...base, id: "d1", organizationId: "A" });
+    await r.documents.remove("B", "d1");
+    expect(await r.documents.list("A")).toHaveLength(1);
+    await r.documents.remove("A", "d1");
+    expect(await r.documents.list("A")).toHaveLength(0);
   });
 });

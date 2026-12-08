@@ -46,3 +46,7 @@ export function closingEntries(entries: Entry[], chart: Account[]): Entry[] {
 export function journal(docs: { number: string; date: string; entries: Entry[] }[]) {
   return docs.flatMap((d) => d.entries.map((e) => ({ ...e, number: d.number, date: d.date }))).sort((a, b) => a.date.localeCompare(b.date) || a.number.localeCompare(b.number, "pl", { numeric: true }));
 }
+
+/** Dokument zamknięcia roku (PK z numerem ZR/RRRR). Wyłączany z RZiS, żeby wynik był widoczny po zamknięciu. */
+export const closingNumber = (year: number) => `ZR/${year}`;
+export const isClosingDoc = (d: { kind: string; number: string }) => d.kind === "PK" && d.number.startsWith("ZR/");
