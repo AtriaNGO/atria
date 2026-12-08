@@ -29,6 +29,8 @@ export const DEFAULT_CHART: Account[] = [
   { number: "755", name: "Odsetki" },
   { number: "760", name: "Pozostałe przychody operacyjne" },
   { number: "765", name: "Pozostałe koszty operacyjne" },
+  { number: "800", name: "Fundusz statutowy" },
+  { number: "820", name: "Rozliczenie wyniku finansowego (lata ubiegłe)" },
   { number: "851", name: "Rozliczenie wyniku" },
   { number: "860", name: "Wynik finansowy" },
   { number: "870", name: "Podatek dochodowy" },

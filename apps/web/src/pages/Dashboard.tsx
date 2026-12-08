@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Banknote, CalendarClock, FileText, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, Banknote, CalendarClock, FileText, TrendingDown, TrendingUp } from "lucide-react";
 import { attentionItems, budgetReport, deadlineStatus, isClosingDoc, isProjectCost, settlements, type Document } from "@atria/domain";
 import { Badge, Card, PageHead } from "@atria/ui";
 import { formatMoney, t } from "@atria/i18n";
@@ -65,11 +65,11 @@ function Chart({ months }: { months: Month[] }) {
 }
 
 export function DashboardPage() {
-  const { docs, projects, org, letters } = useStore();
+  const { docs, projects, org, letters, doneDeadlines } = useStore();
   const deadlines = useDeadlineItems();
   const today = new Date().toISOString().slice(0, 10);
   const year = org?.fiscalYear ?? new Date().getFullYear();
-  const items = org ? attentionItems({ docs, projects, letters, fiscalYear: org.fiscalYear, today }) : [];
+  const items = org ? attentionItems({ docs, projects, letters, fiscalYear: org.fiscalYear, today, done: doneDeadlines }) : [];
   const lastBackup = org ? localStorage.getItem(`atria-backup-${org.id}`) : null;
   const backupStale = !!org && docs.length > 0 && (!lastBackup || (Date.parse(today) - Date.parse(lastBackup)) / 86400000 > 14);
   const months = monthly(docs, year);
@@ -80,8 +80,8 @@ export function DashboardPage() {
   const payable = unpaid.reduce((s, d) => s + d.amount, 0);
   const rec = settlements(docs).reduce((s, x) => s + x.receivable, 0);
   const grant = projects.reduce((s, p) => s + p.grant, 0);
-  const upcoming = deadlines.filter((d) => d.date >= today).slice(0, 4);
-  const overdue = deadlines.filter((d) => d.date < today && deadlineStatus(d.date, today) === "overdue").length;
+  const upcoming = deadlines.filter((d) => d.date >= today && !d.done).slice(0, 4);
+  const overdue = deadlines.filter((d) => !d.done && d.date < today && deadlineStatus(d.date, today) === "overdue").length;
   const recent = [...docs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
   const firstPay = items.slice(0, backupStale ? 2 : 3);
   return (
@@ -101,11 +101,11 @@ export function DashboardPage() {
           <h2>{t.dashboard.todoTitle}</h2>
           {firstPay.length === 0 && !backupStale ? <p>{t.dashboard.todoEmpty}</p> : (
             <ul className="plain dash-list">
-              {backupStale && <li><Badge tone="warn">{t.common.check}</Badge><span>{t.dashboard.backupDue}</span><Link to="/ustawienia">{t.dashboard.open}</Link></li>}
+              {backupStale && <li><Badge tone="warn">{t.common.check}</Badge><span>{t.dashboard.backupDue}</span><Link className="at-btn at-btn-line at-btn-sm" to="/ustawienia">{t.dashboard.open}</Link></li>}
               {firstPay.map((a, i) => (
                 <li key={`${a.code}-${i}`}>
                   <Badge tone={a.severity}>{a.severity === "bad" ? t.common.urgent : a.severity === "warn" ? t.common.check : t.common.info}</Badge>
-                  <span>{t.dashboard.attention[a.code](a.params)}</span><Link to={a.to}>{t.dashboard.open}</Link>
+                  <span>{t.dashboard.attention[a.code](a.params)}</span><Link className="at-btn at-btn-line at-btn-sm" to={a.to}>{t.dashboard.open}</Link>
                 </li>
               ))}
             </ul>
@@ -120,7 +120,7 @@ export function DashboardPage() {
               ))}
             </ul>
           )}
-          <p className="dash-more"><Link to="/terminy">{t.dashboard.allDeadlines}</Link></p>
+          <p className="dash-more"><Link className="go" to="/terminy">{t.dashboard.allDeadlines}<ArrowRight aria-hidden /></Link></p>
         </Card>
         <Card className="dash-chart-card">
           <h2>{t.dashboard.chartTitle(year)}</h2>
@@ -137,7 +137,7 @@ export function DashboardPage() {
                 const time = span > 0 ? Math.max(0, Math.min(100, Math.round(((Date.parse(today) - Date.parse(p.start)) / span) * 100))) : 0;
                 return (
                   <li key={p.id} className="proj-row">
-                    <Link to="/projekty">{p.name}</Link>
+                    <Link className="proj-name" to="/projekty">{p.name}</Link>
                     <div className="at-bar" role="img" aria-label={`${p.name}: ${t.dashboard.spentPct(pct, time)}`}><span style={{ width: `${pct}%` }} /></div>
                     <div className="at-meta"><span>{formatMoney(spent)}</span><span>{formatMoney(p.grant)}</span></div>
                   </li>
@@ -145,7 +145,7 @@ export function DashboardPage() {
               })}
             </ul>
           )}
-          <p className="dash-more"><Link to="/projekty">{t.nav.projects}</Link></p>
+          <p className="dash-more"><Link className="go" to="/projekty">{t.dashboard.allProjects}<ArrowRight aria-hidden /></Link></p>
         </Card>
         <Card>
           <h2>{t.dashboard.money}</h2>
@@ -159,7 +159,7 @@ export function DashboardPage() {
               {recent.map((d) => <li key={d.id}><span className="mono">{d.number}</span><span>{d.counterparty || d.description}</span><span className="mono muted">{formatMoney(d.amount)}</span></li>)}
             </ul>
           )}
-          <p className="dash-more"><Link to="/dokumenty">{t.dashboard.allDocs}</Link> · <Link to="/rozrachunki">{t.dashboard.settlements}</Link></p>
+          <p className="dash-more dash-more-2"><Link className="go" to="/dokumenty">{t.dashboard.allDocs}<ArrowRight aria-hidden /></Link><Link className="go" to="/rozrachunki">{t.dashboard.settlements}<ArrowRight aria-hidden /></Link></p>
         </Card>
       </div>
     </>

@@ -56,12 +56,12 @@ export function ApplicationsPage() {
       <PageHead title={t.applications.title} lead={t.applications.lead} actions={applications.length ? add : undefined} />
       {applications.length === 0 ? <EmptyState title={t.applications.emptyTitle} text={t.applications.emptyText} action={add} /> : (
         <>
-          <div className="cards">
+          <div className="cards kpi">
             {STATUS_ORDER.map((s) => (
-              <Card key={s}><div>{t.applications.statuses[s]}</div><div className="stat">{formatMoney(sum[s].sum)}</div><p className="muted">{t.applications.summary(sum[s].count)}</p></Card>
+              <Card key={s}><div className="kpi-h"><Badge tone={TONE[s]}>{t.applications.statuses[s]}</Badge></div><div className="stat">{formatMoney(sum[s].sum)}</div><p className="muted">{t.applications.summary(sum[s].count)}</p></Card>
             ))}
           </div>
-          <div className="item-grid">
+          <div className="item-grid apps-grid">
             {applications.map((a) => (
               <Card key={a.id} className="item-card">
                 <div className="at-card-top"><h3>{a.name}</h3><Badge tone={TONE[a.status]}>{t.applications.statuses[a.status]}</Badge></div>

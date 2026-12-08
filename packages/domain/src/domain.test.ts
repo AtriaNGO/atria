@@ -483,3 +483,13 @@ describe("ulga dla młodych: limit roczny", () => {
     expect(none.pit).toBeGreaterThan(over.pit);
   });
 });
+
+describe("koszt projektu", () => {
+  it("wpływ dotacji na wyciągu nie jest kosztem, opłata z wyciągu i faktura zakupu są", async () => {
+    const { isProjectCost } = await import("./index");
+    expect(isProjectCost({ kind: "WB", entries: [{ debit: "130" }] })).toBe(false);
+    expect(isProjectCost({ kind: "WB", entries: [{ debit: "402-02" }] })).toBe(true);
+    expect(isProjectCost({ kind: "FZ" })).toBe(true);
+    expect(isProjectCost({ kind: "FS" })).toBe(false);
+  });
+});

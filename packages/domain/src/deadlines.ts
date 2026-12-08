@@ -1,7 +1,7 @@
 import type { Project } from "./types";
 
 export type DeadlineCategory = "tax" | "report" | "project" | "payment" | "letter";
-export interface Deadline { id: string; date: string; label: string; kind: "statutory" | "project"; category: DeadlineCategory; /** Ścieżka strony, do której prowadzi termin. */ to?: string }
+export interface Deadline { id: string; date: string; label: string; kind: "statutory" | "project"; category: DeadlineCategory; /** Ścieżka strony, do której prowadzi termin. */ to?: string; /** Termin załatwiony (oznaczony ręcznie albo wynika z ksiąg, np. zapłacone składki). */ done?: boolean }
 
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T00:00:00Z");

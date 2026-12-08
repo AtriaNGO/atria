@@ -1,4 +1,4 @@
-import { EmptyState, PageHead } from "@atria/ui";
+import { Card, EmptyState, PageHead } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -15,8 +15,13 @@ export function DonationsPage() {
       <PageHead title={t.donations.title} lead={t.donations.lead} />
       {rows.length === 0 ? <EmptyState title={t.donations.emptyTitle} text={uepik ? t.donations.emptyTextUepik : t.donations.emptyText} /> : (
         <>
-          <p>{t.donations.total}: <strong className="mono">{formatMoney(total)}</strong></p>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.donations.title}>
+          <div className="cards kpi">
+            <Card><div className="kpi-h">{t.donations.total}</div><div className="stat">{formatMoney(total)}</div></Card>
+            <Card><div className="kpi-h">{t.donations.count}</div><div className="stat">{rows.length}</div></Card>
+            <Card><div className="kpi-h">{t.donations.donors}</div><div className="stat">{new Set(rows.map((r) => r.d.counterparty)).size}</div></Card>
+            <Card><div className="kpi-h">{t.donations.largest}</div><div className="stat">{formatMoney(Math.max(...rows.map((r) => r.amount)))}</div></Card>
+          </div>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.donations.title} style={{ ["--table-offset" as string]: "400px" }}>
             <table className="at-table stack">
               <caption className="sr-only">{t.donations.title}</caption>
               <thead><tr><th>{t.documents.cols.date}</th><th>{t.documents.cols.number}</th><th>{t.donations.donor}</th><th>{t.donations.what}</th><th className="num">{t.documents.cols.amount}</th></tr></thead>

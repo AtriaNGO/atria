@@ -1,5 +1,5 @@
 /** Wzory dokumentów: czysty tekst ze znacznikami {{nazwa}}. Nigdy nie przechowujemy ani nie renderujemy HTML od użytkownika. */
-export const TEMPLATE_IDS = ["blank", "letter", "statement", "certificate", "note", "protocol", "resolution"] as const;
+export const TEMPLATE_IDS = ["blank", "letter", "statement", "certificate", "note", "protocol", "resolution", "volunteer", "volunteerCert", "donation", "attendance", "proxy", "image"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export type TemplateVars = Record<string, string>;

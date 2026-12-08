@@ -4,6 +4,9 @@ import { AuthService, createDexieRepositories, exportOrganization, importBackup,
 import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type DocDraft, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
+  /** Terminy oznaczone jako zrobione (identyfikatory), zapisane lokalnie dla organizacji. */
+  doneDeadlines: string[];
+  toggleDeadline(id: string): void;
   undo: { text: string; run: () => Promise<void> } | null;
   clearUndo(): void;
   pushUndo(text: string, run: () => Promise<void>): void;
@@ -64,6 +67,15 @@ export const useStore = () => {
   return s;
 };
 
+/** Przykład: terminy roczne za poprzedni rok (PIT-4R, sprawozdanie, zatwierdzenie) i terminy zakończonego
+ *  projektu „Wakacje w ruchu” są już załatwione. */
+function markSampleDone(orgId: string) {
+  const key = `atria-done-${orgId}`;
+  // W ewidencji uproszczonej zapłaty ZUS i PIT nie mają dekretów, więc w przykładzie oznaczamy je wprost.
+  const pastDone = ["pit4r", "pit11", "report", "approve", "kas", "rep-demo-proj3", "ret-demo-proj3", ...["06", "09", "10"].flatMap((m) => [`zus-2026-${m}`, `pit-2026-${m}`])];
+  localStorage.setItem(key, JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem(key) ?? "[]") as string[]), ...pastDone])]));
+}
+
 export function StoreProvider({ children, repos }: { children: ReactNode; repos?: Repositories }) {
   const r = useMemo(() => repos ?? createDexieRepositories(), [repos]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
@@ -77,6 +89,12 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [drafts, setDrafts] = useState<DocDraft[]>([]);
   const [loading, setLoading] = useState(true);
+  const [doneDeadlines, setDone] = useState<string[]>([]);
+  useEffect(() => { setDone(orgId ? JSON.parse(localStorage.getItem(`atria-done-${orgId}`) ?? "[]") as string[] : []); }, [orgId]);
+  const toggleDeadline = useCallback((id: string) => {
+    if (!orgId) return;
+    setDone((cur) => { const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; localStorage.setItem(`atria-done-${orgId}`, JSON.stringify(next)); return next; });
+  }, [orgId]);
 
   const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
   const reloadDocs = useCallback(async (id: string | null) => {
@@ -91,6 +109,15 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
 
   useEffect(() => {
     (async () => {
+      // Przykłady zapisane w starszej wersji danych uzupełniamy automatycznie (bez duplikatów, te same identyfikatory).
+      for (const o of await r.organizations.list()) {
+        const regime = o.id === SAMPLE_ORG.id ? "full" : o.id === SAMPLE_UEPIK_ORG.id ? "uepik" : null;
+        if (!regime || !o.example || (o.sampleVersion ?? 1) >= SAMPLE_VERSION) continue;
+        await refreshSample(o.id, regime);
+        await r.organizations.save({ ...o, sampleVersion: SAMPLE_VERSION });
+        markSampleDone(o.id);
+        if (o.id === orgId) setDone(JSON.parse(localStorage.getItem(`atria-done-${o.id}`) ?? "[]") as string[]);
+      }
       await reloadOrgs();
       await reloadDocs(orgId);
       setLoading(false);
@@ -108,6 +135,13 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     for (const x of b.letters) await r.letters.save(x);
     for (const x of b.equipment) await r.equipment.save(x);
     for (const x of b.drafts) await r.drafts.save(x);
+  };
+  /** Nowa wersja danych przykładowych: dopisz brakujące i usuń dokumenty przykładowe, których już nie ma (tylko identyfikatory „demo-”). */
+  const refreshSample = async (orgId: string, regime: "full" | "uepik") => {
+    const b = (regime === "uepik" ? seedUepikBundle : seedBundle)(orgId);
+    const keep = new Set(b.documents.map((d) => d.id));
+    for (const d of await r.documents.list(orgId)) if (d.id.startsWith("demo-") && !keep.has(d.id)) await r.documents.remove(orgId, d.id);
+    await saveBundle(b);
   };
   const value: Store = {
     undo,
@@ -271,10 +305,12 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       const existing = orgs.find((o) => o.id === sample.id);
       if (existing && (existing.sampleVersion ?? 1) < SAMPLE_VERSION) {
         // Starsza wersja danych przykładowych: uzupełnij (te same identyfikatory, bez duplikatów) i zapisz wersję.
-        await saveBundle((regime === "uepik" ? seedUepikBundle : seedBundle)(sample.id));
+        await refreshSample(sample.id, regime);
         await r.organizations.save({ ...existing, sampleVersion: SAMPLE_VERSION });
         await reloadOrgs();
       }
+      markSampleDone(sample.id);
+      if (orgId === sample.id) setDone(JSON.parse(localStorage.getItem(`atria-done-${sample.id}`) ?? "[]") as string[]);
       if (!orgs.some((o) => o.id === sample.id)) {
         await r.organizations.save(sample);
         await saveBundle((regime === "uepik" ? seedUepikBundle : seedBundle)(sample.id));
@@ -283,6 +319,8 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await switchOrg(sample.id);
     },
     switchOrg,
+    doneDeadlines,
+    toggleDeadline,
     async removeOrg(id) {
       await r.organizations.remove(id);
       await reloadOrgs();

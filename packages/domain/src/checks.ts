@@ -18,6 +18,8 @@ export interface Attention {
 
 export interface CheckInput {
   docs: Document[]; projects: Project[]; letters?: Letter[]; fiscalYear: number; today: string; numbering?: NumberingMode;
+  /** Terminy oznaczone jako zrobione (pomijane w „Do zrobienia”). */
+  done?: string[];
 }
 
 const RANK = { bad: 0, warn: 1, info: 2 } as const;
@@ -25,7 +27,7 @@ const RANK = { bad: 0, warn: 1, info: 2 } as const;
 /** Czysta funkcja: kontrole z dodatku B ("do sprawdzenia") oraz terminy i zaległe płatności. */
 export function attentionItems(i: CheckInput): Attention[] {
   const out: Attention[] = [];
-  for (const d of autoDeadlines(i.fiscalYear, i.projects)) {
+  for (const d of autoDeadlines(i.fiscalYear, i.projects).filter((x) => !i.done?.includes(x.id))) {
     const s = deadlineStatus(d.date, i.today);
     if (s === "overdue") out.push({ code: "overdueDeadline", severity: "bad", params: { label: d.label, date: d.date }, to: "/terminy" });
     else if (s === "soon") out.push({ code: "soonDeadline", severity: "warn", params: { label: d.label, date: d.date }, to: "/terminy" });

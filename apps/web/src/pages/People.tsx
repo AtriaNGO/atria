@@ -30,7 +30,7 @@ function NewPerson({ onClose }: { onClose: () => void }) {
       steps={[
         { title: t.hr.stepWho, valid: !err.firstName && !err.lastName && !err.pesel && !err.guardian, content: (
           <>
-            <p role="note" className="muted">{t.hr.demoWarn}</p>
+                  <p role="note" className="muted">{t.hr.demoWarn}</p>
             <Field required label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
             <Field required label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
             <Field required label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
@@ -154,16 +154,14 @@ export function PeoplePage() {
   return (
     <>
       <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button> : undefined} />
-      <p role="note" className="muted">{t.hr.demoWarn}</p>
       <h2 className="h-sec">{t.hr.people}</h2>
       {people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
         <>
-          <div className="item-grid">
+          <div className="item-grid people-grid">
             {people.map((p) => (
               <Card key={p.id} className="item-card">
                 <div className="at-card-top"><h3>{p.firstName} {p.lastName}</h3>{ageOn(p.birthDate, today()) < 18 ? <Badge tone="warn">{t.hr.minorBadge}</Badge> : <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>}</div>
-                <p>{t.hr.age(ageOn(p.birthDate, today()))}</p>
-                <div className="at-meta"><span>{t.hr.born} {formatDate(p.birthDate)}</span></div>
+                <p>{t.hr.age(ageOn(p.birthDate, today()))} · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span>{p.guardian ? ` · ${p.guardian}` : ""}</p>
                 <div className="item-foot">
                   <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>
                   <span className="grow" />
@@ -177,7 +175,7 @@ export function PeoplePage() {
       )}
       <h2 className="h-sec" style={{ marginTop: 24 }}>{t.hr.summary}</h2>
       {byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary} style={{ ["--table-offset" as string]: "640px" }}>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary} style={{ ["--table-offset" as string]: "760px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.hr.summary}</caption>
             <thead><tr><th>{t.hr.month}</th><th className="num">{t.hr.gross2}</th><th className="num">{t.hr.zusEmp}</th><th className="num">{t.hr.zusPayer}</th><th className="num">{t.hr.pitCol}</th></tr></thead>
             <tbody>{byMonth.map(([m, x]) => (

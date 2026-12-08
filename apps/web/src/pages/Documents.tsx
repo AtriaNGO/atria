@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
@@ -165,17 +165,17 @@ export function DocumentsPage() {
                 <tr key={d.id}>
                   <th scope="row" data-label={t.documents.cols.number} className="mono">{d.number}</th>
                   <td data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</td>
-                  <td data-label={t.documents.cols.counterparty}>{d.counterparty}</td>
+                  <td data-label={t.documents.cols.counterparty}><span className="cell-2"><span>{d.counterparty}</span>{d.description && <span className="cell-sub">{d.description}</span>}</span></td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(d.amount)}</td>
                   <td data-label={t.documents.cols.status}>
                     {!d.delegation && (d.kind === "PK" || d.kind === "BO" || d.kind === "WB" || d.kind === "RK") ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
                       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                         <Badge tone={d.dueDate && d.dueDate < todayIso && d.kind !== "FS" ? "bad" : "warn"}>{d.kind === "FS" ? t.documents.toReceive : d.dueDate && d.dueDate < todayIso ? t.documents.overdue(formatDate(d.dueDate)) : t.documents.unpaid}</Badge>
-                        <Button variant="line" aria-label={`${d.kind === "FS" ? t.documents.receive : t.documents.pay} ${d.number}`} onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
+                        <Button variant="line" className="at-btn-sm" aria-label={`${d.kind === "FS" ? t.documents.receive : t.documents.pay} ${d.number}`} onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
                       </span>
                     )}
                   </td>
-                  <td data-label={t.docCard.title}><Link to={`/dokumenty/${d.id}/opis`} aria-label={`${t.docCard.title} ${d.number}`}>{t.docCard.open}</Link>{" "}
+                  <td data-label={t.docCard.title} className="actions"><Link className="iconbtn icon-act" to={`/dokumenty/${d.id}/opis`} title={t.docCard.title} aria-label={`${t.docCard.title} ${d.number}`}><FileText aria-hidden /></Link>
                     <button type="button" className="iconbtn icon-del" title={t.documents.remove} aria-label={`${t.documents.remove} ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) { setUndo(() => async () => { await restoreDocument(gone); }); setToast(t.toast.removed); } }}><Trash2 aria-hidden="true" /></button></td>
                 </tr>
               ))}

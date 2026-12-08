@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from "react";
-import { ClipboardList, FilePlus, Trash2, BadgeCheck, Mail, PenLine, Scale, StickyNote } from "lucide-react";
+import { Award, Camera, ClipboardList, FilePlus, FileSignature, Gift, HandHeart, ListChecks, X, BadgeCheck, Mail, PenLine, Scale, StickyNote } from "lucide-react";
 import { fillTemplate, nextDraftNumber, nextLetterNumber, TEMPLATE_IDS, toWordHtml, unfilledMarkers, type TemplateId } from "@atria/domain";
 import { Badge, Button, Card, Field, NumberField, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
@@ -9,6 +9,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const VAR_KEYS = ["miejscowosc", "data", "adresat", "temat", "osoba", "podpis"] as const;
 const ICONS: Record<TemplateId, ComponentType<{ "aria-hidden"?: boolean }>> = {
   blank: FilePlus, letter: Mail, statement: PenLine, certificate: BadgeCheck, note: StickyNote, protocol: ClipboardList, resolution: Scale,
+  volunteer: HandHeart, volunteerCert: Award, donation: Gift, attendance: ListChecks, proxy: FileSignature, image: Camera,
 };
 const NUMBERED: TemplateId[] = ["letter", "resolution"];
 
@@ -65,33 +66,6 @@ export function TemplatesPage() {
             ); })}
           </div>
         </section>
-        <details className="card-details">
-          <summary><strong>{t.templates.letterhead}</strong><span className="hint">{t.templates.letterheadLead}</span></summary>
-          <Card>
-            <div className="at-field"><label htmlFor="lh">{t.templates.header}</label><span className="hint">{t.templates.headerHint}</span>
-              <textarea id="lh" rows={3} value={header} onChange={(e) => setHead({ header: e.target.value, footer })} /></div>
-            <div className="at-field"><label htmlFor="lf">{t.templates.footer}</label>
-              <textarea id="lf" rows={2} value={footer} onChange={(e) => setHead({ header, footer: e.target.value })} /></div>
-            <div className="actions"><Button variant="line" onClick={async () => { await updateOrg({ letterhead: header, letterFooter: footer }); setHead(null); setMsg(t.templates.letterheadSaved); }}>{t.templates.letterheadSave}</Button></div>
-          </Card>
-        </details>
-        <section aria-labelledby="dr-h">
-          <h2 id="dr-h" className="h-sec">{t.templates.drafts}</h2>
-          {sorted.length === 0 ? <p className="muted">{t.templates.draftsEmpty}</p> : (
-            <ul className="draft-list">
-              {sorted.map((d) => (
-                <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
-                  <div><strong>{d.name}</strong>
-                    <span className="hint">{t.templates.names[d.template as TemplateId] ?? d.template} · <span className="mono">{d.number}</span> · {t.templates.draftUpdated} {formatDate(d.updatedAt.slice(0, 10))}</span></div>
-                  <div className="row-actions">
-                    <Button variant="line" aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{t.templates.draftOpen}</Button>
-                    <button type="button" className="iconbtn icon-del" title={t.templates.draftRemove} aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}><Trash2 aria-hidden="true" /></button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
         </aside>
         <div className="tpl-main">
         <Card className="tpl-fields">
@@ -103,7 +77,7 @@ export function TemplatesPage() {
         <Card className="tpl-text">
           <div className="at-field"><label htmlFor="tpl-text">{t.templates.text}</label>
             <span className="hint">{t.templates.textHint}</span>
-            <textarea id="tpl-text" rows={9} value={text} onChange={(e) => setEdited(e.target.value)} /></div>
+            <textarea id="tpl-text" rows={7} value={text} onChange={(e) => setEdited(e.target.value)} /></div>
           <p role="status">{missing.length ? <Badge tone="warn">{t.templates.unfilled(missing.map((m) => `{{${m}}}`).join(", "))}</Badge> : <Badge tone="ok">{t.templates.allFilled}</Badge>}</p>
           <Field label={t.templates.draftName} hint={t.templates.draftNameHint} autoComplete="off" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
           <div className="actions">
@@ -119,6 +93,31 @@ export function TemplatesPage() {
             </details>
           </div>
           <p role="status">{msg}</p>
+        </Card>
+        <Card className="tpl-extra">
+        <section className="tpl-drafts" aria-labelledby="dr-h">
+          <h2 id="dr-h" className="tpl-sub">{t.templates.drafts}</h2>
+          {sorted.length === 0 ? <p className="muted">{t.templates.draftsEmpty}</p> : (
+            <ul className="draft-chips">
+              {sorted.map((d) => (
+                <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
+                  <button type="button" className="draft-open" title={`${t.templates.names[d.template as TemplateId] ?? d.template} · ${d.number} · ${t.templates.draftUpdated} ${formatDate(d.updatedAt.slice(0, 10))}`} aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{d.name}</button>
+                  <button type="button" className="draft-del" title={t.templates.draftRemove} aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}><X aria-hidden="true" /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <details className="card-details tpl-lh">
+          <summary><strong>{t.templates.letterhead}</strong><span className="hint">{t.templates.letterheadLead}</span></summary>
+          <Card>
+            <div className="at-field"><label htmlFor="lh">{t.templates.header}</label><span className="hint">{t.templates.headerHint}</span>
+              <textarea id="lh" rows={3} value={header} onChange={(e) => setHead({ header: e.target.value, footer })} /></div>
+            <div className="at-field"><label htmlFor="lf">{t.templates.footer}</label>
+              <textarea id="lf" rows={2} value={footer} onChange={(e) => setHead({ header, footer: e.target.value })} /></div>
+            <div className="actions"><Button variant="line" onClick={async () => { await updateOrg({ letterhead: header, letterFooter: footer }); setHead(null); setMsg(t.templates.letterheadSaved); }}>{t.templates.letterheadSave}</Button></div>
+          </Card>
+        </details>
         </Card>
         </div>
       </div>

@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`axe: brak poważnych naruszeń, motyw ${scheme}, 1280 px`, async ({ page }) => {
+    test.setTimeout(120000); // 13 ekranów z danymi z całego roku
     await page.emulateMedia({ colorScheme: scheme });
     await page.reload();
     for (const r of routes) {

@@ -52,8 +52,12 @@ export function budgetReport(
 }
 
 /** Dokumenty, które liczą się jako wydatek projektu: bez faktur sprzedaży i bilansu otwarcia. */
-export function isProjectCost(d: { kind: string }): boolean {
-  return d.kind !== "FS" && d.kind !== "BO";
+/** Koszt projektu: faktura zakupu, rachunek, delegacja, polecenie księgowania. Wyciąg i kasa tylko wtedy, gdy obciążają konto kosztów (4xx);
+ *  wpływ dotacji na rachunek przypisany do projektu nie jest wydatkiem. */
+export function isProjectCost(d: { kind: string; entries?: { debit: string }[] }): boolean {
+  if (d.kind === "FS" || d.kind === "BO") return false;
+  if (d.kind === "WB" || d.kind === "RK") return (d.entries ?? []).some((e) => e.debit.startsWith("4"));
+  return true;
 }
 
 export type ProjectWarningCode = "overGrant" | "outsidePeriod" | "unassignedLine";

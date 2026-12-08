@@ -15,7 +15,7 @@ export function seedDocuments(org: string): Document[] {
 }
 
 /** Wersja danych przykładowych. Podbij przy zmianie seeda: przykład otwarty wcześniej zostanie uzupełniony. */
-export const SAMPLE_VERSION = 2;
+export const SAMPLE_VERSION = 4;
 
 export const SAMPLE_ORG: Organization = {
   id: "org-przykladowa", name: "Fundacja Przykładowa", nip: "5260250274", krs: "0000123456", regime: "full", fiscalYear: 2026, example: true, sampleVersion: SAMPLE_VERSION,
@@ -27,7 +27,7 @@ export function seedUepikDocuments(org: string): Document[] {
     id, organizationId: org, kind: uepik?.revenue ? "FS" : "FZ", number, date, counterparty, description, amount, paid: true, entries: [], uepik,
   });
   return [
-    mk("seed-u1", "D/01/2026", "2026-01-15", "Gmina Przykładowa", "Dotacja na zajęcia dla seniorów", 1000000, { revenue: "nonpaid" }),
+    mk("seed-u1", "D/01/2026", "2026-01-15", "Gmina Przykładowa", "Dotacja na zajęcia dla seniorów – transza 1/12", 541600, { revenue: "nonpaid" }),
     mk("seed-u2", "S/01/2026", "2026-02-10", "Osoby prywatne", "Opłaty za warsztaty", 240000, { revenue: "paid" }),
     mk("seed-u5", "D/02/2026", "2026-02-20", "Anna Darczyńca", "Darowizna na zajęcia dla seniorów", 50000, { revenue: "nonpaid", donation: true }),
     mk("seed-u3", "F/01/2026", "2026-02-12", "Drukarnia Słowo", "Materiały informacyjne", 123000, { cost: "deductible" }),
@@ -54,17 +54,21 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     { id: id("l5"), name: "Materiały szkoleniowe", plan: 400000, base: 400000 },
     { id: id("l6"), name: "Prowadzenie szkoleń", plan: 400000, base: 400000 },
   ];
+  const extra = moreProjects(org, id);
   const lines = [
     { id: id("l1"), name: "Zajęcia i warsztaty", plan: 4000000, base: 4000000 },
-    { id: id("l2"), name: "Materiały i promocja", plan: 1500000, base: 1500000 },
-    { id: id("l3"), name: "Obsługa projektu", plan: 1000000, base: 1000000 },
+    { id: id("l2"), name: "Materiały i promocja", plan: 900000, base: 900000 },
+    { id: id("l3"), name: "Obsługa projektu", plan: 600000, base: 600000 },
+    { id: id("l7"), name: "Wycieczki i wyjazdy", plan: 600000, base: 600000 },
+    { id: id("l8"), name: "Wyżywienie uczestników", plan: 400000, base: 400000 },
   ];
   const projects: Project[] = [{
     id: projectId, organizationId: org, name: "Aktywni razem", funder: "Gmina Przykładowa", grant: 6500000,
     start: "2026-01-01", end: "2026-12-31", shiftPercent: 10, shiftMode: "change", lines,
     indicators: [
       { id: id("i1"), name: "Uczestnicy zajęć", target: 40, achieved: 22 },
-      { id: id("i2"), name: "Przeprowadzone warsztaty", target: 12, achieved: 5 },
+      { id: id("i2"), name: "Przeprowadzone warsztaty", target: 12, achieved: 9 },
+      { id: id("i5"), name: "Wycieczki integracyjne", target: 2, achieved: 2 },
     ],
     contributions: [
       { id: id("c1"), kind: "financial", description: "Wpłata członków na cele projektu", amount: 200000, date: "2026-02-20" },
@@ -81,18 +85,27 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
       { id: id("c3"), kind: "inkind", description: "Udostępnienie sali przez parafię", amount: 120000, date: "2026-09-10" },
       { id: id("c4"), kind: "personal", description: "Wolontariusze-trenerzy cyfrowi", amount: 240000, date: "2026-11-30" },
     ],
-  }];
+  }, ...extra.projects];
   const applications: Application[] = [
     { id: id("app1"), organizationId: org, name: "Aktywni razem", funder: "Gmina Przykładowa", amount: 6500000, status: "awarded", resultDate: "2025-12-15", projectId },
     { id: id("app2"), organizationId: org, name: "Cyfrowi seniorzy", funder: "Fundusz Lokalny", amount: 3000000, status: "submitted" },
-    { id: id("app3"), organizationId: org, name: "Wakacje w ruchu", funder: "Urząd Marszałkowski", amount: 2500000, status: "draft" },
+    { id: id("app3"), organizationId: org, name: "Wakacje w ruchu", funder: "Urząd Marszałkowski", amount: 2500000, status: "awarded", resultDate: "2026-06-01", projectId: id("proj3") },
+    { id: id("app6"), organizationId: org, name: "Kultura bez barier", funder: "Narodowy Instytut Wolności (PROO)", amount: 4000000, status: "awarded", resultDate: "2026-03-20", projectId: id("proj4") },
+    { id: id("app7"), organizationId: org, name: "Sąsiedzka pomoc", funder: "Fundusz Lokalny", amount: 1800000, status: "submitted", resultDate: "2026-12-18" },
+    { id: id("app8"), organizationId: org, name: "Zdrowy senior 2027", funder: "Gmina Przykładowa", amount: 5200000, status: "draft", resultDate: "2027-01-31" },
+    { id: id("app9"), organizationId: org, name: "Mikrogranty na lato 2025", funder: "Fundusz Lokalny", amount: 900000, status: "awarded", resultDate: "2025-05-10" },
     { id: id("app4"), organizationId: org, name: "Senior w sieci", funder: "Fundacja Lokalna", amount: 2000000, status: "awarded", resultDate: "2026-07-20", projectId: project2Id },
     { id: id("app5"), organizationId: org, name: "Ekologiczne podwórko", funder: "Wojewódzki Fundusz Ochrony Środowiska", amount: 4500000, status: "rejected", resultDate: "2026-05-30" },
   ];
   const people: Person[] = [
     { id: id("p1"), organizationId: org, firstName: "Anna", lastName: "Wzorowa", pesel: "80010112340", birthDate: "1980-01-01", zus: "full" },
     { id: id("p2"), organizationId: org, firstName: "Jan", lastName: "Przykładowy", pesel: "02210112348", birthDate: "2002-01-01", zus: "exempt" },
-    { id: id("p3"), organizationId: org, firstName: "Ewa", lastName: "Trenerka", pesel: "75052012345", birthDate: "1975-05-20", zus: "healthOnly" },
+    { id: id("p3"), organizationId: org, firstName: "Ewa", lastName: "Trenerka", pesel: pesel("1975-05-20", 1234), birthDate: "1975-05-20", zus: "healthOnly" },
+    { id: id("p4"), organizationId: org, firstName: "Piotr", lastName: "Koordynator", pesel: pesel("1988-09-14", 4561), birthDate: "1988-09-14", zus: "full" },
+    { id: id("p5"), organizationId: org, firstName: "Zofia", lastName: "Studentka", pesel: pesel("2004-03-08", 2382), birthDate: "2004-03-08", zus: "exempt" },
+    { id: id("p6"), organizationId: org, firstName: "Tomasz", lastName: "Animator", pesel: pesel("1992-11-30", 7715), birthDate: "1992-11-30", zus: "healthOnly" },
+    { id: id("p7"), organizationId: org, firstName: "Katarzyna", lastName: "Wolontariuszka", pesel: pesel("1968-02-17", 3420), birthDate: "1968-02-17", zus: "exempt" },
+    { id: id("p8"), organizationId: org, firstName: "Ola", lastName: "Uczennica", pesel: pesel("2010-06-21", 5502), birthDate: "2010-06-21", zus: "exempt", guardian: "Marta Uczennica (matka)" },
   ];
   const letters: Letter[] = [
     { id: id("lt1"), organizationId: org, direction: "out", number: "BS/2026/1", date: "2026-01-20", party: "Gmina Przykładowa", subject: "Informacja o rozpoczęciu realizacji projektu" },
@@ -101,12 +114,22 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     { id: id("lt4"), organizationId: org, direction: "in", number: "WP/2026/2", date: "2026-08-20", party: "Fundacja Lokalna", subject: "Umowa dotacji do podpisu", replyDue: "2026-08-31", replied: true },
     { id: id("lt5"), organizationId: org, direction: "in", number: "WP/2026/3", date: "2026-11-28", party: "Gmina Przykładowa", subject: "Wezwanie do uzupełnienia sprawozdania częściowego", replyDue: "2026-12-11", replied: false },
     { id: id("lt6"), organizationId: org, direction: "out", number: "BS/2026/4", date: "2026-12-01", party: "Darczyńcy zbiórki mikołajkowej", subject: "Podziękowanie za udział w zbiórce" },
+    { id: id("lt7"), organizationId: org, direction: "in", number: "WP/2026/4", date: "2026-03-20", party: "Narodowy Instytut Wolności", subject: "Decyzja o przyznaniu dotacji – „Kultura bez barier”", replyDue: "2026-04-03", replied: true, note: "Podpisano umowę 2 kwietnia" },
+    { id: id("lt8"), organizationId: org, direction: "out", number: "BS/2026/6", date: "2026-09-30", party: "Urząd Marszałkowski", subject: "Sprawozdanie końcowe z projektu „Wakacje w ruchu”" },
+    { id: id("lt9"), organizationId: org, direction: "in", number: "WP/2026/5", date: "2026-10-12", party: "Szkoła Podstawowa nr 2", subject: "Zaproszenie do współpracy przy zajęciach ruchowych", replyDue: "2026-10-26", replied: true },
+    { id: id("lt10"), organizationId: org, direction: "in", number: "WP/2025/7", date: "2025-11-14", party: "Urząd Skarbowy", subject: "Informacja o terminie złożenia CIT-8 za 2025 rok" },
+    { id: id("lt11"), organizationId: org, direction: "out", number: "BS/2025/9", date: "2025-12-10", party: "Gmina Przykładowa", subject: "Wniosek o dotację „Aktywni razem” na 2026 rok" },
   ];
   const equipment: Equipment[] = [
     { id: id("eq1"), organizationId: org, kind: "W", number: "W/2026/1", name: "Projektor multimedialny", date: "2026-02-15", value: 249900, location: "Biuro", holder: "Anna Wzorowa", projectId },
     { id: id("eq2"), organizationId: org, kind: "ST", number: "ST/2026/1", name: "Laptop do prowadzenia biura", date: "2026-03-02", value: 420000, location: "Biuro", holder: "Anna Wzorowa" },
     { id: id("eq3"), organizationId: org, kind: "W", number: "W/2026/2", name: "Nagłośnienie przenośne", date: "2026-06-02", value: 189000, location: "Magazyn", holder: "Jan Przykładowy", projectId },
     { id: id("eq4"), organizationId: org, kind: "W", number: "W/2026/3", name: "Tablety do szkoleń (10 szt.)", date: "2026-09-15", value: 459600, location: "Sala szkoleniowa", holder: "Anna Wzorowa", projectId: project2Id },
+    { id: id("eq5"), organizationId: org, kind: "ST", number: "ST/2025/1", name: "Kserokopiarka wielofunkcyjna", date: "2025-03-10", value: 650000, location: "Biuro", holder: "Piotr Koordynator", documentNumber: "FZ/12/03/2025" },
+    { id: id("eq6"), organizationId: org, kind: "W", number: "W/2025/1", name: "Stoły składane (6 szt.)", date: "2025-05-12", value: 72000, location: "Magazyn", holder: "Tomasz Animator" },
+    { id: id("eq7"), organizationId: org, kind: "W", number: "W/2025/2", name: "Aparat fotograficzny z obiektywem", date: "2025-09-03", value: 245000, location: "Biuro", holder: "Anna Wzorowa" },
+    { id: id("eq8"), organizationId: org, kind: "W", number: "W/2024/1", name: "Namiot imprezowy 3×6 m", date: "2024-06-01", value: 89000, location: "Magazyn", holder: "Tomasz Animator", writtenOff: "2026-04-15" },
+    { id: id("eq9"), organizationId: org, kind: "W", number: "W/2026/4", name: "Nagłośnienie z tłumaczem PJM (zestaw)", date: "2026-05-10", value: 312000, location: "Sala szkoleniowa", holder: "Piotr Koordynator", projectId: id("proj4") },
   ];
 
   const pr = calcPayroll({ type: "zlecenie", gross: 300000, zus: "full", under26: false, rates: RATES_2026 });
@@ -116,8 +139,9 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     ({ organizationId: org, paid: true, ...d, id: id(d.id) });
   const documents: Document[] = [
     ...base,
-    doc({ id: "bo", kind: "BO", number: "BO/01/2026", date: "2026-01-01", counterparty: "—", description: "Bilans otwarcia", amount: 500000, entries: [{ debit: "130", credit: "800", amount: 500000 }] }),
-    doc({ id: "wb1", kind: "WB", number: "WB/01/2026", date: "2026-01-28", counterparty: "Gmina Przykładowa", description: "Pierwsza transza dotacji", amount: 3000000, projectId, entries: postOperation({ kind: "dotacja", amount: 3000000 }) }),
+    doc({ id: "bo", kind: "BO", number: "BO/01/2026", date: "2026-01-01", counterparty: "—", description: "Bilans otwarcia na podstawie zamknięcia roku 2025", amount: 2200000, entries: [
+      { debit: "130", credit: "800", amount: 500000 }, { debit: "130", credit: "820", amount: 1020000 }, { debit: "100", credit: "820", amount: 30000 }, { debit: "011", credit: "800", amount: 650000 },
+    ] }),
     doc({ id: "wb2", kind: "WB", number: "WB/02/2026", date: "2026-02-18", counterparty: "Darczyńca prywatny", description: "Darowizna na cele statutowe", amount: 150000, entries: postOperation({ kind: "darowizna", amount: 150000 }) }),
     doc({ id: "fz3", kind: "FZ", number: "FZ/03/2026", date: "2026-03-10", counterparty: "Studio Aktywności s.c.", description: "Warsztaty ruchowe", amount: 1230000, projectId, lineId: lines[0]!.id, entries: [...postPurchaseInvoice(1230000), ...postPayment(1230000)] }),
     doc({ id: "fz4", kind: "FZ", number: "FZ/04/2026", date: "2026-03-18", counterparty: "Drukarnia Słowo", description: "Plakaty i ulotki projektu", amount: 369000, paid: false, dueDate: "2026-12-30", projectId, lineId: lines[1]!.id, entries: postSplitPurchase([{ account: "401-01", amount: 369000 }]) }),
@@ -127,8 +151,9 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     doc({ id: "rk1", kind: "RK", number: "RK/05/2026", date: "2026-05-12", counterparty: "Sklep Biurowy", description: "Zakup artykułów biurowych", amount: 8500, entries: postOperation({ kind: "wydatek", amount: 8500 }, true) }),
     doc({ id: "wb3", kind: "WB", number: "WB/03/2026", date: "2026-05-31", counterparty: "Bank", description: "Opłata za prowadzenie rachunku", amount: 2500, entries: postOperation({ kind: "oplata", amount: 2500 }) }),
     doc({ id: "pk1", kind: "PK", number: "DL/2026/1", date: "2026-06-14", counterparty: "Anna Wzorowa", description: "Rozliczenie delegacji służbowej", amount: del.total, delegation: true, paid: false, entries: postDelegation(del.total) }),
-    ...yearDocuments(org, id, { projectId, project2Id, l1: lines[0]!.id, l2: lines[1]!.id, l3: lines[2]!.id, l4: lines2[0]!.id, l5: lines2[1]!.id, l6: lines2[2]!.id, anna: id("p1"), jan: id("p2"), ewa: id("p3") }),
+    ...yearDocuments(org, id, { projectId, project2Id, l1: lines[0]!.id, l2: lines[1]!.id, l3: lines[2]!.id, l4: lines2[0]!.id, l5: lines2[1]!.id, l6: lines2[2]!.id, l7: lines[3]!.id, l8: lines[4]!.id, anna: id("p1"), jan: id("p2"), ewa: id("p3") }),
   ];
+  documents.push(...extra.documents(documents, { p1: projectId, p2: project2Id, l2: lines[1]!.id, l3: lines[2]!.id, l4: lines2[0]!.id, l5: lines2[1]!.id, l6: lines2[2]!.id, l7: lines[3]!.id, l8: lines[4]!.id, piotr: id("p4"), tomasz: id("p6"), zofia: id("p5") }));
   const drafts: DocDraft[] = [
     { id: `${idp}-dr1`, organizationId: org, template: "letter", name: "Podziękowanie dla darczyńcy", date: "2026-11-20", number: "BS/2026/3",
       vars: { miejscowosc: "Warszawa", data: "2026-11-20", adresat: "Pan Jan Hojny\nul. Szczodra 5\n00-001 Warszawa", temat: "Podziękowanie za darowiznę", podpis: "Ewa Prezes" },
@@ -136,6 +161,15 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     { id: `${idp}-dr2`, organizationId: org, template: "resolution", name: "Uchwała o zatwierdzeniu sprawozdania", date: "2026-06-20", number: "1/2026",
       vars: { miejscowosc: "Warszawa", data: "2026-06-20", temat: "zatwierdzenia sprawozdania finansowego za 2025 rok", podpis: "Zarząd" },
       body: "UCHWAŁA nr 1/2026\n\nw sprawie: zatwierdzenia sprawozdania finansowego za 2025 rok\n\n§ 1. Zatwierdza się sprawozdanie finansowe.\n\n§ 2. Uchwała wchodzi w życie z dniem podjęcia.", updatedAt: "2026-06-20T10:00:00.000Z" },
+    { id: `${idp}-dr3`, organizationId: org, template: "volunteer", name: "Porozumienie – Katarzyna Wolontariuszka", date: "2026-03-01", number: "",
+      vars: { miejscowosc: "Warszawa", data: "2026-03-01", osoba: "Katarzyna Wolontariuszka", temat: "wsparcie zajęć dla seniorów w okresie 1.03–31.12.2026", podpis: "Ewa Prezes" },
+      body: "POROZUMIENIE WOLONTARIACKIE\n\nzawarte w dniu 01.03.2026 w Warszawie pomiędzy Fundacją Przykładową a Katarzyną Wolontariuszką.\n\n§ 1. Wolontariuszka pomaga w prowadzeniu zajęć ruchowych i w rejestracji uczestników.", updatedAt: "2026-03-01T09:00:00.000Z" },
+    { id: `${idp}-dr4`, organizationId: org, template: "attendance", name: "Lista obecności – warsztaty ruchowe, listopad", date: "2026-11-14", number: "",
+      vars: { miejscowosc: "Warszawa", data: "2026-11-14", temat: "Warsztaty ruchowe dla seniorów", osoba: "Anna Wzorowa", podpis: "Anna Wzorowa" },
+      body: "LISTA OBECNOŚCI\n\nZajęcia: Warsztaty ruchowe dla seniorów\nData i miejsce: 14.11.2026, Warszawa\nProwadzący: Anna Wzorowa", updatedAt: "2026-11-14T16:00:00.000Z" },
+    { id: `${idp}-dr5`, organizationId: org, template: "donation", name: "Potwierdzenie darowizny – Firma Dobra", date: "2026-05-27", number: "",
+      vars: { miejscowosc: "Warszawa", data: "2026-05-27", adresat: "Firma Dobra sp. z o.o.", temat: "3 000,00 zł przelewem", podpis: "Ewa Prezes" },
+      body: "POTWIERDZENIE OTRZYMANIA DAROWIZNY\n\nPotwierdzamy otrzymanie od Firmy Dobra sp. z o.o. darowizny w kwocie 3 000,00 zł. Serdecznie dziękujemy.", updatedAt: "2026-05-27T11:00:00.000Z" },
   ];
   return { documents, projects, applications, people, letters, equipment, drafts };
 }
@@ -163,17 +197,20 @@ function yearUepik(org: string, idp: string, b: SeedBundle): Document[] {
     add(`2026-${mm}-10`, "SK", "Członkowie stowarzyszenia", `Składki członkowskie – ${mm}/2026`, 36000, { revenue: "nonpaid" });
     add(`2026-${mm}-28`, "F", "Biuro Rachunkowe Bilans", `Obsługa księgowa – ${mm}/2026`, 41000, { cost: "deductible" });
   }
+  for (let m = 2; m <= 12; m++) {
+    const mm = String(m).padStart(2, "0");
+    add(`2026-${mm}-05`, "D", "Gmina Przykładowa", `Dotacja na zajęcia dla seniorów – transza ${m}/12`, m === 12 ? 6500000 - 541600 * 11 : 541600, { revenue: "nonpaid" }, { projectId: p1?.id });
+    if (m >= 8) add(`2026-${mm}-03`, "D", "Fundacja Lokalna", `Dotacja „Senior w sieci” – transza ${m - 7}/5`, 400000, { revenue: "nonpaid" }, { projectId: p2?.id });
+    if (m <= 11) add(`2026-${mm}-18`, "D", "Darczyńcy indywidualni", `Wpłaty darczyńców – ${mm}/2026`, 30000 + m * 2000, { revenue: "nonpaid", donation: true });
+  }
   add("2026-04-14", "S", "Uczestnicy warsztatów", "Opłaty za warsztaty wiosenne", 180000, { revenue: "paid" });
   add("2026-05-06", "F", "Studio Aktywności s.c.", "Warsztaty ruchowe", 615000, { cost: "deductible" }, { projectId: p1?.id, lineId: p1?.lines[0]?.id });
   add("2026-05-26", "D", "Firma Dobra sp. z o.o.", "Darowizna firmowa", 300000, { revenue: "nonpaid", donation: true });
-  add("2026-06-30", "D", "Gmina Przykładowa", "Druga transza dotacji", 2500000, { revenue: "nonpaid" }, { projectId: p1?.id });
   add("2026-07-03", "F", "Catering Smaczny", "Poczęstunek na pikniku", 132000, { cost: "deductible" }, { projectId: p1?.id, lineId: p1?.lines[2]?.id });
   add("2026-07-20", "F", "Kawiarnia Pod Dębem", "Spotkanie zarządu (koszt niestatutowy)", 9600, { cost: "nondeductible" });
-  add("2026-08-25", "D", "Fundacja Lokalna", "Dotacja na projekt „Senior w sieci”", 2000000, { revenue: "nonpaid" }, { projectId: p2?.id });
   add("2026-09-01", "D", "Maria Szczodra", "Darowizna", 20000, { revenue: "nonpaid", donation: true });
   add("2026-09-15", "F", "Sklep Komputerowy Bit", "Tablety do szkoleń", 459600, { cost: "deductible" }, { projectId: p2?.id, lineId: p2?.lines[0]?.id });
   add("2026-09-18", "S", "Gminny Ośrodek Kultury", "Warsztaty dla dzieci (odpłatnie)", 250000, { revenue: "paid" });
-  add("2026-10-01", "D", "Gmina Przykładowa", "Trzecia transza dotacji", 1000000, { revenue: "nonpaid" }, { projectId: p1?.id });
   add("2026-11-30", "P", "Bank", "Odsetki od środków na rachunku", 1240, { revenue: "other" });
   add("2026-12-01", "D", "Zbiórka mikołajkowa", "Darowizny ze zbiórki publicznej", 125000, { revenue: "nonpaid", donation: true });
   const bill = (date: string, who: typeof anna, what: string, input: Parameters<typeof calcPayroll>[0], projectId?: string, lineId?: string) => {
@@ -191,12 +228,12 @@ function yearUepik(org: string, idp: string, b: SeedBundle): Document[] {
 /** Pozostała część roku 2026 (do 5 grudnia): koszty co miesiąc, transze dotacji, darowizny, sprzedaż, rachunki do umów
  *  ze składkami i podatkiem, delegacje, kasa, odsetki, nierozliczone faktury (po terminie i przed terminem).
  *  Numery w numeracji miesięcznej z prefiksem rodzaju (np. FZ/3/06/2026), bez luk w nowych miesiącach. */
-function yearDocuments(org: string, id: (x: string) => string, r: { projectId: string; project2Id: string; l1: string; l2: string; l3: string; l4: string; l5: string; l6: string; anna: string; jan: string; ewa: string }): Document[] {
+function yearDocuments(org: string, id: (x: string) => string, r: { projectId: string; project2Id: string; l1: string; l2: string; l3: string; l4: string; l5: string; l6: string; l7: string; l8: string; anna: string; jan: string; ewa: string }): Document[] {
   const out: Document[] = [];
   const seq = new Map<string, number>([["2026-01", 1], ["2026-02", 3], ["2026-03", 4], ["2026-04", 1], ["2026-05", 5], ["2026-06", 1]]);
   const num = (kind: string, date: string) => { const k = numberKey("monthly", "FZ", date); const n = (seq.get(k) ?? 0) + 1; seq.set(k, n); return `${kind}/${n}/${date.slice(5, 7)}/2026`; };
   let i = 0;
-  const add = (d: Omit<Document, "id" | "organizationId" | "number" | "paid"> & { paid?: boolean }) => out.push({ organizationId: org, paid: true, ...d, id: id(`y${++i}`), number: num(d.kind, d.date) });
+  const add = (d: Omit<Document, "id" | "organizationId" | "number" | "paid"> & { paid?: boolean; number?: string }) => out.push({ organizationId: org, paid: true, ...d, id: id(`y${++i}`), number: d.number ?? num(d.kind, d.date) });
   const buy = (date: string, who: string, what: string, amount: number, o: { projectId?: string; lineId?: string; paid?: boolean; dueDate?: string } = {}) =>
     add({ kind: "FZ", date, counterparty: who, description: what, amount, ...o, paid: o.paid ?? true, entries: [...postPurchaseInvoice(amount), ...((o.paid ?? true) ? postPayment(amount) : [])] });
   const bank = (date: string, who: string, what: string, amount: number, kind: Parameters<typeof postOperation>[0]["kind"], projectId?: string) =>
@@ -220,10 +257,9 @@ function yearDocuments(org: string, id: (x: string) => string, r: { projectId: s
   taxes(aprilBill, "2026-05-15", "2026-05-20");
   buy("2026-05-20", "Studio Aktywności s.c.", "Warsztaty ruchowe – maj", 615000, { projectId: r.projectId, lineId: r.l1 });
   bank("2026-05-26", "Firma Dobra sp. z o.o.", "Darowizna firmowa na cele statutowe", 300000, "darowizna");
-  buy("2026-06-10", "Catering Smaczny", "Poczęstunek na pikniku rodzinnym", 132000, { projectId: r.projectId, lineId: r.l3 });
+  buy("2026-06-10", "Catering Smaczny", "Poczęstunek na pikniku rodzinnym (120 osób)", 132000, { projectId: r.projectId, lineId: r.l8 });
   const jun = bill("2026-06-26", "Anna Wzorowa", r.anna, "Umowa zlecenia: prowadzenie zajęć – czerwiec", anna, { projectId: r.projectId, lineId: r.l1 });
   add({ kind: "FS", date: "2026-06-18", counterparty: "Gminny Ośrodek Kultury", description: "Warsztaty dla dzieci", amount: 250000, entries: [...postSalesInvoice(250000), ...postReceipt(250000)] });
-  bank("2026-06-30", "Gmina Przykładowa", "Druga transza dotacji", 2500000, "dotacja", r.projectId);
   fee("2026-06-30");
   bank("2026-07-01", "Bank", "Wypłata gotówki do kasy", 30000, "doKasy");
   buy("2026-07-03", "Biuro Rachunkowe Bilans", "Obsługa księgowa, styczeń–czerwiec", 246000);
@@ -232,16 +268,14 @@ function yearDocuments(org: string, id: (x: string) => string, r: { projectId: s
   const julJan = bill("2026-07-24", "Jan Przykładowy", r.jan, "Umowa zlecenia: opieka nad grupą na wycieczce", { type: "zlecenie", gross: 150000, zus: "exempt", under26: true }, { projectId: r.projectId, lineId: r.l1 });
   taxes(julJan, "2026-08-14", "2026-08-20");
   fee("2026-07-31");
-  buy("2026-08-19", "Przewozy Lokalne", "Wynajem busa na wycieczkę", 98000, { projectId: r.projectId, lineId: r.l1 });
-  bank("2026-08-25", "Fundacja Lokalna", "Dotacja na projekt „Senior w sieci”", 2000000, "dotacja", r.project2Id);
+  buy("2026-08-19", "Przewozy Lokalne", "Wynajem busa na wycieczkę do Kazimierza Dolnego", 98000, { projectId: r.projectId, lineId: r.l7 });
   fee("2026-08-31");
   bank("2026-09-01", "Maria Szczodra", "Darowizna", 20000, "darowizna");
   buy("2026-09-15", "Sklep Komputerowy Bit", "Tablety do szkoleń (10 szt.)", 459600, { projectId: r.project2Id, lineId: r.l4 });
   const sep = bill("2026-09-25", "Anna Wzorowa", r.anna, "Umowa zlecenia: prowadzenie zajęć – wrzesień", anna, { projectId: r.projectId, lineId: r.l1 });
   const delSep = calcDelegation({ hours: 14, vehicle: "car", km: 210, meals: { breakfast: 0, lunch: 1, dinner: 0 }, tickets: 0, lodging: 0, other: 0 });
-  add({ kind: "PK", date: "2026-09-22", counterparty: "Jan Przykładowy", description: "Delegacja: spotkanie z partnerem w Lublinie", amount: delSep.total, delegation: true, entries: [...postDelegation(delSep.total), { debit: "234", credit: "130", amount: delSep.total }] });
+  add({ kind: "PK", number: "DL/2026/3", date: "2026-09-22", counterparty: "Jan Przykładowy", description: "Delegacja: spotkanie z partnerem w Lublinie", amount: delSep.total, delegation: true, entries: [...postDelegation(delSep.total), { debit: "234", credit: "130", amount: delSep.total }] });
   fee("2026-09-30");
-  bank("2026-10-01", "Gmina Przykładowa", "Trzecia transza dotacji", 1000000, "dotacja", r.projectId);
   buy("2026-10-07", "Studio Aktywności s.c.", "Warsztaty ruchowe – październik", 615000, { projectId: r.projectId, lineId: r.l1 });
   taxes(sep, "2026-10-15", "2026-10-20");
   add({ kind: "RK", date: "2026-10-20", counterparty: "Poczta Polska", description: "Znaczki pocztowe", amount: 3200, entries: postOperation({ kind: "wydatek", amount: 3200 }, true) });
@@ -250,7 +284,7 @@ function yearDocuments(org: string, id: (x: string) => string, r: { projectId: s
   fee("2026-10-31");
   taxes(octEwa, "2026-11-16", "2026-11-20");
   const delNov = calcDelegation({ hours: 30, km: 0, meals: { breakfast: 1, lunch: 0, dinner: 0 }, tickets: 18600, lodging: 24000, other: 0 });
-  add({ kind: "PK", date: "2026-11-08", counterparty: "Anna Wzorowa", description: "Delegacja: konferencja organizacji pozarządowych w Krakowie", amount: delNov.total, delegation: true, entries: [...postDelegation(delNov.total), { debit: "234", credit: "130", amount: delNov.total }] });
+  add({ kind: "PK", number: "DL/2026/5", date: "2026-11-08", counterparty: "Anna Wzorowa", description: "Delegacja: konferencja organizacji pozarządowych w Krakowie", amount: delNov.total, delegation: true, entries: [...postDelegation(delNov.total), { debit: "234", credit: "130", amount: delNov.total }] });
   buy("2026-11-12", "Biuro Rachunkowe Bilans", "Obsługa księgowa, lipiec–grudzień", 246000, { paid: false, dueDate: "2026-12-12" });
   buy("2026-11-20", "Energia Plus", "Energia elektryczna – biuro", 41200, { paid: false, dueDate: "2026-11-30" });
   const nov = bill("2026-11-24", "Anna Wzorowa", r.anna, "Umowa zlecenia: prowadzenie zajęć – listopad", anna, { projectId: r.projectId, lineId: r.l1 });
@@ -261,4 +295,97 @@ function yearDocuments(org: string, id: (x: string) => string, r: { projectId: s
   bank("2026-12-01", "Zbiórka mikołajkowa", "Darowizny ze zbiórki publicznej", 125000, "darowizna");
   buy("2026-12-02", "Sala Wiejska sp. z o.o.", "Wynajem sali – spotkanie świąteczne", 80000, { paid: false, dueDate: "2026-12-16" });
   return out;
+}
+
+/** PESEL z poprawną sumą kontrolną dla daty urodzenia (dane fikcyjne). */
+function pesel(birth: string, serial: number): string {
+  const [y, m, d] = birth.split("-").map(Number) as [number, number, number];
+  const mm = m + (y >= 2000 ? 20 : 0);
+  const base = `${String(y % 100).padStart(2, "0")}${String(mm).padStart(2, "0")}${String(d).padStart(2, "0")}${String(serial).padStart(4, "0")}`;
+  const w = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
+  const sum = base.split("").reduce((s, c, i) => s + Number(c) * w[i]!, 0);
+  return base + String((10 - (sum % 10)) % 10);
+}
+
+/** Dwa kolejne projekty (Wakacje w ruchu, Kultura bez barier) i dodatkowe faktury we wszystkich projektach.
+ *  Numery nadawane po istniejących dokumentach danego miesiąca, bez kolizji. */
+function moreProjects(org: string, id: (x: string) => string) {
+  const p3 = id("proj3"), p4 = id("proj4");
+  const L = (k: string, name: string, plan: number) => ({ id: id(k), name, plan, base: plan });
+  const p3l = [L("l9", "Zakwaterowanie i wyżywienie na wyjeździe", 1400000), L("l10", "Transport", 500000), L("l11", "Opieka i animacja", 400000), L("l12", "Ubezpieczenie i materiały", 200000)];
+  const p4l = [L("l13", "Koncerty i spektakle", 1600000), L("l14", "Tłumacz PJM i audiodeskrypcja", 900000), L("l15", "Transport uczestników", 600000), L("l16", "Promocja", 500000), L("l17", "Koordynacja", 400000)];
+  const projects: Project[] = [
+    { id: p3, organizationId: org, name: "Wakacje w ruchu", funder: "Urząd Marszałkowski", grant: 2500000, start: "2026-06-15", end: "2026-09-15", shiftPercent: 10, shiftMode: "change", lines: p3l,
+      indicators: [{ id: id("i6"), name: "Uczestnicy wyjazdu", target: 30, achieved: 32 }, { id: id("i7"), name: "Dni wypoczynku", target: 10, achieved: 10 }],
+      contributions: [{ id: id("c5"), kind: "financial", description: "Wpłaty rodziców na wyjazd", amount: 150000, date: "2026-07-10" }] },
+    { id: p4, organizationId: org, name: "Kultura bez barier", funder: "Narodowy Instytut Wolności (PROO)", grant: 4000000, start: "2026-04-01", end: "2026-11-30", shiftPercent: 15, shiftMode: "change", lines: p4l,
+      indicators: [{ id: id("i8"), name: "Wydarzenia kulturalne dostępne dla osób z niepełnosprawnościami", target: 6, achieved: 5 }, { id: id("i9"), name: "Uczestnicy z niepełnosprawnościami", target: 120, achieved: 86 }],
+      contributions: [{ id: id("c6"), kind: "personal", description: "Wolontariusze – asystenci osób z niepełnosprawnościami", amount: 320000, date: "2026-09-19" }, { id: id("c7"), kind: "inkind", description: "Sala koncertowa udostępniona przez dom kultury", amount: 400000, date: "2026-09-19" }] },
+  ];
+  const documents = (existing: Document[], r: { p1: string; p2: string; l2: string; l3: string; l4: string; l5: string; l6: string; l7: string; l8: string; piotr: string; tomasz: string; zofia: string }): Document[] => {
+    const out: Document[] = [];
+    const seq = new Map<string, number>();
+    for (const d of existing) { const n = parseInt(d.number.replace(/^[A-Z]+\//, ""), 10); const k = d.date.slice(0, 7); if (Number.isFinite(n)) seq.set(k, Math.max(seq.get(k) ?? 0, n)); }
+    const num = (kind: string, date: string) => { const k = date.slice(0, 7); const n = (seq.get(k) ?? 0) + 1; seq.set(k, n); return `${kind}/${n}/${date.slice(5, 7)}/2026`; };
+    let i = 0;
+    const add = (d: Omit<Document, "id" | "organizationId" | "number" | "paid"> & { paid?: boolean; number?: string }) => out.push({ organizationId: org, paid: true, ...d, id: id(`z${++i}`), number: d.number ?? num(d.kind, d.date) });
+    const trip = (number: string, date: string, who: string, what: string, input: Parameters<typeof calcDelegation>[0], projectId?: string) => {
+      const c = calcDelegation(input);
+      add({ kind: "PK", number, date, counterparty: who, description: what, amount: c.total, delegation: true, projectId, entries: [...postDelegation(c.total), { debit: "234", credit: "130", amount: c.total }] });
+    };
+    const buy = (date: string, who: string, what: string, amount: number, projectId: string, lineId: string) =>
+      add({ kind: "FZ", date, counterparty: who, description: what, amount, projectId, lineId, entries: [...postPurchaseInvoice(amount), ...postPayment(amount)] });
+    const grant = (date: string, who: string, what: string, amount: number, projectId: string) => add({ kind: "WB", date, counterparty: who, description: what, amount, projectId, entries: postOperation({ kind: "dotacja", amount }) });
+    const bill = (date: string, who: string, personId: string, what: string, input: Parameters<typeof calcPayroll>[0], projectId: string, lineId: string) => {
+      const c = calcPayroll({ ...input, rates: RATES_2026 });
+      add({ kind: "UZ", date, counterparty: who, description: what, amount: c.gross, projectId, lineId, payroll: { personId, gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus, net: c.net }, entries: postContract({ gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus }, true) });
+      return c;
+    };
+    // Kultura bez barier
+    buy("2026-04-20", "Drukarnia Słowo", "Plakaty i ulotki w druku powiększonym", 95000, p4, p4l[3]!.id);
+    buy("2026-05-16", "Teatr Objazdowy Bajka", "Spektakl „Kot w butach” z audiodeskrypcją", 800000, p4, p4l[0]!.id);
+    buy("2026-05-16", "Tłumacze PJM s.c.", "Tłumaczenie spektaklu na Polski Język Migowy", 220000, p4, p4l[1]!.id);
+    buy("2026-05-16", "Przewozy Lokalne", "Dowóz uczestników na spektakl (bus z windą)", 140000, p4, p4l[2]!.id);
+    buy("2026-08-30", "Agencja Social Media Plus", "Kampania promocyjna jesiennych koncertów", 180000, p4, p4l[3]!.id);
+    buy("2026-09-19", "Kwartet Smyczkowy Harmonia", "Koncert „Muzyka bez barier”", 750000, p4, p4l[0]!.id);
+    buy("2026-09-19", "Tłumacze PJM s.c.", "Tłumaczenie koncertu na PJM", 220000, p4, p4l[1]!.id);
+    buy("2026-09-19", "Audiodeskrypcja Słyszę", "Audiodeskrypcja koncertu na żywo", 260000, p4, p4l[1]!.id);
+    buy("2026-09-19", "Przewozy Lokalne", "Dowóz uczestników na koncert", 160000, p4, p4l[2]!.id);
+    bill("2026-11-27", "Piotr Koordynator", r.piotr, "Umowa zlecenia: koordynacja projektu „Kultura bez barier”", { type: "zlecenie", gross: 300000, zus: "full", under26: false }, p4, p4l[4]!.id);
+    // Przychody rozłożone na cały rok: miesięczne transze dotacji, składki członkowskie i drobne darowizny.
+    const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+    const tranche = (total: number, months: string[], day: string, who: string, what: string, projectId: string) => {
+      const part = Math.floor(total / months.length / 100) * 100;
+      months.forEach((m, k) => grant(`2026-${m}-${day}`, who, `${what} – transza ${k + 1}/${months.length}`, k === months.length - 1 ? total - part * (months.length - 1) : part, projectId));
+    };
+    tranche(6500000, MONTHS, "05", "Gmina Przykładowa", "Dotacja „Aktywni razem”", r.p1);
+    tranche(4000000, MONTHS.slice(3, 11), "08", "Narodowy Instytut Wolności", "Dotacja PROO „Kultura bez barier”", p4);
+    tranche(2000000, MONTHS.slice(7, 12), "03", "Fundacja Lokalna", "Dotacja „Senior w sieci”", r.p2);
+    tranche(2500000, ["06", "07"], "25", "Urząd Marszałkowski", "Dotacja „Wakacje w ruchu”", p3);
+    for (const m of MONTHS) {
+      add({ kind: "WB", date: `2026-${m}-10`, counterparty: "Członkowie fundacji", description: `Składki członkowskie – ${m}/2026`, amount: 84000, entries: postOperation({ kind: "inne", amount: 84000, account: "701-01", inflow: true }) });
+      if (m !== "12") add({ kind: "WB", date: `2026-${m}-18`, counterparty: "Darczyńcy indywidualni", description: `Wpłaty darczyńców przez stronę internetową – ${m}/2026`, amount: 45000 + Number(m) * 2500, entries: postOperation({ kind: "darowizna", amount: 45000 + Number(m) * 2500 }) });
+    }
+    trip("DL/2026/2", "2026-05-15", "Piotr Koordynator", "Delegacja: spotkanie w Narodowym Instytucie Wolności, Warszawa", { hours: 11, vehicle: "car", km: 260, meals: { breakfast: 0, lunch: 0, dinner: 0 }, tickets: 0, lodging: 0, other: 3000 }, p4);
+    trip("DL/2026/4", "2026-10-03", "Ewa Trenerka", "Delegacja: szkolenie trenerów cyfrowych, Lublin", { hours: 26, vehicle: "carSmall", km: 340, meals: { breakfast: 1, lunch: 1, dinner: 0 }, tickets: 0, lodging: 21000, other: 0 }, r.p2);
+    // Wakacje w ruchu
+    buy("2026-07-10", "Sklep Sportowy Gol", "Piłki, szarfy i sprzęt do gier terenowych", 128000, p3, p3l[3]!.id);
+    buy("2026-07-15", "Ubezpieczenia Bezpieczni S.A.", "Ubezpieczenie NNW uczestników wyjazdu (32 osoby)", 36000, p3, p3l[3]!.id);
+    buy("2026-07-20", "Autokary Turbo", "Przewóz uczestników na wyjazd i z powrotem", 480000, p3, p3l[1]!.id);
+    buy("2026-07-28", "Ośrodek Wypoczynkowy Leśny Zakątek", "Zakwaterowanie i pełne wyżywienie, 10 dni", 1350000, p3, p3l[0]!.id);
+    buy("2026-08-02", "Animacje Kolorowe", "Program animacyjny na wyjeździe", 210000, p3, p3l[2]!.id);
+    bill("2026-08-05", "Tomasz Animator", r.tomasz, "Umowa zlecenia: opieka nad grupą na wyjeździe", { type: "zlecenie", gross: 120000, zus: "healthOnly", under26: false }, p3, p3l[2]!.id);
+    bill("2026-08-05", "Zofia Studentka", r.zofia, "Umowa zlecenia: wychowawczyni na wyjeździe", { type: "zlecenie", gross: 100000, zus: "exempt", under26: true }, p3, p3l[2]!.id);
+    // Aktywni razem i Senior w sieci: kolejne faktury w pozycjach
+    buy("2026-04-24", "Piekarnia Sąsiedzka", "Poczęstunek na zajęciach – kwiecień", 18500, r.p1, r.l8);
+    buy("2026-06-12", "Agencja Foto Kadr", "Sesja zdjęciowa i relacja z pikniku", 120000, r.p1, r.l2);
+    buy("2026-09-12", "Muzeum Nadwiślańskie", "Bilety wstępu dla grupy seniorów", 42000, r.p1, r.l7);
+    buy("2026-10-16", "Piekarnia Sąsiedzka", "Poczęstunek na zajęciach – październik", 18500, r.p1, r.l8);
+    buy("2026-11-05", "Biuro Rachunkowe Bilans", "Rozliczenie finansowe projektu „Aktywni razem”", 150000, r.p1, r.l3);
+    buy("2026-09-20", "Sklep Komputerowy Bit", "Router i drukarka do sali szkoleniowej", 89000, r.p2, r.l4);
+    buy("2026-11-18", "Drukarnia Słowo", "Skrypty „Smartfon krok po kroku” (40 egz.)", 52000, r.p2, r.l5);
+    buy("2026-11-26", "Cyberbezpieczni sp. z o.o.", "Szkolenie „Bezpiecznie w sieci” – trener zewnętrzny", 120000, r.p2, r.l6);
+    return out;
+  };
+  return { projects, documents };
 }

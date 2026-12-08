@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Trash2 } from "lucide-react";
 import { nextLetterNumber, type LetterDirection } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
 import { AppWizard } from "../Wizard";
@@ -72,25 +72,30 @@ export function LettersPage() {
               <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>
             ))}
           </div>
-          <div className="item-grid">
-            {rows.map((l) => {
-              const waiting = l.direction === "in" && !!l.replyDue && !l.replied;
-              return (
-                <Card key={l.id} className="item-card">
-                  <div className="at-card-top"><h3>{l.subject}</h3>
-                    {waiting ? <Badge tone={l.replyDue! < now ? "bad" : "warn"}>{l.replyDue! < now ? t.letters.overdue : t.letters.awaiting} · {formatDate(l.replyDue!)}</Badge> : l.replied ? <Badge tone="ok">{t.letters.replied}</Badge> : null}
-                  </div>
-                  <p>{l.party}</p>
-                  <div className="at-meta"><span>{l.number}</span><span>{formatDate(l.date)}</span></div>
-                  <div className="item-foot">
-                    <span className="grow" />
-                    {l.direction === "in" && l.replyDue && <Button variant="line" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
-                    <button type="button" className="iconbtn" title={t.letters.remove} aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}><Trash2 aria-hidden="true" /></button>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
+          <Card className="reg-card">
+            <ul className="reg-list">
+              {rows.map((l) => {
+                const waiting = l.direction === "in" && !!l.replyDue && !l.replied;
+                const Icon = l.direction === "in" ? ArrowDownLeft : ArrowUpRight;
+                return (
+                  <li key={l.id}>
+                    <span className={`reg-ico ${l.direction}`} title={t.letters[l.direction]} aria-hidden><Icon /></span>
+                    <span className="cell-2">
+                      <span className="reg-title">{l.subject}</span>
+                      <span className="cell-sub">{l.party} · <span className="mono">{l.number}</span> · <span className="mono">{formatDate(l.date)}</span>{l.note ? ` · ${l.note}` : ""}</span>
+                    </span>
+                    <span className="reg-status">
+                      {waiting ? <Badge tone={l.replyDue! < now ? "bad" : "warn"}>{l.replyDue! < now ? t.letters.overdue : t.letters.awaiting} · {formatDate(l.replyDue!)}</Badge> : l.replied ? <Badge tone="ok">{t.letters.replied}</Badge> : null}
+                    </span>
+                    <span className="reg-act">
+                      {l.direction === "in" && l.replyDue && <Button variant="line" className="at-btn-sm" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
+                      <button type="button" className="iconbtn icon-del" title={t.letters.remove} aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}><Trash2 aria-hidden="true" /></button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         </>
       )}
       {open && <NewLetter onClose={() => setOpen(false)} />}

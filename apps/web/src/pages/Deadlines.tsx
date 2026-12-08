@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, ChevronLeft, ChevronRight, Landmark, Mail, ScrollText, Wallet } from "lucide-react";
+import { Briefcase, Check, ChevronLeft, ChevronRight, Landmark, Mail, ScrollText, Wallet } from "lucide-react";
 import { deadlineStatus, type DeadlineCategory } from "@atria/domain";
 import { Badge, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useDeadlineItems } from "../useDeadlines";
+import { useStore } from "../store";
 
 const TONE = { overdue: "bad", soon: "warn", later: "info" } as const;
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 const ICON = { tax: Landmark, report: ScrollText, project: Briefcase, payment: Wallet, letter: Mail } as const;
 const CATS = ["tax", "report", "project", "payment", "letter"] as const satisfies readonly DeadlineCategory[];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -16,6 +18,7 @@ export function DeadlinesPage() {
   const now = new Date();
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const items = useDeadlineItems();
+  const { toggleDeadline } = useStore();
   const [ym, setYm] = useState(() => {
     // Start: bieżący miesiąc, a gdy nie ma w nim terminów, miesiąc najbliższego terminu.
     const cur = today.slice(0, 7);
@@ -79,7 +82,17 @@ export function DeadlinesPage() {
       {shown.length === 0 ? <p className="hint">{picked ? t.deadlines.dayEmpty : t.deadlines.monthEmpty}</p> : (
         <ul className="cal-list">
           {shown.map((d) => { const s = deadlineStatus(d.date, today); return (
-            <li key={d.id}><span className="mono">{formatDate(d.date)}</span><span className="cal-what"><span className={`cal-chip cal-chip-${d.category} cal-key`} aria-hidden>{(() => { const I = ICON[d.category]; return <I size={14} />; })()}</span>{d.to ? <Link to={d.to}>{d.label}</Link> : d.label}<span className="sr-only"> ({t.deadlines.cat[d.category]})</span></span><Badge tone={TONE[s]}>{t.deadlines.status[s]}</Badge></li>
+            <li key={d.id} className={`dl-item dl-${d.done ? "done" : s}`}>
+              <span className={`cal-chip cal-chip-${d.category} cal-key`} aria-hidden>{(() => { const I = ICON[d.category]; return <I size={16} />; })()}</span>
+              <span className="dl-body">
+                {d.to ? <Link className="dl-title" to={d.to}>{d.label}</Link> : <span className="dl-title">{d.label}</span>}
+                <span className="dl-meta"><span className="mono">{formatDate(d.date)}</span> · {t.deadlines.cat[d.category]}</span>
+              </span>
+              <span className="dl-side">
+                {d.done ? <Badge tone="ok">{t.deadlines.done}</Badge> : s !== "later" && <Badge tone={TONE[s]}>{s === "overdue" ? t.deadlines.status.overdue : t.deadlines.inDays(daysBetween(today, d.date))}</Badge>}
+                <button type="button" className={`iconbtn dl-check${d.done ? " on" : ""}`} aria-pressed={!!d.done} title={d.done ? t.deadlines.undone : t.deadlines.markDone} aria-label={`${d.done ? t.deadlines.undone : t.deadlines.markDone}: ${d.label}`} onClick={() => toggleDeadline(d.id)}><Check aria-hidden /></button>
+              </span>
+            </li>
           ); })}
         </ul>
       )}
