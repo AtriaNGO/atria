@@ -279,8 +279,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await reloadDocs(org.id);
     },
     async unpay(id) {
-      const d = docs.find((x) => x.id === id);
-      if (!org || !d || !d.paid) return;
+      if (!org) return;
+      // Świeży odczyt: przycisk „Cofnij” działa na wartości sprzed zapłaty.
+      const d = (await r.documents.list(org.id)).find((x) => x.id === id);
+      if (!d || !d.paid) return;
       if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: false, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, false) }); await reloadDocs(org.id); return; }
       await r.documents.save({ ...d, paid: false, entries: d.kind === "FS" ? postSalesInvoice(d.amount) : postPurchaseInvoice(d.amount) });
       await reloadDocs(org.id);
