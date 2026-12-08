@@ -17,12 +17,12 @@ export function DashboardPage() {
       <PageHead title={t.nav.dashboard} lead={t.dashboard.lead} />
       <Card>
         <h2>{t.dashboard.todoTitle}</h2>
-        {backupStale && <p><Badge tone="warn">Sprawdź</Badge> {t.dashboard.backupDue} <Link to="/ustawienia">{t.dashboard.open}</Link></p>}
+        {backupStale && <p><Badge tone="warn">{t.common.check}</Badge> {t.dashboard.backupDue} <Link to="/ustawienia">{t.dashboard.open}</Link></p>}
         {items.length === 0 && !backupStale ? <p>{t.dashboard.todoEmpty}</p> : (
           <ul className="plain">
             {items.map((a, i) => (
               <li key={`${a.code}-${i}`}>
-                <Badge tone={a.severity}>{a.severity === "bad" ? "Pilne" : a.severity === "warn" ? "Sprawdź" : "Info"}</Badge>{" "}
+                <Badge tone={a.severity}>{a.severity === "bad" ? t.common.urgent : a.severity === "warn" ? t.common.check : t.common.info}</Badge>{" "}
                 {t.dashboard.attention[a.code](a.params)} <Link to={a.to}>{t.dashboard.open}</Link>
               </li>
             ))}

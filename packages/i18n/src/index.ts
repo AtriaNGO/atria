@@ -13,7 +13,7 @@ export const pl = {
     cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
     remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Oznacz jako zapłaconą", overdue: (d: string) => `Po terminie od ${d}`, filtered: (n: number) => `Pokazuję tylko faktury do zapłaty: ${n}.`, clearFilter: "Pokaż wszystkie", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
-  common: { confirmRemove: (n: string) => `Usuń „${n}” na stałe`, keep: "Zostaw", saveFailed: "Nie udało się zapisać zmian. Spróbuj ponownie, a jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach." },
+  common: { homeLink: "Atria, przejdź na pulpit", close: "Zamknij", a11y: "Dostępność", resetDefaults: "Przywróć domyślne", organization: "Organizacja", mainMenu: "Menu główne", loading: "Ładowanie…", crashTitle: "Coś poszło nie tak", crashText: "Twoje dane są bezpieczne w tej przeglądarce. Odśwież stronę i spróbuj ponownie.", reload: "Odśwież stronę", urgent: "Pilne", check: "Sprawdź", info: "Info", confirmRemove: (n: string) => `Usuń „${n}” na stałe`, keep: "Zostaw", saveFailed: "Nie udało się zapisać zmian. Spróbuj ponownie, a jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach." },
   form: {
     dueDate: "Termin płatności", dueDateHint: "Zostaw puste, jeśli nie znasz terminu.",
     kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)", BO: "Bilans otwarcia (stany kont na 1 stycznia)" },

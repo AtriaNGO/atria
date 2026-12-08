@@ -138,7 +138,7 @@ export function DocumentsPage() {
     <>
       <PageHead title={t.documents.title} lead={t.documents.lead} actions={docs.length ? add : undefined} />
       {filter && <p role="status">{t.documents.filtered(shown.length)} <Button variant="line" onClick={() => setParams({})}>{t.documents.clearFilter}</Button></p>}
-      {loading ? <p role="status">Ładowanie…</p> : docs.length === 0 ? (
+      {loading ? <p role="status">{t.common.loading}</p> : docs.length === 0 ? (
         <EmptyState title={t.documents.emptyTitle} text={t.documents.emptyText} action={add} />
       ) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title}>

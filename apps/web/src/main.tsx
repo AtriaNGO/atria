@@ -10,7 +10,7 @@ class RootBoundary extends Component<{ children: ReactNode }, { failed: boolean 
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <div role="alert" style={{ padding: 24 }}><h1>Coś poszło nie tak</h1><p>Twoje dane są bezpieczne w tej przeglądarce. Odśwież stronę i spróbuj ponownie.</p><button type="button" className="at-btn at-btn-accent" onClick={() => location.reload()}>Odśwież stronę</button></div>;
+    return <div role="alert" style={{ padding: 24 }}><h1>{t.common.crashTitle}</h1><p>{t.common.crashText}</p><button type="button" className="at-btn at-btn-accent" onClick={() => location.reload()}>{t.common.reload}</button></div>;
   }
 }
 import { setSheetTexts } from "@atria/ui";

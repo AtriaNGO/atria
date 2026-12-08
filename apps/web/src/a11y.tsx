@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Accessibility, X } from "lucide-react";
 import { Button, Sheet } from "@atria/ui";
+import { t } from "@atria/i18n";
 
 export interface A11y { theme: "auto" | "light" | "dark"; text: "m" | "l" | "xl"; contrast: "normal" | "high"; invert: boolean; links: boolean; spacing: boolean; motion: "on" | "off" }
 const KEY = "atria-a11y";
@@ -35,8 +36,8 @@ export function A11yPanel({ api, onClose }: { api: ReturnType<typeof useA11y>; o
   const { s, set, reset } = api;
   return (
     <Sheet titleId="a11y-t" onClose={onClose}>
-        <button className="iconbtn" aria-label="Zamknij" onClick={onClose}><X /></button>
-        <h2 id="a11y-t"><Accessibility aria-hidden style={{ verticalAlign: "-3px" }} /> Dostępność</h2>
+        <button className="iconbtn" aria-label={t.common.close} onClick={onClose}><X /></button>
+        <h2 id="a11y-t"><Accessibility aria-hidden style={{ verticalAlign: "-3px" }} /> {t.common.a11y}</h2>
         <Seg label="Motyw" value={s.theme} onChange={(theme) => set({ theme })} options={[["auto", "Auto"], ["light", "Jasny"], ["dark", "Ciemny"]]} />
         <Seg label="Rozmiar tekstu" value={s.text} onChange={(text) => set({ text })} options={[["m", "100%"], ["l", "115%"], ["xl", "130%"]]} />
         <Sw label="Wysoki kontrast" on={s.contrast === "high"} onChange={(v) => set({ contrast: v ? "high" : "normal" })} />
@@ -44,7 +45,7 @@ export function A11yPanel({ api, onClose }: { api: ReturnType<typeof useA11y>; o
         <Sw label="Podkreślone linki" on={s.links} onChange={(links) => set({ links })} />
         <Sw label="Większe odstępy" on={s.spacing} onChange={(spacing) => set({ spacing })} />
         <Sw label="Wstrzymaj animacje" on={s.motion === "off"} onChange={(v) => set({ motion: v ? "off" : "on" })} />
-        <div className="actions"><Button variant="line" onClick={reset}>Przywróć domyślne</Button></div>
+        <div className="actions"><Button variant="line" onClick={reset}>{t.common.resetDefaults}</Button></div>
     </Sheet>
   );
 }

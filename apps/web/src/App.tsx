@@ -78,19 +78,19 @@ function Shell() {
       <div className="demo-banner" role="note" inert={open}>{t.app.demo}</div>
       <header className="topbar" inert={open}>
         <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}><Menu /></button>
-        <Link className="brand" to="/">atria</Link>
+        <Link className="brand" to="/" aria-label={t.common.homeLink}><img className="logo-light" src="brand/atria-logo.svg" alt="" width="126" height="40" /><img className="logo-dark" src="brand/atria-logo-na-ciemne.svg" alt="" width="126" height="40" /></Link>
         <div className="right">
           {org && (
-            <select className="org" aria-label="Organizacja" value={org.id} onChange={(e) => switchOrg(e.target.value)} style={{ border: 0, background: "none" }}>
+            <select className="org" aria-label={t.common.organization} value={org.id} onChange={(e) => switchOrg(e.target.value)} style={{ border: 0, background: "none" }}>
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           )}
-          <button className="iconbtn" aria-label="Dostępność" onClick={() => setPanel(true)}><Accessibility /></button>
+          <button className="iconbtn" aria-label={t.common.a11y} onClick={() => setPanel(true)}><Accessibility /></button>
         </div>
       </header>
       {panel && <A11yPanel api={a11y} onClose={() => setPanel(false)} />}
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
-      <nav className="drawer" ref={drawerRef} id="menu" data-open={open} aria-label="Menu główne" inert={!open}>
+      <nav className="drawer" ref={drawerRef} id="menu" data-open={open} aria-label={t.common.mainMenu} inert={!open}>
         <button className="iconbtn" aria-label={t.nav.close} onClick={() => setOpen(false)}><X /></button>
         {groupsFor(org?.regime === "uepik").filter((g) => g.items.length > 0).map((g) => (
           <div key={g.title}>
