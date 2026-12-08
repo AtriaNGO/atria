@@ -8,22 +8,24 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function NewPerson({ onClose }: { onClose: () => void }) {
   const { addPerson } = useStore();
-  const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", zus: "full" as ZusMode });
+  const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", guardian: "", zus: "full" as ZusMode });
   const [touched, setTouched] = useState(false);
   const birth = birthDateFromPesel(v.pesel.trim());
-  const err = { firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
+  const isMinor = !!birth && ageOn(birth, today()) < 18;
+  const err = { guardian: !isMinor || v.guardian.trim() ? null : t.hr.errGuardian, firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
   return (
     <Sheet title={t.hr.addPerson} titleId="np2" onClose={onClose}>
       <form noValidate onSubmit={async (e) => {
         e.preventDefault();
-        if (err.firstName || err.lastName || err.pesel) return setTouched(true);
-        await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus });
+        if (err.firstName || err.lastName || err.pesel || err.guardian) return setTouched(true);
+        await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus, ...(isMinor ? { guardian: v.guardian.trim() } : {}) });
         onClose();
       }}>
         <p role="note" className="muted">{t.hr.demoWarn}</p>
         <Field label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
         <Field label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
         <Field label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
+        {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={touched ? err.guardian : null} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
         <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
           <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
             {(Object.keys(t.hr.zusOptions) as ZusMode[]).map((k) => <option key={k} value={k}>{t.hr.zusOptions[k]}</option>)}
@@ -67,6 +69,7 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
         {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={err.hours} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
         {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
         {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
+        {person && v.type !== "volunteer" && ageOn(person.birthDate, v.date) < 16 && <p role="note"><Badge tone="warn">{t.hr.minorBillWarn}</Badge></p>}
         {calc && (
           <Card>
             <h3>{t.hr.preview}</h3>
@@ -85,7 +88,7 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
 function PersonDocs({ person, onClose }: { person: Person; onClose: () => void }) {
   const { org } = useStore();
   const [kind, setKind] = useState<HrDocKind>("zlecenie");
-  const [f, setF] = useState({ number: "", subject: "", amount: "", from: "", to: "", guardian: "" });
+  const [f, setF] = useState({ number: "", subject: "", amount: "", from: "", to: "", guardian: person.guardian ?? "" });
   const minor = ageOn(person.birthDate, today()) < 18;
   const kinds = HR_DOC_KINDS.filter((k) => minor || !MINOR_ONLY.includes(k));
   const doc = buildHrDocument(kind, { org: { name: org?.name ?? "", nip: org?.nip }, person, date: formatDate(today()), ...f });
@@ -136,7 +139,7 @@ export function PeoplePage() {
           <ul className="plain">
             {people.map((p) => (
               <li key={p.id}>
-                <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
+                <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
                 <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
                 <Button variant="line" onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button>
               </li>

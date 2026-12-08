@@ -90,4 +90,6 @@ export interface Application {
 export interface Person {
   id: string; organizationId: OrganizationId; firstName: string; lastName: string; pesel: string; birthDate: string;
   zus: "exempt" | "healthOnly" | "full";
+  /** Rodzic lub opiekun, wymagany dla osoby niepełnoletniej. */
+  guardian?: string;
 }
