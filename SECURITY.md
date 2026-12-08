@@ -4,8 +4,8 @@ Atria przetwarza dane księgowe organizacji, więc luki traktujemy priorytetowo.
 
 ## Zgłaszanie luk
 
-Nie zakładaj publicznego zgłoszenia. Użyj prywatnego zgłoszenia na GitHubie:
-[Zgłoś lukę](https://github.com/AtriaNGO/atria/security/advisories/new).
+Nie zakładaj publicznego zgłoszenia. Napisz bezpośrednio do właściciela repozytorium
+(@KonradKazimierowicz). Prywatne zgłoszenia przez GitHub włączymy, gdy repozytorium stanie się publiczne.
 
 Podaj opis, kroki odtworzenia i wpływ. Odpowiadamy możliwie szybko i informujemy o postępach.
 
