@@ -15,6 +15,7 @@ interface Store {
   createProjectFromApplication(id: string): Promise<void>;
   addProject(p: Omit<Project, "id" | "organizationId">): Promise<void>;
   removeProject(id: string): Promise<void>;
+  updateProject(id: string, patch: Partial<Pick<Project, "indicators" | "contributions">>): Promise<void>;
   createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
   loadSample(): Promise<void>;
   switchOrg(id: string | null): Promise<void>;
@@ -93,6 +94,12 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async addProject(p) {
       if (!org) return;
       await r.projects.save({ ...p, id: crypto.randomUUID(), organizationId: org.id });
+      await reloadDocs(org.id);
+    },
+    async updateProject(id, patch) {
+      const p = projects.find((x) => x.id === id);
+      if (!org || !p) return;
+      await r.projects.save({ ...p, ...patch });
       await reloadDocs(org.id);
     },
     async removeProject(id) {

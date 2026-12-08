@@ -3,6 +3,7 @@ import { budgetReport, parseMoney, type BudgetLine, type LineState } from "@atri
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { ProjectExtras } from "./ProjectExtras";
 
 const TONE: Record<LineState, "ok" | "warn" | "bad" | "info"> = { ok: "ok", afterShift: "info", withinShift: "warn", overLimit: "bad" };
 
@@ -74,6 +75,7 @@ export function ProjectsPage() {
                     </tr>))}</tbody>
                 </table>
               </div>
+              <ProjectExtras project={p} />
               <div className="actions"><Button variant="line" onClick={() => removeProject(p.id)}>{t.projects.remove}</Button></div>
             </Card>
           </section>

@@ -56,9 +56,14 @@ export function isValidNip(nip: string): boolean {
 }
 
 export interface BudgetLine { id: string; name: string; plan: Grosze }
+export interface Indicator { id: string; name: string; target: number; achieved: number; /** Minimalny próg realizacji w % (domyślnie 80). */ threshold?: number }
+export type ContributionKind = "financial" | "personal" | "inkind";
+/** Wkład własny: finansowy, osobowy (praca) lub rzeczowy. Kwota w groszach. */
+export interface Contribution { id: string; kind: ContributionKind; description: string; amount: Grosze; date: string }
 export interface Project {
   id: string; organizationId: OrganizationId; name: string; funder: string; grant: Grosze;
   start: string; end: string; shiftPercent: number; shiftMode: "change" | "increase"; lines: BudgetLine[];
+  indicators?: Indicator[]; contributions?: Contribution[];
 }
 
 export type ApplicationStatus = "draft" | "submitted" | "awarded" | "rejected";

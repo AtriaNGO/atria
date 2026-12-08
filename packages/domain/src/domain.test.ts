@@ -190,3 +190,21 @@ describe("wnioski grantowe", () => {
     expect(canCreateProject({ status: "submitted" })).toBe(false);
   });
 });
+
+import { contributionSummary, indicatorState } from "./index";
+describe("wskaźniki i wkład własny", () => {
+  const per = { start: "2026-01-01", end: "2026-12-31" };
+  it("stany wskaźnika", () => {
+    expect(indicatorState({ id: "i", name: "x", target: 0, achieved: 0 }, per, "2026-06-01")).toBe("noValue");
+    expect(indicatorState({ id: "i", name: "x", target: 10, achieved: 10 }, per, "2026-03-01")).toBe("done");
+    expect(indicatorState({ id: "i", name: "x", target: 10, achieved: 8 }, per, "2027-01-10")).toBe("aboveMin");
+    expect(indicatorState({ id: "i", name: "x", target: 10, achieved: 5 }, per, "2027-01-10")).toBe("belowAfterEnd");
+    expect(indicatorState({ id: "i", name: "x", target: 10, achieved: 1 }, per, "2026-09-01")).toBe("atRisk");
+    expect(indicatorState({ id: "i", name: "x", target: 10, achieved: 1 }, per, "2026-02-01")).toBe("inProgress");
+  });
+  it("wkład własny sumuje się wg rodzaju", () => {
+    const r = contributionSummary([{ kind: "financial", amount: 100 }, { kind: "personal", amount: 40 }, { kind: "personal", amount: 10 }]);
+    expect(r.byKind).toEqual({ financial: 100, personal: 50, inkind: 0 });
+    expect(r.total).toBe(150);
+  });
+});

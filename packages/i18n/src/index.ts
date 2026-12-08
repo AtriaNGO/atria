@@ -87,6 +87,14 @@ export const pl = {
     createProject: "Utwórz projekt", openProject: "Otwórz projekty", remove: "Usuń", summary: (n: number) => `Wniosków: ${n}`,
     hasProject: "Projekt utworzony", changeStatus: "Zmień stan wniosku",
   },
+  extras: {
+    indicators: "Wskaźniki", indicatorsEmpty: "Nie dodano wskaźników. Dodaj te z umowy, np. liczba uczestników.", addIndicator: "Dodaj wskaźnik",
+    indName: "Nazwa wskaźnika", target: "Cel", achieved: "Osiągnięto", threshold: "Minimalny próg (%)", thresholdHint: "Zwykle 80. Sprawdź w umowie.", saveIndicator: "Zapisz wskaźnik",
+    updateValue: "Zmień osiągniętą wartość", errTarget: "Wpisz cel większy od zera.",
+    states: { noValue: "Brak celu", done: "Zrealizowany", aboveMin: "Powyżej minimum", belowAfterEnd: "Poniżej minimum po zakończeniu, ryzyko zwrotu", atRisk: "Zagrożony", inProgress: "W trakcie" },
+    contributions: "Wkład własny", contributionsEmpty: "Nie dodano wkładu własnego.", addContribution: "Dodaj wkład", cDesc: "Opis", cAmount: "Wartość", cDate: "Data", cKind: "Rodzaj", saveContribution: "Zapisz wkład",
+    kinds: { financial: "Finansowy", personal: "Osobowy (praca)", inkind: "Rzeczowy" }, total: "Razem wkład własny", remove: "Usuń",
+  },
   deadlines: {
     title: "Terminy", lead: "Co i kiedy trzeba złożyć.", what: "Co", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
     status: { overdue: "Po terminie", soon: "Wkrótce", later: "Później" },
