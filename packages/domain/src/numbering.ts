@@ -21,11 +21,19 @@ export function nextNumber(mode: NumberingMode, kind: DocKind, date: string, exi
   return formatNumber(mode, kind, (seqs.length ? Math.max(...seqs) : 0) + 1, date);
 }
 
-export function findNumberIssues(numbers: string[]): { duplicates: string[]; gaps: number[] } {
-  const seen = new Set<string>(), duplicates: string[] = [];
-  for (const n of numbers) { if (seen.has(n)) duplicates.push(n); seen.add(n); }
-  const seqs = [...new Set(numbers.map((n) => parseInt(n.replace(/^[A-Z]+\//, ""), 10)).filter(Number.isFinite))].sort((a, b) => a - b);
-  const gaps: number[] = [];
-  for (let i = 1; i < seqs.length; i++) for (let g = seqs[i - 1] + 1; g < seqs[i]; g++) gaps.push(g);
+/** Luki i duplikaty liczone osobno w każdej grupie numeracji (rok, miesiąc lub rodzaj). */
+export function findNumberIssues(docs: { kind: DocKind; date: string; number: string }[], mode: NumberingMode): { duplicates: string[]; gaps: string[] } {
+  const groups = new Map<string, string[]>();
+  for (const d of docs) {
+    const k = numberKey(mode, d.kind, d.date);
+    groups.set(k, [...(groups.get(k) ?? []), d.number]);
+  }
+  const duplicates: string[] = [], gaps: string[] = [];
+  for (const [key, numbers] of groups) {
+    const seen = new Set<string>();
+    for (const x of numbers) { if (seen.has(x)) duplicates.push(x); seen.add(x); }
+    const seqs = [...new Set(numbers.map((x) => parseInt(x.replace(/^[A-Z]+\//, ""), 10)).filter(Number.isFinite))].sort((a, b) => a - b);
+    for (let i = 1; i < seqs.length; i++) for (let g = seqs[i - 1] + 1; g < seqs[i]; g++) gaps.push(`${key}#${g}`);
+  }
   return { duplicates, gaps };
 }

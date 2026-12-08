@@ -50,7 +50,11 @@ describe("numeracja", () => {
     expect(nextNumber("byKind", "WB", "2026-04-01", [])).toBe("WB/1/2026");
   });
   it("wykrywa luki i duplikaty", () => {
-    expect(findNumberIssues(["1/2026", "2/2026", "2/2026", "5/2026"])).toEqual({ duplicates: ["2/2026"], gaps: [3, 4] });
+    const d = (number: string, date = "2026-03-01") => ({ kind: "FZ" as const, date, number });
+    expect(findNumberIssues([d("1/2026"), d("2/2026"), d("2/2026"), d("5/2026")], "continuous")).toEqual({ duplicates: ["2/2026"], gaps: ["2026#3", "2026#4"] });
+    // w trybie miesięcznym kwiecień nie zasłania luk marca
+    const m = [d("1/03/2026"), d("3/03/2026"), d("1/04/2026", "2026-04-02")];
+    expect(findNumberIssues(m, "monthly").gaps).toEqual(["2026-03#2"]);
   });
 });
 
@@ -99,5 +103,31 @@ describe("NIP", () => {
     expect(isValidNip("526-025-02-74")).toBe(true);
     expect(isValidNip("5260250275")).toBe(false);
     expect(isValidNip("123")).toBe(false);
+  });
+});
+
+describe("zamknięcie roku – przypadki brzegowe", () => {
+  it("zamyka 765, 870, zwrot większy od przychodu i korektę kosztu; 860 = wynik z RZiS", () => {
+    const e = [
+      ...postSalesInvoice(100000),
+      { debit: "765", credit: "130", amount: 20000 },
+      { debit: "870", credit: "227", amount: 5000 },
+      ...postOperation({ kind: "zwrot", amount: 30000 }),
+      { debit: "202", credit: "401-01", amount: 7000 },
+    ];
+    const r = rzis(e, DEFAULT_CHART);
+    const after = trialBalance([...e, ...closingEntries(e, DEFAULT_CHART)], DEFAULT_CHART);
+    expect(after.filter((x) => /^(4|7|870)/.test(x.account)).every((x) => x.balanceDebit + x.balanceCredit === 0)).toBe(true);
+    const x860 = after.find((x) => x.account === "860")!;
+    expect(x860.balanceCredit - x860.balanceDebit).toBe(r.result);
+    expect(r.result).toBe(100000 - 20000 - 5000 - 30000 + 7000);
+  });
+  it("ostrzeżenie o miesiącu tylko dla numeracji miesięcznej", () => {
+    const base = { kind: "FZ" as const, date: "2026-03-01", counterparty: "X", invoiceNumber: "F", entries: postPurchaseInvoice(100), fiscalYear: 2026, usedNumbers: [] };
+    expect(validateDocument({ ...base, number: "FZ/12/2026" }).warnings).not.toContain("number.monthMismatch");
+  });
+  it("przesunięcia poza zakresem są odrzucane", () => {
+    expect(validateShifts([100000], [100000], [0], [{ min: 90000, max: 110000 }])).toBe(true);
+    expect(validateShifts([100000, 100000], [150000, 50000], [0, 0], [{ min: 90000, max: 110000 }, { min: 90000, max: 110000 }])).toBe(false);
   });
 });

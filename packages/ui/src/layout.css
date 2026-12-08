@@ -1,6 +1,5 @@
 *{box-sizing:border-box}
-html{font-size:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--font-serif);font-weight:400;letter-spacing:-.015em;margin:0}
 h1{font-size:clamp(28px,2.8vw,40px);line-height:1.16}
 .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -17,7 +16,7 @@ h1{font-size:clamp(28px,2.8vw,40px);line-height:1.16}
 .scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--night) 50%,transparent);z-index:30}
 .drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);background:var(--surface);z-index:40;padding:var(--space-4);overflow:auto;box-shadow:var(--shadow-float);transform:translateX(-102%);transition:transform var(--dur-base) var(--ease)}
 .drawer[data-open="true"]{transform:none}
-.drawer h2{font:600 12px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:var(--space-5) 0 var(--space-1);padding:0 12px}
+.drawer h2{font:400 15px var(--font-serif);color:var(--ink-3);margin:var(--space-5) 0 var(--space-1);padding:0 12px}
 .drawer a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--radius-md);color:var(--ink);text-decoration:none;font:500 15px var(--font-sans)}
 .drawer a:hover{background:var(--surface-2)}
 .drawer a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-soft-ink)}
@@ -58,3 +57,13 @@ html[data-spacing="true"] body{line-height:1.9;letter-spacing:.02em;word-spacing
 html[data-motion="off"] *{transition:none!important;animation:none!important}
 .a11y-row{display:grid;gap:8px;margin-bottom:var(--space-4)}
 .a11y-row>span{font:600 14px var(--font-sans)}
+
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toast[hidden]{display:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.org{min-height:44px}
+.at-table th[scope="row"]{font:400 16px var(--font-mono);color:var(--ink);text-align:left;border-bottom:1px solid var(--line)}
+.at-seg button{min-height:44px}
+@media(forced-colors:active){.at-seg button[aria-pressed="true"],.at-switch[aria-pressed="true"] i{outline:2px solid CanvasText}}

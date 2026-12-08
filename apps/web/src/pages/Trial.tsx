@@ -10,14 +10,14 @@ export function TrialPage() {
     <>
       <PageHead title={t.trial.title} lead={t.trial.lead} />
       {rows.length === 0 ? <EmptyState title={t.trial.emptyTitle} text={t.trial.emptyText} /> : (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.trial.title}>
           <table className="at-table stack">
-            <caption className="sr-only" style={{ position: "absolute", left: -999 }}>{t.trial.title}</caption>
+            <caption className="sr-only">{t.trial.title}</caption>
             <thead><tr><th>{t.trial.cols.account}</th><th>{t.trial.cols.name}</th><th className="num">{t.trial.cols.debit}</th><th className="num">{t.trial.cols.credit}</th><th className="num">{t.trial.cols.balance}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.account}>
-                  <td data-label={t.trial.cols.account} className="num" style={{ textAlign: "left" }}>{r.account}</td>
+                  <th scope="row" data-label={t.trial.cols.account} className="mono">{r.account}</th>
                   <td data-label={t.trial.cols.name}>{r.name}</td>
                   <td data-label={t.trial.cols.debit} className="num">{formatMoney(r.debit)}</td>
                   <td data-label={t.trial.cols.credit} className="num">{formatMoney(r.credit)}</td>

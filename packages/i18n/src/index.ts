@@ -39,6 +39,10 @@ export const pl = {
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
     deleteConfirm: (n: string) => `Usuń „${n}” na stałe`,
   },
+  dashboard: {
+    lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",
+    waiting: (n: number) => (n === 1 ? "1 faktura czeka na zapłatę" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? `${n} faktury czekają na zapłatę` : `${n} faktur czeka na zapłatę`),
+  },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 

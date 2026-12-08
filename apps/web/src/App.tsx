@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { useFocusTrap } from "@atria/ui";
 import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
@@ -24,19 +25,18 @@ function Shell() {
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
   const { org, orgs, switchOrg, loading } = useStore();
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open]);
+  const drawerRef = useRef<HTMLElement>(null);
+  useFocusTrap(drawerRef, open, () => setOpen(false));
+  const loc = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { document.title = "Atria – księgowość dla organizacji pozarządowych"; mainRef.current?.focus({ preventScroll: true }); }, [loc.pathname]);
 
   return (
     <>
       <a className="skip" href="#tresc">{t.app.skip}</a>
       <div className="demo-banner" role="note">{t.app.demo}</div>
       <header className="topbar">
-        <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} onClick={() => setOpen(true)}><Menu /></button>
+        <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}><Menu /></button>
         <Link className="brand" to="/">atria</Link>
         <div className="right">
           {org && (
@@ -49,7 +49,7 @@ function Shell() {
       </header>
       {panel && <A11yPanel api={a11y} onClose={() => setPanel(false)} />}
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
-      <nav className="drawer" data-open={open} aria-label="Menu główne" inert={!open}>
+      <nav className="drawer" ref={drawerRef} id="menu" data-open={open} aria-label="Menu główne" inert={!open}>
         <button className="iconbtn" aria-label={t.nav.close} onClick={() => setOpen(false)}><X /></button>
         {GROUPS.map((g) => (
           <div key={g.title}>
@@ -60,7 +60,7 @@ function Shell() {
           </div>
         ))}
       </nav>
-      <main id="tresc" tabIndex={-1}>
+      <main id="tresc" tabIndex={-1} ref={mainRef}>
         {loading ? <p role="status">Ładowanie…</p> : !org ? <OnboardingPage /> : (
         <Routes>
           <Route path="/" element={<DashboardPage />} />

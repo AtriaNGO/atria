@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { parseMoney } from "@atria/domain";
-import { Badge, Button, EmptyState, Field, PageHead } from "@atria/ui";
+import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -9,7 +9,6 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
   const [v, setV] = useState({ counterparty: "", number: "", date: new Date().toISOString().slice(0, 10), amount: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const first = useRef<HTMLDivElement>(null);
-  useEffect(() => { first.current?.querySelector("input")?.focus(); }, []);
   const amount = parseMoney(v.amount);
   const errors = {
     counterparty: v.counterparty.trim() ? null : t.form.errRequired,
@@ -28,10 +27,8 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
     onClose(true);
   }
   return (
-    <>
-      <div className="scrim" onClick={() => onClose()} />
-      <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="nf" onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && onClose()} noValidate>
-        <h2 id="nf">{t.form.title}</h2>
+    <Sheet title={t.form.title} titleId="nf" onClose={() => onClose()}>
+      <form onSubmit={submit} noValidate>
         <div ref={first}><Field label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} /></div>
         <Field label={t.form.number} error={show("number")} {...bind("number")} />
         <Field label={t.form.date} type="date" {...bind("date")} />
@@ -41,7 +38,7 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
           <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>
         </div>
       </form>
-    </>
+    </Sheet>
   );
 }
 
@@ -49,7 +46,7 @@ export function DocumentsPage() {
   const { docs, loading, pay } = useStore();
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState("");
-  useEffect(() => { if (toast) { const id = setTimeout(() => setToast(""), 4000); return () => clearTimeout(id); } }, [toast]);
+  useEffect(() => { if (toast) { const id = setTimeout(() => setToast(""), 8000); return () => clearTimeout(id); } }, [toast]);
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.documents.add}</Button>;
   return (
     <>
@@ -57,14 +54,14 @@ export function DocumentsPage() {
       {loading ? <p role="status">Ładowanie…</p> : docs.length === 0 ? (
         <EmptyState title={t.documents.emptyTitle} text={t.documents.emptyText} action={add} />
       ) : (
-        <div className="table-wrap">
-          <table className="at-table stack">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title}>
+          <table className="at-table stack"><caption className="sr-only">{t.documents.title}</caption>
             <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th></tr></thead>
             <tbody>
               {[...docs].reverse().map((d) => (
                 <tr key={d.id}>
-                  <td data-label={t.documents.cols.number}>{d.number}</td>
-                  <td data-label={t.documents.cols.date}>{formatDate(d.date)}</td>
+                  <th scope="row" data-label={t.documents.cols.number} className="mono">{d.number}</th>
+                  <td data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</td>
                   <td data-label={t.documents.cols.counterparty}>{d.counterparty}</td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(d.amount)}</td>
                   <td data-label={t.documents.cols.status}>
@@ -82,7 +79,7 @@ export function DocumentsPage() {
         </div>
       )}
       {adding && <NewInvoice onClose={(saved) => { setAdding(false); if (saved) setToast(t.toast.added); }} />}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <div className="toast" role="status" hidden={!toast}>{toast}</div>
     </>
   );
 }

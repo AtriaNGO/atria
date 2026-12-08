@@ -30,7 +30,7 @@ export function validateDocument(d: DraftDoc): { errors: ErrorCode[]; warnings: 
 
   if (d.date && d.number && d.kind !== "BO") {
     const parts = d.number.split("/");
-    if (parts.length === 3 && /^\d{2}$/.test(parts[1]) && parts[1] !== d.date.slice(5, 7)) warnings.push("number.monthMismatch");
+    if (parts.length === 3 && /^\d+$/.test(parts[0]) && /^\d{2}$/.test(parts[1]) && parts[1] !== d.date.slice(5, 7)) warnings.push("number.monthMismatch");
   }
   if (d.issueDate && d.date && d.date < d.issueDate) warnings.push("date.beforeIssue");
   if (d.kind === "BO" && d.entries.some((e) => e.debit === "XXX" || e.credit === "XXX")) warnings.push("opening.techBalance");

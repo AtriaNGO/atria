@@ -16,8 +16,8 @@ export function lineState(spent: Grosze, plan: Grosze, range: { min: Grosze; max
   return shifted ? "afterShift" : "ok";
 }
 
-/** Suma po przesunięciach musi równać się sumie planu i nie schodzić poniżej wydatków. */
-export function validateShifts(plans: Grosze[], after: Grosze[], spent: Grosze[]): boolean {
+/** Suma po przesunięciach = suma planu; pozycja nie schodzi poniżej wydatków i mieści się w dozwolonym zakresie. */
+export function validateShifts(plans: Grosze[], after: Grosze[], spent: Grosze[], ranges?: { min: Grosze; max: Grosze }[]): boolean {
   const sum = (a: Grosze[]) => a.reduce((s, x) => s + x, 0);
-  return sum(plans) === sum(after) && after.every((v, i) => v >= spent[i]);
+  return sum(plans) === sum(after) && after.every((v, i) => v >= spent[i] && (!ranges || (v >= ranges[i].min && v <= ranges[i].max)));
 }

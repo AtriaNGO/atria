@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Card, PageHead } from "@atria/ui";
-import { formatMoney } from "@atria/i18n";
+import { formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 export function DashboardPage() {
@@ -9,10 +9,10 @@ export function DashboardPage() {
   const sum = unpaid.reduce((s, d) => s + d.amount, 0);
   return (
     <>
-      <PageHead title="Pulpit" lead="Co jest do zrobienia teraz." />
+      <PageHead title={t.nav.dashboard} lead={t.dashboard.lead} />
       <div className="cards">
-        <Card><div>Do zapłaty</div><div className="stat">{formatMoney(sum)}</div><p><Link to="/dokumenty">{unpaid.length} faktur czeka na zapłatę</Link></p></Card>
-        <Card><div>Dokumenty w tym roku</div><div className="stat">{docs.length}</div></Card>
+        <Card><div>{t.documents.unpaid}</div><div className="stat">{formatMoney(sum)}</div><p><Link to="/dokumenty">{t.dashboard.waiting(unpaid.length)}</Link></p></Card>
+        <Card><div>{t.dashboard.thisYear}</div><div className="stat">{docs.length}</div></Card>
       </div>
     </>
   );
