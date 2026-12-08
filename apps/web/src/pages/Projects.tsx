@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { budgetReport, parseMoney, type BudgetLine, type LineState, type Project } from "@atria/domain";
+import { budgetReport, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
@@ -60,7 +60,8 @@ export function ProjectsPage() {
     <>
       <PageHead title={t.projects.title} lead={t.projects.lead} actions={projects.length ? add : undefined} />
       {projects.length === 0 ? <EmptyState title={t.projects.emptyTitle} text={t.projects.emptyText} action={add} /> : projects.map((p) => {
-        const mine = docs.filter((d) => d.projectId === p.id);
+        const mine = docs.filter((d) => d.projectId === p.id && isProjectCost(d));
+        const warns = projectWarnings(p, mine);
         const rep = budgetReport(p.lines, p.shiftPercent, p.shiftMode, mine);
         const spent = rep.reduce((s, r) => s + r.spent, 0);
         const pct = p.grant ? Math.min(100, Math.round((spent / p.grant) * 100)) : 0;
@@ -69,6 +70,7 @@ export function ProjectsPage() {
             <Card>
               <div className="at-card-top"><h2 id={`p-${p.id}`} style={{ fontSize: 22 }}>{p.name}</h2><Badge>{p.funder || t.projects.noFunder}</Badge></div>
               <p>{p.start && p.end ? `${formatDate(p.start)} – ${formatDate(p.end)}` : ""}</p>
+              {warns.length > 0 && <ul className="plain" aria-label={t.projects.warnings}>{warns.map((w) => <li key={w.code}><Badge tone="warn">{t.projects.attention}</Badge> {t.projects.warn[w.code](w.count ?? 0, formatMoney(w.spent ?? 0), formatMoney(w.grant ?? 0))}</li>)}</ul>}
               <div className="at-bar" role="progressbar" aria-label={t.projects.spent} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
               <div className="at-meta"><span>{formatMoney(spent)}</span><span>{formatMoney(p.grant)}</span></div>
               <div className="table-wrap" tabIndex={0} role="region" aria-label={`${t.projects.budget}: ${p.name}`} style={{ marginTop: 16 }}>

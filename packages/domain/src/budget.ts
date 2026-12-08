@@ -34,3 +34,27 @@ export function budgetReport(
     return { id: l.id, name: l.name, plan: l.plan, spent, left: l.plan - spent, range, state: lineState(spent, l.plan, range, false) };
   });
 }
+
+/** Dokumenty, które liczą się jako wydatek projektu: bez faktur sprzedaży i bilansu otwarcia. */
+export function isProjectCost(d: { kind: string }): boolean {
+  return d.kind !== "FS" && d.kind !== "BO";
+}
+
+export type ProjectWarningCode = "overGrant" | "outsidePeriod" | "unassignedLine";
+export interface ProjectWarning { code: ProjectWarningCode; count?: number; spent?: Grosze; grant?: Grosze }
+
+/** Ostrzeżenia dla projektu: wydatki ponad dotację, koszty spoza okresu realizacji, dokumenty bez pozycji budżetu. */
+export function projectWarnings(
+  project: { grant: Grosze; start: string; end: string },
+  docs: { kind: string; date: string; amount: Grosze; lineId?: string }[],
+): ProjectWarning[] {
+  const costs = docs.filter(isProjectCost);
+  const out: ProjectWarning[] = [];
+  const spent = costs.reduce((s, d) => s + d.amount, 0);
+  if (project.grant > 0 && spent > project.grant) out.push({ code: "overGrant", spent, grant: project.grant });
+  const outside = costs.filter((d) => (project.start && d.date < project.start) || (project.end && d.date > project.end));
+  if (outside.length) out.push({ code: "outsidePeriod", count: outside.length });
+  const noLine = costs.filter((d) => !d.lineId);
+  if (noLine.length) out.push({ code: "unassignedLine", count: noLine.length });
+  return out;
+}

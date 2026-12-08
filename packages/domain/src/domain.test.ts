@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_CHART, nextBillNumber, nextContractNumber, HR_DOC_KINDS, buildHrDocument, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
+  DEFAULT_CHART, projectWarnings, nextBillNumber, nextContractNumber, HR_DOC_KINDS, buildHrDocument, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
   postPayment, postPurchaseInvoice, postSalesInvoice, postSplitPurchase, rzis, shiftRange, trialBalance, validateDocument, validateShifts,
 } from "./index";
 
@@ -407,5 +407,18 @@ describe("numeracja umów i rachunków", () => {
   it("rachunek: kolejny numer w miesiącu", () => {
     expect(nextBillNumber("2026-03-15", ["2026/03/1", "2026/03/2", "2026/02/5"])).toBe("2026/03/3");
     expect(nextBillNumber("2026-04-01", ["2026/03/2"])).toBe("2026/04/1");
+  });
+});
+
+describe("ostrzeżenia projektu", () => {
+  const p = { grant: 100000, start: "2026-02-01", end: "2026-11-30" };
+  it("wydatki ponad dotację, poza okresem i bez pozycji; faktury sprzedaży nie liczą się jako koszt", () => {
+    const w = projectWarnings(p, [
+      { kind: "FZ", date: "2026-01-15", amount: 90000, lineId: "a" },
+      { kind: "FZ", date: "2026-03-01", amount: 20000 },
+      { kind: "FS", date: "2026-03-01", amount: 999999, lineId: "a" },
+    ]);
+    expect(w.map((x) => x.code)).toEqual(["overGrant", "outsidePeriod", "unassignedLine"]);
+    expect(projectWarnings(p, [{ kind: "FZ", date: "2026-03-01", amount: 500, lineId: "a" }])).toEqual([]);
   });
 });
