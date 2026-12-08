@@ -1,0 +1,21 @@
+name: Błąd
+description: Coś działa inaczej, niż powinno
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Co się stało
+      description: Co robiłeś/aś, czego oczekiwałeś/aś, co zobaczyłeś/aś.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki do odtworzenia
+      placeholder: "1. …\n2. …"
+  - type: input
+    id: env
+    attributes:
+      label: Środowisko
+      description: Przeglądarka i system, motyw, ustawienia dostępności.

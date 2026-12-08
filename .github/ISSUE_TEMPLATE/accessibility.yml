@@ -1,0 +1,15 @@
+name: Dostępność
+description: Bariera dla osób z niepełnosprawnościami (WCAG 2.1 AA)
+labels: [accessibility]
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Opis bariery
+    validations:
+      required: true
+  - type: input
+    id: tech
+    attributes:
+      label: Technologia wspomagająca
+      description: Czytnik ekranu, powiększenie, sterowanie klawiaturą itp.
