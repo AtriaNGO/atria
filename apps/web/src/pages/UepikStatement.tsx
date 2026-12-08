@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { uepikIncome, uepikPeriod, uepikRows, type UepikSums } from "@atria/domain";
-import { Button, Card, EmptyState, PageHead } from "@atria/ui";
+import { sumRows, uepikIncome, uepikRows, type UepikSums } from "@atria/domain";
+import { Button, Card, EmptyState, PageHead, PeriodPicker, type MonthRange, type PeriodMode } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -10,10 +10,15 @@ export function UepikStatementPage() {
   const { docs, org } = useStore();
   const rows = useMemo(() => uepikRows(docs), [docs]);
   const year = org?.fiscalYear ?? new Date().getFullYear();
-  const [month, setMonth] = useState(() => `${year}-${new Date().toISOString().slice(5, 7)}`);
+  const now = Number(new Date().toISOString().slice(5, 7));
+  const [range, setRange] = useState<MonthRange>({ from: now, to: now });
+  const [mode, setMode] = useState<PeriodMode>("month");
   if (rows.length === 0) return (<><PageHead title={t.uepik.statementTitle} lead={t.uepik.statementLead} /><EmptyState title={t.uepik.emptyTitle} text={t.uepik.emptyText} /></>);
-  const shown = rows.filter((r) => r.date.startsWith(month));
-  const { period, ytd } = uepikPeriod(rows, month);
+  const mOf = (iso: string) => Number(iso.slice(5, 7));
+  const inYear = rows.filter((r) => r.date.startsWith(String(year)));
+  const shown = inYear.filter((r) => mOf(r.date) >= range.from && mOf(r.date) <= range.to);
+  const period = sumRows(shown);
+  const ytd = sumRows(inYear.filter((r) => mOf(r.date) <= range.to));
   const sumRow = (label: string, s: UepikSums) => (
     <tr><th scope="row" colSpan={5}>{label}</th>{COLS.map((c) => <td key={c} className="num"><strong>{formatMoney(s[c])}</strong></td>)}</tr>
   );
@@ -30,9 +35,9 @@ export function UepikStatementPage() {
   return (
     <>
       <PageHead title={t.uepik.statementTitle} lead={t.uepik.statementLead} actions={<Button variant="line" onClick={csv}>{t.uepik.export}</Button>} />
-      <div className="at-field" style={{ maxWidth: 240 }}><label htmlFor="mo">{t.uepik.month}</label><input id="mo" type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></div>
+      <PeriodPicker value={range} mode={mode} onChange={(v, m) => { setRange(v); setMode(m); }} texts={t.period} />
       <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.statementTitle}>
-        <table className="at-table">
+        <table className="at-table uepik-table">
           <caption className="sr-only">{t.uepik.statementTitle}</caption>
           <thead><tr><th>{t.uepik.lp}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.doc}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th>{COLS.map((c) => <th key={c} className="num">{t.uepik[c]}</th>)}</tr></thead>
           <tbody>

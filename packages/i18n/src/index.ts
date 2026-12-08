@@ -2,12 +2,15 @@ import { formatMoney } from "@atria/domain";
 
 export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
+  filters: { docKinds: { FZ: "Faktury kosztowe", FS: "Faktury sprzedaży", WB: "Wyciągi bankowe", RK: "Raporty kasowe", UZ: "Rachunki do umów", PK: "Polecenia księgowania i delegacje", BO: "Bilans otwarcia" } as Record<string, string>, statuses: { paid: "Rozliczone", open: "Do zapłaty lub otrzymania", overdue: "Po terminie" } as Record<string, string>,
+    search: "Szukaj (kontrahent, opis, numer)", searchJournal: "Szukaj (numer dowodu, konto)", searchEquipment: "Szukaj (nazwa, numer, osoba, miejsce)", searchLetters: "Szukaj (temat, nadawca, numer)", searchCounterparty: "Szukaj kontrahenta", person: "Osoba", searchSimple: "Szukaj", from: "Data od", to: "Data do", amountMin: "Kwota od", amountMax: "Kwota do", clear: "Wyczyść filtry", kind: "Rodzaj", status: "Stan", all: "Wszystkie", project: "Projekt", direction: "Kierunek", results: (n: number, all: number) => (n === all ? `${all} pozycji` : `${n} z ${all}`) },
+  period: { label: "Okres", month: "Miesiąc", range: "Zakres", year: "Cały rok", hintRange: "Kliknij miesiąc początkowy i końcowy.", months: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"] as const },
   account: { switchTitle: "Twoje organizacje", addOrg: "Dodaj organizację", regime: { full: "Pełne księgi", uepik: "Uproszczona (UEPiK)" }, example: "Przykład", samplesTitle: "Przykłady z danymi z całego roku", sampleFull: "Pełna księgowość (wszystkie moduły)", sampleUepik: "Uproszczona ewidencja", year: (n: number) => `rok ${n}`, current: "Wybrana", settings: "Ustawienia", a11y: "Dostępność" },
   wizard: { step: (i: number, n: number) => `Krok ${i} z ${n}`, next: "Dalej", back: "Wstecz", summary: "Podsumowanie", summaryLead: "Sprawdź, czy wszystko się zgadza. Dane zapiszemy dopiero po kliknięciu przycisku.", saving: "Zapisuję…" },
   numbers: { auto: "Nadawany automatycznie", change: "Zmień", back: "Automatyczny" },
   nav: {
     groups: { start: "Start", books: "Księgowość", reports: "Raporty", org: "Organizacja", grants: "Dotacje", people: "Ludzie", work: "Ludzie i biuro" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", cash: "Raport kasowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów", equipment: "Wyposażenie",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", cash: "Raport kasowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów", equipment: "Wyposażenie",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -72,7 +75,7 @@ export const pl = {
   },
   equipment: {
     title: "Wyposażenie", lead: "Ewidencja sprzętu i środków trwałych organizacji.", add: "Dodaj pozycję",
-    kind: "Rodzaj", kinds: { W: "Wyposażenie", ST: "Środek trwały", WNiP: "Wartość niematerialna i prawna" } as Record<string, string>,
+    kind: "Rodzaj", inUseLower: "w użyciu", kinds: { W: "Wyposażenie", ST: "Środek trwały", WNiP: "Wartość niematerialna i prawna" } as Record<string, string>,
     suggest: (k: string) => `Podpowiedź na podstawie wartości: ${k}. Progi do potwierdzenia przez księgową.`,
     stepWhat: "Co kupiono", stepWhere: "Gdzie i kto odpowiada", number: "Numer", name: "Nazwa", date: "Data nabycia", value: "Wartość", location: "Miejsce", holder: "Osoba odpowiedzialna", project: "Projekt", docNumber: "Numer faktury lub dokumentu", none: "Bez projektu",
     status: "Stan", inUse: "W użyciu", writtenOff: (d: string) => `Wycofane ${d}`, writeOff: "Wycofaj z użycia", restore: "Przywróć", remove: "Usuń", save: "Zapisz pozycję",

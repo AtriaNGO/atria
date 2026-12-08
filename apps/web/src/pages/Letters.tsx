@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Trash2 } from "lucide-react";
 import { nextLetterNumber, type LetterDirection } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, FilterBar } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -59,7 +60,9 @@ export function LettersPage() {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | LetterDirection>("all");
   const now = today();
-  const rows = [...letters].filter((l) => filter === "all" || l.direction === filter).sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+  const all = [...letters].filter((l) => filter === "all" || l.direction === filter).sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+  const f = useFilters();
+  const rows = f.apply(all, { text: (l) => [l.number, l.party, l.subject, l.note], date: (l) => l.date });
   return (
     <>
       <PageHead title={t.letters.title} lead={t.letters.lead} actions={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
@@ -67,11 +70,12 @@ export function LettersPage() {
         <EmptyState title={t.letters.emptyTitle} text={t.letters.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
       ) : (
         <>
-          <div className="at-seg" style={{ marginBottom: "var(--space-4)" }} role="group" aria-label={t.letters.direction}>
-            {(["all", "out", "in"] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>
-            ))}
-          </div>
+          <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} count={rows.length} total={letters.length} onClear={() => { f.clear(); setFilter("all"); }} texts={{ ...t.filters, search: t.filters.searchLetters }}
+            extra={<div className="at-seg fb-seg" role="group" aria-label={t.letters.direction}>
+              {(["all", "out", "in"] as const).map((k) => (
+                <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>
+              ))}
+            </div>} />
           <Card className="reg-card">
             <ul className="reg-list">
               {rows.map((l) => {

@@ -2,10 +2,11 @@ import { FileText, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
-import { Badge, Button, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { Badge, Button, EmptyState, Field, NumberField, PageHead, FilterBar, FilterSelect } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 
 type NewKind = "FZ" | "FS" | "PK" | "BO";
 
@@ -140,12 +141,20 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
 }
 
 export function DocumentsPage() {
-  const { docs, loading, pay, unpay, removeDocument, restoreDocument } = useStore();
+  const { docs, projects, loading, pay, unpay, removeDocument, restoreDocument } = useStore();
+  const f = useFilters();
+  const [status, setStatus] = useState("");
+  const [proj, setProj] = useState("");
   const [adding, setAdding] = useState<NewKind | null>(null);
   const [params, setParams] = useSearchParams();
   const filter = params.get("filtr");
   const todayIso = new Date().toISOString().slice(0, 10);
-  const shown = [...docs].reverse().filter((d) => !filter || (!d.paid && d.kind !== "FS" && (filter !== "po-terminie" || (!!d.dueDate && d.dueDate < todayIso))));
+  const base = [...docs].sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number, "pl", { numeric: true }))
+    .filter((d) => !filter || (!d.paid && d.kind !== "FS" && (filter !== "po-terminie" || (!!d.dueDate && d.dueDate < todayIso))));
+  const isOpen = (d: (typeof docs)[number]) => !d.paid && (d.kind === "FZ" || d.kind === "FS" || d.kind === "UZ" || !!d.delegation);
+  const shown = f.apply(base, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => d.kind })
+    .filter((d) => !status || (status === "paid" ? !isOpen(d) : status === "open" ? isOpen(d) : isOpen(d) && !!d.dueDate && d.dueDate < todayIso))
+    .filter((d) => !proj || d.projectId === proj);
   const [toast, setToast] = useState("");
   const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
   useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 20000); return () => clearTimeout(id); } }, [toast]);
@@ -157,7 +166,15 @@ export function DocumentsPage() {
       {loading ? <p role="status">{t.common.loading}</p> : docs.length === 0 ? (
         <EmptyState title={t.documents.emptyTitle} text={t.documents.emptyText} action={add} />
       ) : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title}>
+        <>
+        <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts}
+          count={shown.length} total={base.length} onClear={() => { f.clear(); setStatus(""); setProj(""); }} texts={t.filters}
+          extra={<>
+            <FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.filters.docKinds).map(([value, label]) => ({ value, label }))]} />
+            <FilterSelect label={t.filters.status} value={status} onChange={setStatus} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.filters.statuses).map(([value, label]) => ({ value, label }))]} />
+            {projects.length > 0 && <FilterSelect label={t.filters.project} value={proj} onChange={setProj} options={[{ value: "", label: t.filters.all }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />}
+          </>} />
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title} style={{ ["--table-offset" as string]: "400px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.documents.title}</caption>
             <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
             <tbody>
@@ -182,6 +199,7 @@ export function DocumentsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
       {adding && adding !== "PK" && adding !== "BO" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
       {(adding === "PK" || adding === "BO") && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}

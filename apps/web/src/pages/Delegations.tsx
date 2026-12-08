@@ -2,10 +2,11 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { calcDelegation, hoursBetween, parseMoney, type Person, type Vehicle } from "@atria/domain";
-import { Button, EmptyState, Field, PageHead } from "@atria/ui";
+import { Button, EmptyState, Field, PageHead, FilterBar, FilterSelect } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 
 const now = () => new Date().toISOString().slice(0, 16);
 const isDelegation = (d: { number: string; kind: string }) => d.kind === "PK" && d.number.startsWith("DL/");
@@ -71,17 +72,21 @@ function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => v
 
 export function DelegationsPage() {
   const { people, docs, removeDocument, restoreDocument, pushUndo } = useStore();
+  const f = useFilters();
   const [adding, setAdding] = useState(false);
-  const list = docs.filter(isDelegation);
+  const list = docs.filter(isDelegation).sort((a, b) => b.date.localeCompare(a.date));
+  const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => d.counterparty });
   const add = people.length ? <Button variant="accent" onClick={() => setAdding(true)}>{t.delegations.add}</Button> : <p>{t.delegations.needPerson} <Link to="/kadry">{t.nav.people}</Link></p>;
   return (
     <>
       <PageHead title={t.delegations.title} lead={t.delegations.lead} actions={list.length && people.length ? add : undefined} />
       {list.length === 0 ? <EmptyState title={t.delegations.emptyTitle} text={t.delegations.emptyText} action={add} /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.delegations.title}>
+        <>
+        <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={list.length} onClear={f.clear} texts={t.filters} extra={<FilterSelect label={t.filters.person} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...[...new Set(list.map((d) => d.counterparty))].map((v) => ({ value: v, label: v }))]} />} />
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.delegations.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.delegations.title}</caption>
             <thead><tr><th>{t.delegations.cols.number}</th><th>{t.delegations.cols.date}</th><th>{t.delegations.cols.person}</th><th>{t.delegations.cols.purpose}</th><th className="num">{t.delegations.cols.total}</th><th><span className="sr-only">{t.delegations.cols.actions}</span></th></tr></thead>
-            <tbody>{[...list].reverse().map((d) => (
+            <tbody>{shown.map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.delegations.cols.number} className="mono">{d.number}</th>
                 <td data-label={t.delegations.cols.date} className="mono">{formatDate(d.date)}</td>
@@ -93,6 +98,7 @@ export function DelegationsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
       {adding && <NewDelegation people={people} onClose={() => setAdding(false)} />}
     </>

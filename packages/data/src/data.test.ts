@@ -118,3 +118,10 @@ describe("dane przykładowe: cały rok", async () => {
     expect(b.documents.some((d) => !d.paid && d.kind === "FS")).toBe(true);
   });
 });
+
+describe("dane przykładowe: brak dat z przyszłości", async () => {
+  const { seedBundle, seedUepikBundle, SAMPLE_ORG, SAMPLE_UEPIK_ORG } = await import("./index");
+  it("żaden dokument nie jest późniejszy niż 5 grudnia 2026", () => {
+    for (const b of [seedBundle(SAMPLE_ORG.id), seedUepikBundle(SAMPLE_UEPIK_ORG.id)]) for (const d of b.documents) expect(d.date <= "2026-12-05", `${d.number} ${d.date}`).toBe(true);
+  });
+});

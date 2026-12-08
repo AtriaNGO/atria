@@ -15,7 +15,7 @@ export function seedDocuments(org: string): Document[] {
 }
 
 /** Wersja danych przykładowych. Podbij przy zmianie seeda: przykład otwarty wcześniej zostanie uzupełniony. */
-export const SAMPLE_VERSION = 6;
+export const SAMPLE_VERSION = 7;
 
 export const SAMPLE_ORG: Organization = {
   id: "org-przykladowa", name: "Fundacja Przykładowa", nip: "5260250274", krs: "0000123456", regime: "full", fiscalYear: 2026, example: true, sampleVersion: SAMPLE_VERSION,
@@ -205,8 +205,8 @@ function yearUepik(org: string, idp: string, b: SeedBundle): Document[] {
     add(`2026-${mm}-05`, "D", "Gmina Przykładowa", `Dotacja na zajęcia dla seniorów – transza ${m}/12`, m === 12 ? 6500000 - 541600 * 11 : 541600, { revenue: "nonpaid" }, { projectId: p1?.id });
     if (m >= 8) add(`2026-${mm}-03`, "D", "Fundacja Lokalna", `Dotacja „Senior w sieci” – transza ${m - 7}/5`, 400000, { revenue: "nonpaid" }, { projectId: p2?.id });
     add(`2026-${mm}-03`, "F", "Spółdzielnia Mieszkaniowa Centrum", `Czynsz za biuro i salę – ${mm}/2026`, 180000, { cost: "deductible" });
-    add(`2026-${mm}-12`, "F", "Energia Plus", `Energia elektryczna i ogrzewanie – ${mm}/2026`, 32000 + (m <= 2 || m >= 11 ? 18000 : 0), { cost: "deductible" });
-    add(`2026-${mm}-16`, "F", "Instruktor Ruchu – Marek Zdrowy", `Zajęcia ruchowe dla seniorów – ${mm}/2026`, 200000, { cost: "deductible" }, { projectId: p1?.id, lineId: p1?.lines[0]?.id });
+    add(`2026-${mm}-${m === 12 ? "04" : "12"}`, "F", "Energia Plus", `Energia elektryczna i ogrzewanie – ${mm}/2026`, 32000 + (m <= 2 || m >= 11 ? 18000 : 0), { cost: "deductible" });
+    add(`2026-${mm}-${m === 12 ? "05" : "16"}`, "F", "Instruktor Ruchu – Marek Zdrowy", `Zajęcia ruchowe dla seniorów – ${mm}/2026`, 200000, { cost: "deductible" }, { projectId: p1?.id, lineId: p1?.lines[0]?.id });
     if (m <= 11) add(`2026-${mm}-18`, "D", "Darczyńcy indywidualni", `Wpłaty darczyńców – ${mm}/2026`, 30000 + m * 2000, { revenue: "nonpaid", donation: true });
   }
   add("2026-04-14", "S", "Uczestnicy warsztatów", "Opłaty za warsztaty wiosenne", 180000, { revenue: "paid" });
@@ -369,9 +369,9 @@ function moreProjects(org: string, id: (x: string) => string) {
     tranche(2000000, MONTHS.slice(7, 12), "03", "Fundacja Lokalna", "Dotacja „Senior w sieci”", r.p2);
     tranche(2500000, ["05", "06", "07", "08", "09"], "20", "Urząd Marszałkowski", "Dotacja „Wakacje w ruchu”", p3);
     for (const m of MONTHS) {
-      add({ kind: "WB", date: `2026-${m}-10`, counterparty: "Członkowie fundacji", description: `Składki członkowskie – ${m}/2026`, amount: 84000, entries: postOperation({ kind: "inne", amount: 84000, account: "701-01", inflow: true }) });
+      add({ kind: "WB", date: `2026-${m}-${m === "12" ? "02" : "10"}`, counterparty: "Członkowie fundacji", description: `Składki członkowskie – ${m}/2026`, amount: 84000, entries: postOperation({ kind: "inne", amount: 84000, account: "701-01", inflow: true }) });
       // Stałe koszty biura i opłaty za zajęcia: co miesiąc, żeby obraz roku był równy.
-      const own = (day: string, who: string, what: string, amount: number) => add({ kind: "FZ", date: `2026-${m}-${day}`, counterparty: who, description: `${what} – ${m}/2026`, amount, entries: [...postPurchaseInvoice(amount), ...postPayment(amount)] });
+      const own = (day: string, who: string, what: string, amount: number) => add({ kind: "FZ", date: `2026-${m}-${m === "12" && day > "05" ? "05" : day}`, counterparty: who, description: `${what} – ${m}/2026`, amount, entries: [...postPurchaseInvoice(amount), ...postPayment(amount)] });
       own("03", "Spółdzielnia Mieszkaniowa Centrum", "Czynsz za biuro i salę", 240000);
       own("12", "Energia Plus", "Energia elektryczna i ogrzewanie", 38000 + (["01", "02", "11", "12"].includes(m) ? 22000 : 0));
       own("14", "Telekom Lokalny", "Internet i telefon", 18000);

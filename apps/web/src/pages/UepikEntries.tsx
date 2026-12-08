@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { nextNumber, parseMoney, validateUepikEntry, type UepikCost, type UepikRevenue } from "@atria/domain";
-import { Badge, Button, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { Badge, Button, EmptyState, Field, NumberField, PageHead, FilterBar, FilterSelect } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -69,16 +70,21 @@ function NewEntry({ onClose }: { onClose: () => void }) {
 export function UepikEntriesPage() {
   const { docs } = useStore();
   const [adding, setAdding] = useState(false);
-  const list = docs.filter((d) => d.uepik);
+  const f = useFilters();
+  const list = docs.filter((d) => d.uepik).sort((a, b) => b.date.localeCompare(a.date));
+  const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => (d.uepik?.revenue ? `r:${d.uepik.revenue}` : `c:${d.uepik?.cost ?? ""}`) });
+  const kindOpts = [{ value: "", label: t.filters.all }, { value: "r:", label: t.uepik.revenue }, ...Object.entries(t.uepik.revenues).map(([k, v]) => ({ value: `r:${k}`, label: `— ${v}` })), { value: "c:", label: t.uepik.cost }, ...Object.entries(t.uepik.costs).map(([k, v]) => ({ value: `c:${k}`, label: `— ${v}` }))];
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.uepik.add}</Button>;
   return (
     <>
       <PageHead title={t.uepik.title} lead={t.uepik.lead} actions={list.length ? add : undefined} />
       {list.length === 0 ? <EmptyState title={t.uepik.emptyTitle} text={t.uepik.emptyText} action={add} /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.title}>
+        <>
+        <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={list.length} onClear={f.clear} texts={t.filters} extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={kindOpts} />} />
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.uepik.title}</caption>
             <thead><tr><th>{t.uepik.doc}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th><th className="num">{t.uepik.amount}</th><th /></tr></thead>
-            <tbody>{[...list].reverse().map((d) => (
+            <tbody>{shown.map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.uepik.doc} className="mono">{d.number}</th>
                 <td data-label={t.uepik.dateCol} className="mono">{formatDate(d.date)}</td>
@@ -90,6 +96,7 @@ export function UepikEntriesPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
       {adding && <NewEntry onClose={() => setAdding(false)} />}
     </>

@@ -1,10 +1,11 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { equipmentTotals, nextEquipmentNumber, parseMoney, suggestEquipmentKind, type EquipmentKind } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, PageHead } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, PageHead, FilterBar, FilterSelect } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const KINDS: EquipmentKind[] = ["W", "ST", "WNiP"];
@@ -57,20 +58,26 @@ export function EquipmentPage() {
   const [open, setOpen] = useState(false);
   const rows = [...equipment].sort((a, b) => a.number.localeCompare(b.number, "pl", { numeric: true }));
   const totals = equipmentTotals(equipment);
+  const f = useFilters();
+  const shown = f.apply(rows, { text: (e) => [e.number, e.name, e.holder, e.location], date: (e) => e.date, amount: (e) => e.value, kind: (e) => e.kind });
   return (
     <>
       <PageHead title={t.equipment.title} lead={t.equipment.lead} actions={<Button variant="accent" onClick={() => setOpen(true)}>{t.equipment.add}</Button>} />
       {equipment.length === 0 ? (
         <EmptyState title={t.equipment.emptyTitle} text={t.equipment.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.equipment.add}</Button>} />
       ) : (
-        <Card>
-          <p>{t.equipment.totals}: {KINDS.map((k) => <span key={k} style={{ marginRight: 16 }}>{t.equipment.kinds[k]} <strong className="num">{formatMoney(totals[k])}</strong></span>)}</p>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.equipment.title} style={{ ["--table-offset" as string]: "380px" }}>
+        <>
+          <div className="cards kpi">
+            {KINDS.map((k) => <Card key={k}><div className="kpi-h">{t.equipment.kinds[k]} · {t.equipment.inUseLower}</div><div className="stat">{formatMoney(totals[k])}</div></Card>)}
+          </div>
+          <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={rows.length} onClear={f.clear} texts={{ ...t.filters, search: t.filters.searchEquipment }}
+            extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...KINDS.map((k) => ({ value: k, label: t.equipment.kinds[k] }))]} />} />
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.equipment.title} style={{ ["--table-offset" as string]: "520px" }}>
             <table className="at-table stack">
               <caption className="sr-only">{t.equipment.title}</caption>
               <thead><tr><th>{t.equipment.number}</th><th>{t.equipment.name}</th><th>{t.equipment.date}</th><th className="num">{t.equipment.value}</th><th>{t.equipment.status}</th><th><span className="sr-only">{t.equipment.remove}</span></th></tr></thead>
               <tbody>
-                {rows.map((e) => (
+                {shown.map((e) => (
                   <tr key={e.id}>
                     <td data-label={t.equipment.number} className="num">{e.number}</td>
                     <td data-label={t.equipment.name}>{e.name}{e.holder ? <><br /><span className="muted">{e.holder}{e.location ? `, ${e.location}` : ""}</span></> : null}</td>
@@ -86,7 +93,7 @@ export function EquipmentPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </>
       )}
       {open && <NewItem onClose={() => setOpen(false)} />}
     </>
