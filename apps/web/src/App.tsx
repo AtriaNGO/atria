@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -16,12 +16,13 @@ import { DeadlinesPage } from "./pages/Deadlines";
 import { SettlementsPage } from "./pages/Settlements";
 import { ChartPage } from "./pages/Chart";
 import { DonationsPage } from "./pages/Donations";
+import { ApplicationsPage } from "./pages/Applications";
 import { ResultPage } from "./pages/Result";
 import { SettingsPage } from "./pages/Settings";
 
 const GROUPS = [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
-  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }] },
+  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, { to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }] },
   { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
@@ -81,6 +82,7 @@ function Shell() {
           <Route path="/dokumenty" element={<DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
           <Route path="/dziennik" element={<JournalPage />} />
+          <Route path="/wnioski" element={<ApplicationsPage />} />
           <Route path="/wynik" element={<ResultPage />} />
           <Route path="/zois" element={<TrialPage />} />
           <Route path="/projekty" element={<ProjectsPage />} />

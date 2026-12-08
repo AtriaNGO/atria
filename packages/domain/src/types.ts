@@ -60,3 +60,10 @@ export interface Project {
   id: string; organizationId: OrganizationId; name: string; funder: string; grant: Grosze;
   start: string; end: string; shiftPercent: number; shiftMode: "change" | "increase"; lines: BudgetLine[];
 }
+
+export type ApplicationStatus = "draft" | "submitted" | "awarded" | "rejected";
+/** Wniosek grantowy. Po przyznaniu można z niego utworzyć projekt (projectId wskazuje powstały projekt). */
+export interface Application {
+  id: string; organizationId: OrganizationId; name: string; funder: string; amount: Grosze;
+  status: ApplicationStatus; resultDate?: string; projectId?: string;
+}

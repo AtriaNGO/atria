@@ -178,3 +178,15 @@ describe("do sprawdzenia", () => {
     expect(attentionItems({ docs: [doc({})], projects: [], fiscalYear: 2026, today: "2026-06-01" })).toEqual([]);
   });
 });
+
+import { applicationSummary, canCreateProject } from "./index";
+describe("wnioski grantowe", () => {
+  it("podsumowuje po statusach i pozwala utworzyć projekt tylko z przyznanego bez projektu", () => {
+    const r = applicationSummary([{ status: "awarded", amount: 100 }, { status: "awarded", amount: 50 }, { status: "draft", amount: 7 }]);
+    expect(r.awarded).toEqual({ count: 2, sum: 150 });
+    expect(r.rejected).toEqual({ count: 0, sum: 0 });
+    expect(canCreateProject({ status: "awarded" })).toBe(true);
+    expect(canCreateProject({ status: "awarded", projectId: "p" })).toBe(false);
+    expect(canCreateProject({ status: "submitted" })).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Document, Organization, OrganizationId, Project } from "@atria/domain";
+import type { Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
 
 /** Kontrakty repozytoriów. Każde zapytanie o dane jest ograniczone do organizacji (SaaS-ready). */
 export interface DocumentRepository {
@@ -19,7 +19,12 @@ export interface ProjectRepository {
   save(p: Project): Promise<void>;
   remove(id: string): Promise<void>;
 }
-export interface Repositories { documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository }
+export interface ApplicationRepository {
+  list(org: OrganizationId): Promise<Application[]>;
+  save(a: Application): Promise<void>;
+  remove(org: OrganizationId, id: string): Promise<void>;
+}
+export interface Repositories { documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository; applications: ApplicationRepository }
 
 export interface Session { organizationId: OrganizationId | null; userId: string }
 
@@ -38,11 +43,13 @@ class AtriaDb extends Dexie {
   documents!: Table<Document, string>;
   organizations!: Table<Organization, string>;
   projects!: Table<Project, string>;
+  applications!: Table<Application, string>;
   constructor() {
     super("atria");
     this.version(1).stores({ documents: "id, organizationId, [organizationId+date]" });
     this.version(2).stores({ organizations: "id" });
     this.version(3).stores({ projects: "id, organizationId" });
+    this.version(4).stores({ applications: "id, organizationId" });
   }
 }
 
@@ -60,11 +67,17 @@ export function createDexieRepositories(): Repositories {
       save: async (p) => { await db.projects.put(p); },
       remove: async (id) => { await db.projects.delete(id); },
     },
+    applications: {
+      list: (org) => db.applications.where("organizationId").equals(org).toArray(),
+      save: async (a) => { await db.applications.put(a); },
+      remove: async (org, id) => { await db.applications.where({ id, organizationId: org }).delete(); },
+    },
     organizations: {
       list: () => db.organizations.toArray(),
       save: async (o) => { await db.organizations.put(o); },
       remove: async (id) => {
-        await db.transaction("rw", db.documents, db.organizations, db.projects, async () => {
+        await db.transaction("rw", db.documents, db.organizations, db.projects, db.applications, async () => {
+          await db.applications.where("organizationId").equals(id).delete();
           await db.projects.where("organizationId").equals(id).delete();
           await db.documents.where("organizationId").equals(id).delete();
           await db.organizations.delete(id);
@@ -78,6 +91,7 @@ export function createMemoryRepositories(): Repositories {
   const docs = new Map<string, Document>();
   const orgs = new Map<string, Organization>();
   const projects = new Map<string, Project>();
+  const applications = new Map<string, Application>();
   return {
     documents: {
       list: async (org) => [...docs.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
@@ -90,10 +104,15 @@ export function createMemoryRepositories(): Repositories {
       save: async (p) => { projects.set(p.id, p); },
       remove: async (id) => { projects.delete(id); },
     },
+    applications: {
+      list: async (org) => [...applications.values()].filter((a) => a.organizationId === org),
+      save: async (a) => { applications.set(a.id, a); },
+      remove: async (org, id) => { if (applications.get(id)?.organizationId === org) applications.delete(id); },
+    },
     organizations: {
       list: async () => [...orgs.values()],
       save: async (o) => { orgs.set(o.id, o); },
-      remove: async (id) => { orgs.delete(id); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
+      remove: async (id) => { orgs.delete(id); for (const [k, a] of applications) if (a.organizationId === id) applications.delete(k); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
     },
   };
 }

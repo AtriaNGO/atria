@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", result: "Wynik i zamknięcie roku",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", result: "Wynik i zamknięcie roku",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -78,6 +78,14 @@ export const pl = {
     errDates: "Koniec nie może być przed początkiem.", errLines: "Dodaj co najmniej jedną pozycję z kwotą.", sumWarn: (a: string, b: string) => `Suma pozycji (${a}) różni się od dotacji (${b}).`,
     spent: "Wydano z dotacji", spentCol: "Wydano", left: "Zostało",
     states: { ok: "W planie", afterShift: "Po przesunięciu", withinShift: "W ramach przesunięcia", overLimit: "Ponad limit, potrzebny aneks" },
+  },
+  applications: {
+    title: "Wnioski grantowe", lead: "Wnioski w przygotowaniu, złożone i rozstrzygnięte.", new: "Dodaj wniosek",
+    emptyTitle: "Nie ma jeszcze wniosków", emptyText: "Dodaj wniosek, a po przyznaniu dotacji utworzysz z niego projekt jednym kliknięciem.",
+    name: "Nazwa wniosku", funder: "Grantodawca", amount: "Wnioskowana kwota", status: "Stan", resultDate: "Termin rozstrzygnięcia", save: "Zapisz wniosek",
+    statuses: { draft: "W przygotowaniu", submitted: "Złożony", awarded: "Przyznany", rejected: "Odrzucony" },
+    createProject: "Utwórz projekt", openProject: "Otwórz projekty", remove: "Usuń", summary: (n: number) => `Wniosków: ${n}`,
+    hasProject: "Projekt utworzony", changeStatus: "Zmień stan wniosku",
   },
   deadlines: {
     title: "Terminy", lead: "Co i kiedy trzeba złożyć.", what: "Co", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
