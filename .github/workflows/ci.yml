@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Do czasu dodania szkieletu monorepo do repozytorium CI nic nie robi.
       - name: Sprawdź obecność szkieletu
