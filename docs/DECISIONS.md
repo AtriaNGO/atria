@@ -65,3 +65,9 @@ Marka: `brand/BRAND.md`. Kod: małe formularze, UX uporządkowany, tokeny zamias
 - **Przeglądy:** marka TAK z uwagami drobnymi; UX (ux-ui-max) TAK po poprawkach; raporty w `docs/reviews/`.
 - **Czeka na decyzję właściciela:** (1) zgoda na instalację Rusta do smoke testu Tauri (M9.5); (2) akceptacja faviconu narysowanego w repo (`apps/web/public/favicon.svg`); (3) przegląd księgowej i zarządu (M9.6): stawki 2026, ulga dla młodych (uproszczenie opisane w DEVIATIONS), układ RZiS i bilansu, zwrot dotacji; (4) czy robić wersję EN (dziś tylko PL, przełącznik języka pominięty).
 - **Znany dług:** pozycje budżetu i księgowanie ręczne mają dużo pól; dwa toasty mogą się nakładać; brak „Cofnij” przy usunięciu organizacji; błędy zapisu obsługuje tylko globalny komunikat.
+
+## Decyzje właściciela (8 grudnia 2026)
+- **Tauri / Rust:** odłożone na później, na razie tylko uruchomienie aplikacji w przeglądarce.
+- **Favicon** (`apps/web/public/favicon.svg`): akceptowany na razie, do zastąpienia przez docelowy od projektanta.
+- **Język:** dziś tylko polska wersja, przełącznik PL/EN pominięty.
+- **Weryfikacja merytoryczna:** księgowa sprawdzi stawki, ulgę dla młodych i układ sprawozdań (M9.6).
