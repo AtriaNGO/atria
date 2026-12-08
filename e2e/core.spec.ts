@@ -254,3 +254,21 @@ test("edycja i usunięcie dokumentu z potwierdzeniem; obie czynności w historii
   await expect(page.getByRole("row", { name: /Edycja.*Maria Szczodra → Maria Szczodra-Nowak/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Usunięcie.*Maria Szczodra-Nowak/ })).toBeVisible();
 });
+
+test("ustawienia: ukrycie pozycji menu bocznego działa od razu i trafia do historii zmian", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Menu główne" });
+  await expect(menu.getByRole("link", { name: "Raport kasowy" })).toBeVisible();
+  await page.goto("/#/ustawienia");
+  await page.getByRole("button", { name: "Menu boczne" }).click();
+  await page.getByRole("button", { name: /Raport kasowy/ }).click();
+  await expect(menu.getByRole("link", { name: "Raport kasowy" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Pulpit/ })).toBeDisabled();
+  await page.goto("/#/historia");
+  await expect(page.getByRole("row", { name: /Edycja.*Ukryte pozycje menu/ })).toBeVisible();
+  await page.goto("/#/ustawienia");
+  await page.getByRole("button", { name: "Menu boczne" }).click();
+  await page.getByRole("button", { name: "Przywróć wszystkie" }).click();
+  await expect(menu.getByRole("link", { name: "Raport kasowy" })).toBeVisible();
+});

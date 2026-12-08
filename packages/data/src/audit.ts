@@ -65,8 +65,18 @@ export function withAudit(raw: Repositories, audit: AuditRepository, actor: () =
       if (before) await log(org, "delete", entity, before);
     },
   });
+  const orgs: Repositories["organizations"] = {
+    ...raw.organizations,
+    save: async (o) => {
+      const before = (await raw.organizations.list()).find((x) => x.id === o.id);
+      await raw.organizations.save(o);
+      if (before) { const ch = diff(before as unknown as Rec, o as unknown as Rec); if (ch.length) await log(o.id, "update", "organization", o as unknown as Rec, ch); }
+      else await log(o.id, "create", "organization", o as unknown as Rec);
+    },
+  };
   return {
     ...raw,
+    organizations: orgs,
     documents: { ...wrap("document", raw.documents as never), clear: raw.documents.clear } as unknown as Repositories["documents"],
     projects: wrap("project", raw.projects as never) as unknown as Repositories["projects"],
     applications: wrap("application", raw.applications as never) as unknown as Repositories["applications"],

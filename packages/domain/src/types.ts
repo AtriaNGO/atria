@@ -64,6 +64,8 @@ export interface Organization {
   /** Papier firmowy: nagłówek i stopka dokumentów z edytora wzorów. */
   letterhead?: string;
   letterFooter?: string;
+  /** Pozycje menu bocznego ukryte w ustawieniach (ścieżki, np. "/kasa"). */
+  navHidden?: string[];
 }
 
 /** Walidacja NIP: 10 cyfr, wagi 6,5,7,2,3,4,5,6,7, suma mod 11 = cyfra kontrolna. */

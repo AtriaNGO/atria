@@ -3,12 +3,14 @@ import { parseBackup, type Backup, type BackupSummary } from "@atria/data";
 import { Badge, Button, Card, Field, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { groupsFor } from "../nav";
 
 export function SettingsPage() {
   const { org, orgs, docs, projects, updateOrg, removeOrg, switchOrg, loadSample, exportBackup, previewBackup, restoreBackup } = useStore();
   const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; file: string } | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [tab, setTab] = useState<"general" | "nav">("general");
   const [name, setName] = useState(org?.name ?? "");
   useEffect(() => { setName(org?.name ?? ""); }, [org?.id, org?.name]);
   const [last, setLast] = useState<string | null>(org ? localStorage.getItem(`atria-backup-${org.id}`) : null);
@@ -31,6 +33,11 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title={t.settings.title} lead={t.settings.lead} />
+      <div className="at-seg proj-tabs" role="group" aria-label={t.settings.title}>
+        <button type="button" aria-pressed={tab === "general"} onClick={() => setTab("general")}>{t.settings.tabGeneral}</button>
+        <button type="button" aria-pressed={tab === "nav"} onClick={() => setTab("nav")}>{t.settings.nav.title}</button>
+      </div>
+      {tab === "nav" ? <NavSettings /> : (
       <div className="settings-grid">
       <Card>
         <h2 className="h3">{t.settings.org}</h2>
@@ -85,6 +92,52 @@ export function SettingsPage() {
           </div>
         ) : <Button variant="line" onClick={() => setConfirm(true)}>{t.settings.delete}</Button>}
       </Card>
+      </div>
+      )}
+    </>
+  );
+}
+
+/** Dostosowanie menu bocznego: przełącznik przy każdej pozycji, zmiany od razu widać w menu. Pulpit zostaje zawsze. */
+function NavSettings() {
+  const { org, updateOrg } = useStore();
+  if (!org) return null;
+  const hidden = new Set(org.navHidden ?? []);
+  const toggle = (to: string) => {
+    const next = new Set(hidden);
+    if (next.has(to)) next.delete(to); else next.add(to);
+    void updateOrg({ navHidden: [...next] });
+  };
+  const groups = groupsFor(org.regime === "uepik");
+  const shown = groups.reduce((n, g) => n + g.items.filter((i) => i.locked || !hidden.has(i.to)).length, 0);
+  const all = groups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <>
+      <div className="nav-set-head">
+        <p className="muted">{t.settings.nav.lead} <strong>{t.settings.nav.count(shown, all)}</strong></p>
+        <div className="actions">
+          <Button variant="line" className="at-btn-sm" disabled={hidden.size === 0} onClick={() => void updateOrg({ navHidden: [] })}>{t.settings.nav.reset}</Button>
+        </div>
+      </div>
+      <div className="nav-set-grid">
+        {groups.map((g, gi) => (
+          <Card key={gi} className="nav-set-card">
+            <h2 className="h3">{g.title || t.settings.nav.start}</h2>
+            <ul className="nav-set-list">
+              {g.items.map((i) => {
+                const on = i.locked || !hidden.has(i.to);
+                return (
+                  <li key={i.to}>
+                    <button type="button" className="at-switch" aria-pressed={on} disabled={i.locked} onClick={() => toggle(i.to)}>
+                      <span className="nav-set-label"><i.icon aria-hidden />{i.label}{i.locked && <span className="cell-sub"> · {t.settings.nav.locked}</span>}</span>
+                      <i aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        ))}
       </div>
     </>
   );

@@ -15,7 +15,7 @@ export const pl = {
     actions: { create: "Dodanie", update: "Edycja", delete: "Usunięcie", event: "Zdarzenie" } as Record<string, string>,
     entities: { document: "Dokument", project: "Projekt", application: "Wniosek", person: "Osoba", letter: "Pismo", equipment: "Wyposażenie", draft: "Szkic", organization: "Organizacja", data: "Dane" } as Record<string, string>,
     cols: { when: "Kiedy", who: "Kto", what: "Co", item: "Pozycja", changes: "Zmiany" },
-    fields: { number: "Numer", date: "Data", counterparty: "Kontrahent", description: "Opis", amount: "Kwota", paid: "Zapłacone", entries: "Zapisy księgowe", dueDate: "Termin płatności", projectId: "Projekt", lineId: "Pozycja budżetu", name: "Nazwa", firstName: "Imię", lastName: "Nazwisko", subject: "Temat", party: "Adresat lub nadawca", replied: "Odpowiedziano", status: "Stan", value: "Wartość", holder: "Osoba", location: "Miejsce", writtenOff: "Wycofane", uepik: "Kategoria", lines: "Pozycje budżetu", indicators: "Wskaźniki", contributions: "Wkład własny", grant: "Dotacja" } as Record<string, string>,
+    fields: { navHidden: "Ukryte pozycje menu", name: "Nazwa", number: "Numer", date: "Data", counterparty: "Kontrahent", description: "Opis", amount: "Kwota", paid: "Zapłacone", entries: "Zapisy księgowe", dueDate: "Termin płatności", projectId: "Projekt", lineId: "Pozycja budżetu", firstName: "Imię", lastName: "Nazwisko", subject: "Temat", party: "Adresat lub nadawca", replied: "Odpowiedziano", status: "Stan", value: "Wartość", holder: "Osoba", location: "Miejsce", writtenOff: "Wycofane", uepik: "Kategoria", lines: "Pozycje budżetu", indicators: "Wskaźniki", contributions: "Wkład własny", grant: "Dotacja" } as Record<string, string>,
     empty: "Brak wpisów w historii.", searchPh: "Szukaj (pozycja, pole, wartość)",
   },
   filters: { docKinds: { FZ: "Faktury kosztowe", FS: "Faktury sprzedaży", WB: "Wyciągi bankowe", RK: "Raporty kasowe", UZ: "Rachunki do umów", PK: "Polecenia księgowania i delegacje", BO: "Bilans otwarcia" } as Record<string, string>, statuses: { paid: "Rozliczone", open: "Do zapłaty lub otrzymania", overdue: "Po terminie" } as Record<string, string>,
@@ -67,6 +67,8 @@ export const pl = {
     next: "Dalej", back: "Wstecz", finish: "Utwórz organizację",
   },
   settings: {
+    tabGeneral: "Organizacja i dane",
+    nav: { title: "Menu boczne", lead: "Wyłącz pozycje, z których nie korzystasz. Zmiana działa od razu i dotyczy całej organizacji.", reset: "Przywróć wszystkie", start: "Start", locked: "zawsze widoczny", count: (n: number, all: number) => `Widoczne: ${n} z ${all}.` },
     samplesTitle: "Dane przykładowe", samplesText: "Dane z całego 2026 roku w każdym module. Wszystkie funkcje (dziennik, kasa, sprawozdanie roczne) ma tylko pełna księgowość.", sampleFull: "Otwórz przykład: pełna księgowość", sampleUepik: "Otwórz przykład: uproszczona ewidencja",
     title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", switchTo: "Przełącz", addOrg: "Dodaj organizację",
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
