@@ -79,12 +79,13 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
   const dirty = useRef(false);
   const [asking, setAsking] = useState(false);
   const requestClose = () => { if (dirty.current) setAsking(true); else onClose(); };
-  useFocusTrap(ref, true, requestClose);
+  // Efekt z `inert` musi być przed pułapką fokusu: przy zamknięciu najpierw zdejmujemy `inert`, potem fokus wraca do wyzwalacza.
   useEffect(() => {
     const root = document.getElementById("root");
     root?.setAttribute("inert", "");
     return () => root?.removeAttribute("inert");
   }, []);
+  useFocusTrap(ref, true, requestClose);
   return createPortal(
     <>
       <div className="scrim" onClick={requestClose} />

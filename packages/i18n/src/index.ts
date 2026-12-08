@@ -41,7 +41,7 @@ export const pl = {
     next: "Dalej", back: "Wstecz", finish: "Utwórz organizację",
   },
   settings: {
-    title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", addOrg: "Dodaj organizację",
+    title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", switchTo: "Przełącz", addOrg: "Dodaj organizację",
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
     deleteConfirm: (n: string) => `Usuń „${n}” na stałe`,
     backup: {

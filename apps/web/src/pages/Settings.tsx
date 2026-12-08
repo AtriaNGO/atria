@@ -38,7 +38,7 @@ export function SettingsPage() {
       <div style={{ height: 16 }} />
       <Card>
         <h3>{t.settings.orgs}</h3>
-        <ul>{orgs.map((o) => <li key={o.id}>{o.name}{o.id === org.id ? ` (${t.settings.current})` : ""}</li>)}</ul>
+        <ul className="plain">{orgs.map((o) => <li key={o.id}>{o.name}{o.id === org.id ? ` (${t.settings.current})` : <> <Button variant="line" aria-label={`${t.settings.switchTo} ${o.name}`} onClick={() => switchOrg(o.id)}>{t.settings.switchTo}</Button></>}</li>)}</ul>
         <Button variant="line" onClick={() => switchOrg(null)}>{t.settings.addOrg}</Button>
       </Card>
       <div style={{ height: 16 }} />

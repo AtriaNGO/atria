@@ -58,11 +58,20 @@ function Shell() {
   useFocusTrap(drawerRef, open, () => setOpen(false));
   const loc = useLocation();
   const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => { document.title = "Atria – księgowość dla organizacji pozarządowych"; mainRef.current?.focus({ preventScroll: true }); }, [loc.pathname]);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    // Fokus przenosimy na treść tylko przy zmianie strony, nie przy pierwszym wejściu (pasek i skip link zostają osiągalne).
+    if (firstRender.current) firstRender.current = false; else mainRef.current?.focus({ preventScroll: true });
+    const id = setTimeout(() => {
+      const h1 = mainRef.current?.querySelector("h1")?.textContent;
+      document.title = h1 ? `${h1} – Atria` : "Atria – księgowość dla organizacji pozarządowych";
+    }, 50);
+    return () => clearTimeout(id);
+  }, [loc.pathname]);
 
   return (
     <>
-      <a className="skip" href="#tresc">{t.app.skip}</a>
+      <a className="skip" href="#tresc" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t.app.skip}</a>
       <div className="demo-banner" role="note">{t.app.demo}</div>
       <header className="topbar">
         <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}><Menu /></button>
