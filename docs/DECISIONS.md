@@ -71,3 +71,6 @@ Marka: `brand/BRAND.md`. Kod: małe formularze, UX uporządkowany, tokeny zamias
 - **Favicon** (`apps/web/public/favicon.svg`): akceptowany na razie, do zastąpienia przez docelowy od projektanta.
 - **Język:** dziś tylko polska wersja, przełącznik PL/EN pominięty.
 - **Weryfikacja merytoryczna:** księgowa sprawdzi stawki, ulgę dla młodych i układ sprawozdań (M9.6).
+
+## 2026-12-08 · Język
+Potwierdzone przez właściciela: aplikacja zostaje tylko po polsku. Wersja angielska (M9.2) wypada z zakresu MVP.
