@@ -45,17 +45,11 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("link", { name: "Sprawozdanie roczne" })).toBeVisible();
 });
 
-test("onboarding: jedno kliknięcie w kartę tworzy pustą organizację", async ({ page }) => {
+test("onboarding: wybór przykładu jednym kliknięciem otwiera pulpit", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Zacznijmy/ })).toBeVisible();
-  await page.getByRole("button", { name: /^Uproszczona ewidencja/ }).click();
+  await page.getByRole("button", { name: /Otwórz przykład: uproszczona ewidencja/ }).click();
   await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
-});
-
-test("onboarding: pełna księgowość jednym kliknięciem", async ({ page }) => {
-  await page.getByRole("button", { name: /^Pełna księgowość/ }).click();
-  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Organizacja: Moja organizacja/ })).toBeVisible();
 });
 
 test("nieistniejąca strona pokazuje komunikat z powrotem na pulpit", async ({ page }) => {

@@ -57,8 +57,8 @@ export const pl = {
     emptyTitle: "Brak zapisów", emptyText: "Konta pojawią się, gdy zaksięgujesz pierwszy dokument.",
   },
   onboarding: {
-    title: "Zacznijmy. Jak prowadzisz księgi?", lead: "Jedno kliknięcie i gotowe. Nazwę, NIP i resztę uzupełnisz później w ustawieniach.",
-    pickFull: "Pełna księgowość", pickFullHint: "Księgi, konta i bilans. Dla organizacji, które współpracują z księgową.", pickUepik: "Uproszczona ewidencja", pickUepikHint: "Przychody i koszty bez kont. Dla małych organizacji, gdzie tak zdecydował zarząd.", pickGo: "Wybieram", pickBusy: "Tworzę organizację…", defaultName: "Moja organizacja", sampleLead: "Wolisz najpierw się rozejrzeć?",
+    title: "Zacznijmy: wybierz przykład", lead: "To wersja demo. Otwórz gotową organizację z danymi we wszystkich modułach i sprawdź, jak to działa.",
+    pickFull: "Pełna księgowość", pickFullHint: "Konta, dziennik, bilans i sprawozdanie roczne, dotacje, kadry i pisma. Wszystkie moduły.", pickUepik: "Uproszczona ewidencja", pickUepikHint: "Ewidencja przychodów i kosztów bez kont, z darowiznami, kadrami i delegacjami.", pickGo: "Wybieram", pickBusy: "Otwieram przykład…", defaultName: "Moja organizacja", sampleLead: "Wolisz najpierw się rozejrzeć?",
     progress: "Postęp konfiguracji", steps: { org: "Organizacja", books: "Księgowość", start: "Start" },
     sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową organizację z danymi we wszystkich modułach: dokumentami, projektem, wnioskami, kadrami i terminami.", sampleCta: "Otwórz przykład: pełna księgowość", sampleUepikCta: "Otwórz przykład: uproszczona ewidencja",
     name: "Nazwa organizacji", nip: "NIP", nipHint: "10 cyfr, z myślnikami lub bez. Możesz uzupełnić później.", krs: "KRS", optional: "Opcjonalnie.",

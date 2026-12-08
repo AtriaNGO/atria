@@ -35,7 +35,7 @@ function SimpleArt() {
 }
 
 export function OnboardingPage() {
-  const { createOrg, loadSample, orgs, switchOrg } = useStore();
+  const { loadSample, orgs, switchOrg } = useStore();
   const [picked, setPicked] = useState<Regime | null>(null);
   const busy = useRef(false);
 
@@ -43,7 +43,7 @@ export function OnboardingPage() {
     if (busy.current) return;
     busy.current = true;
     setPicked(regime);
-    const go = () => void createOrg({ name: t.onboarding.defaultName, nip: "", krs: "", regime, fiscalYear: new Date().getFullYear() }, false);
+    const go = () => void loadSample(regime);
     if (noMotion()) go(); else setTimeout(go, 900);
   };
 
@@ -61,7 +61,7 @@ export function OnboardingPage() {
 
       <div className="ob-cards">
         {cards.map((c, i) => (
-          <button key={c.id} type="button" className="ob-card" data-kind={c.id} data-state={picked === c.id ? "picked" : picked ? "dim" : undefined} style={{ "--d": `${0.12 + i * 0.14}s` } as React.CSSProperties} aria-label={`${c.title}. ${c.hint}`} onClick={() => pick(c.id)} disabled={!!picked && picked !== c.id}>
+          <button key={c.id} type="button" className="ob-card" data-kind={c.id} data-state={picked === c.id ? "picked" : picked ? "dim" : undefined} style={{ "--d": `${0.12 + i * 0.14}s` } as React.CSSProperties} aria-label={`Otwórz przykład: ${c.title.toLowerCase()}. ${c.hint}`} onClick={() => pick(c.id)} disabled={!!picked && picked !== c.id}>
             {c.art}
             <span className="ob-card-title">{c.title}</span>
             <span className="ob-card-hint">{c.hint}</span>
@@ -71,14 +71,9 @@ export function OnboardingPage() {
         ))}
       </div>
 
-      <div className="ob-sample" role="group" aria-label={t.onboarding.sampleTitle}>
-        <span>{t.onboarding.sampleLead}</span>
-        <div className="actions">
-          <Button variant="line" onClick={() => void loadSample("full")}>{t.onboarding.sampleCta}</Button>
-          <Button variant="line" onClick={() => void loadSample("uepik")}>{t.onboarding.sampleUepikCta}</Button>
-          {orgs.length > 0 && <Button variant="line" onClick={() => switchOrg(orgs[0].id)}>{t.form.cancel}</Button>}
-        </div>
-      </div>
+      {orgs.length > 0 && (
+        <div className="ob-sample"><Button variant="line" onClick={() => switchOrg(orgs[0].id)}>{t.form.cancel}</Button></div>
+      )}
     </div>
   );
 }
