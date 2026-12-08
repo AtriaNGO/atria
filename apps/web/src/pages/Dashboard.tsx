@@ -10,12 +10,15 @@ export function DashboardPage() {
   const sum = unpaid.reduce((s, d) => s + d.amount, 0);
   const today = new Date().toISOString().slice(0, 10);
   const items = org ? attentionItems({ docs, projects, letters, fiscalYear: org.fiscalYear, today }) : [];
+  const lastBackup = org ? localStorage.getItem(`atria-backup-${org.id}`) : null;
+  const backupStale = !!org && docs.length > 0 && (!lastBackup || (Date.parse(today) - Date.parse(lastBackup)) / 86400000 > 14);
   return (
     <>
       <PageHead title={t.nav.dashboard} lead={t.dashboard.lead} />
       <Card>
         <h2>{t.dashboard.todoTitle}</h2>
-        {items.length === 0 ? <p>{t.dashboard.todoEmpty}</p> : (
+        {backupStale && <p><Badge tone="warn">Sprawdź</Badge> {t.dashboard.backupDue} <Link to="/ustawienia">{t.dashboard.open}</Link></p>}
+        {items.length === 0 && !backupStale ? <p>{t.dashboard.todoEmpty}</p> : (
           <ul className="plain">
             {items.map((a, i) => (
               <li key={`${a.code}-${i}`}>

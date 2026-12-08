@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { parseBackup, type Backup, type BackupSummary } from "@atria/data";
 import { Badge, Button, Card, Field, PageHead } from "@atria/ui";
-import { t } from "@atria/i18n";
+import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 export function SettingsPage() {
-  const { org, orgs, updateOrg, removeOrg, switchOrg, exportBackup, previewBackup, restoreBackup } = useStore();
+  const { org, orgs, docs, projects, updateOrg, removeOrg, switchOrg, exportBackup, previewBackup, restoreBackup } = useStore();
   const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; file: string } | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [name, setName] = useState(org?.name ?? "");
   useEffect(() => { setName(org?.name ?? ""); }, [org?.id, org?.name]);
+  const [last, setLast] = useState<string | null>(org ? localStorage.getItem(`atria-backup-${org.id}`) : null);
   if (!org) return null;
   const download = async () => {
     const b = await exportBackup();
@@ -18,6 +19,7 @@ export function SettingsPage() {
     const a = document.createElement("a");
     a.href = url; a.download = `atria-kopia-${org.name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click(); URL.revokeObjectURL(url);
+    localStorage.setItem(`atria-backup-${org.id}`, new Date().toISOString().slice(0, 10)); setLast(new Date().toISOString().slice(0, 10));
   };
   const pick = async (f: File | undefined) => {
     setMsg(null); setPending(null);
@@ -45,6 +47,7 @@ export function SettingsPage() {
       <Card>
         <h3>{t.settings.backup.title}</h3>
         <p>{t.settings.backup.text}</p>
+        <p className="muted">{last ? t.settings.backup.last(formatDate(last)) : t.settings.backup.never}</p>
         <div className="actions">
           <Button variant="dark" onClick={download}>{t.settings.backup.download}</Button>
           <label className="at-btn at-btn-line at-file" style={{ cursor: "pointer" }}>
@@ -68,6 +71,7 @@ export function SettingsPage() {
       <Card>
         <h3>{t.settings.danger}</h3>
         <p>{t.settings.deleteText}</p>
+        <p className="muted">{t.settings.deleteScope(docs.length, projects.length)}</p>
         {confirm ? (
           <div className="actions">
             <Button variant="dark" onClick={() => removeOrg(org.id)}>{t.settings.deleteConfirm(org.name)}</Button>

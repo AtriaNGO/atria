@@ -44,9 +44,10 @@ export const pl = {
   settings: {
     title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", switchTo: "Przełącz", addOrg: "Dodaj organizację",
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
+    deleteScope: (d: number, p: number) => `Zostanie usuniętych: dokumentów ${d}, projektów ${p} oraz powiązane osoby, pisma i wyposażenie. Najpierw pobierz kopię zapasową.`,
     deleteConfirm: (n: string) => `Usuń „${n}” na stałe`,
     backup: {
-      title: "Kopia zapasowa", text: "Dane są tylko na tym urządzeniu. Pobierz plik z kopią i trzymaj go w bezpiecznym miejscu. Plik zawiera dane osobowe, więc nie wysyłaj go przez zwykły e-mail.",
+      title: "Kopia zapasowa", last: (d: string) => `Ostatnia kopia: ${d}.`, never: "Nie pobrano jeszcze żadnej kopii na tym urządzeniu.", text: "Dane są tylko na tym urządzeniu. Pobierz plik z kopią i trzymaj go w bezpiecznym miejscu. Plik zawiera dane osobowe, więc nie wysyłaj go przez zwykły e-mail.",
       download: "Pobierz kopię organizacji", restore: "Wczytaj kopię z pliku", chosen: "Wybrany plik", confirm: "Wczytaj jako nową organizację", cancel: "Nie wczytuj",
       summary: (p: { name: string; documents: number; projects: number; applications: number; people: number; exportedAt: string }) => `${p.name}: ${p.documents} dokumentów, ${p.projects} projektów, ${p.applications} wniosków, ${p.people} osób. Kopia z ${p.exportedAt.slice(0, 10)}.`,
       existsNote: "Taka organizacja jest już na tym urządzeniu. Kopia zostanie dodana jako osobna organizacja z dopiskiem „(kopia)”. Nic nie zostanie nadpisane.",
@@ -98,7 +99,7 @@ export const pl = {
   },
   dashboard: {
     lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",
-    todoTitle: "Do zrobienia teraz", todoEmpty: "Nic nie wymaga uwagi. Możesz spokojnie pracować dalej.", open: "Otwórz",
+    todoTitle: "Do zrobienia teraz", backupDue: "Nie masz świeżej kopii zapasowej (brak albo starsza niż dwa tygodnie). Pobierz plik w Ustawieniach.", todoEmpty: "Nic nie wymaga uwagi. Możesz spokojnie pracować dalej.", open: "Otwórz",
     attention: {
       overdueDeadline: (p: Record<string, string | number>) => `Termin minął (${p.date}): ${p.label}`,
       soonDeadline: (p: Record<string, string | number>) => `Termin zbliża się (${p.date}): ${p.label}`,
