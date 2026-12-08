@@ -164,6 +164,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
 § 2. ${surplus ? "Nadwyżkę przeznacza się na działalność statutową." : "Niedobór pokrywa się z funduszy własnych."}
 § 3. Uchwała wchodzi w życie z dniem podjęcia.`,
   },
+  errors: { loading: "Ładowanie danych…", title: "Ta strona nie mogła się wyświetlić", text: "Twoje dane są bezpieczne. Spróbuj jeszcze raz albo wróć na pulpit. Jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach.", retry: "Spróbuj ponownie", home: "Wróć na pulpit", notFoundTitle: "Nie ma takiej strony", notFoundText: "Adres jest nieprawidłowy albo strona została przeniesiona." },
   hr: {
     docs: { button: "Dokumenty", title: "Dokumenty osoby", pick: "Dokument", fill: "Uzupełnij dane", print: "Drukuj", word: "Pobierz do Worda", minorNote: "Osoba jest niepełnoletnia. Dokumenty podpisuje także rodzic lub opiekun.", draftNote: "To wzór roboczy. Przed użyciem zleć jego sprawdzenie księgowej lub prawnikowi.", fields: { number: "Numer", subject: "Przedmiot", amount: "Kwota brutto", from: "Od", to: "Do", guardian: "Rodzic lub opiekun" }, unfilled: (l: string) => `Do uzupełnienia w tekście: ${l}`, allFilled: "Wszystkie dane uzupełnione" },
     title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",

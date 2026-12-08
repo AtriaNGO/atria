@@ -5,6 +5,7 @@ import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Lan
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
+import { ErrorBoundary, NotFound } from "./ErrorBoundary";
 import { DocumentsPage } from "./pages/Documents";
 import { TrialPage } from "./pages/Trial";
 import { DashboardPage } from "./pages/Dashboard";
@@ -100,8 +101,8 @@ function Shell() {
         ))}
       </nav>
       <main id="tresc" tabIndex={-1} ref={mainRef}>
-        {loading ? <p role="status">Ładowanie…</p> : !org ? <OnboardingPage /> : (
-        <Routes>
+        {loading ? <p role="status">{t.errors.loading}</p> : !org ? <OnboardingPage /> : (
+        <ErrorBoundary resetKey={loc.pathname}><Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dokumenty" element={org?.regime === "uepik" ? <UepikEntriesPage /> : <DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
@@ -123,7 +124,8 @@ function Shell() {
           <Route path="/plan-kont" element={<ChartPage />} />
           <Route path="/darowizny" element={<DonationsPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
-        </Routes>)}
+          <Route path="*" element={<NotFound />} />
+        </Routes></ErrorBoundary>)}
       </main>
     </>
   );
