@@ -1,24 +1,25 @@
 import { Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ageOn, belowMinHourly, nextBillNumber, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, Sheet } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, Sheet, FilterBar, FilterSelect } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useFilters } from "../useFilters";
 import { useConfirm } from "../useConfirm";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 function NewPerson({ onClose }: { onClose: () => void }) {
   const { addPerson } = useStore();
-  const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", guardian: "", zus: "full" as ZusMode });
+  const [v, setV] = useState({ firstName: "", lastName: "", role: "", pesel: "", guardian: "", zus: "full" as ZusMode });
   const [touched, setTouched] = useState(false);
   const birth = birthDateFromPesel(v.pesel.trim());
   const isMinor = !!birth && ageOn(birth, today()) < 18;
   const err = { guardian: !isMinor || v.guardian.trim() ? null : t.hr.errGuardian, firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
   const save = async () => {
     if (err.firstName || err.lastName || err.pesel || err.guardian) return setTouched(true);
-    await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus, ...(isMinor ? { guardian: v.guardian.trim() } : {}) });
+    await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus, ...(v.role.trim() ? { role: v.role.trim() } : {}), ...(isMinor ? { guardian: v.guardian.trim() } : {}) });
     onClose();
   };
   return (
@@ -34,6 +35,7 @@ function NewPerson({ onClose }: { onClose: () => void }) {
                   <p role="note" className="muted">{t.hr.demoWarn}</p>
             <Field required label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
             <Field required label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
+            <Field label={t.hr.role} hint={t.hr.roleHint} autoComplete="off" value={v.role} onChange={(e) => setV({ ...v, role: e.target.value })} />
             <Field required label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
             {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={touched ? err.guardian : null} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
           </>) },
@@ -143,12 +145,15 @@ export function PeoplePage() {
   const confirm = useConfirm();
   const [sheet, setSheet] = useState<"person" | "bill" | null>(null);
   const [docsFor, setDocsFor] = useState<Person | null>(null);
+  const [tab, setTab] = useState<"people" | "zus">("people");
+  const f = useFilters();
   const bills = docs.filter((d) => d.payroll);
+  const shownPeople = f.apply([...people].sort((a, b) => a.lastName.localeCompare(b.lastName, "pl")), { text: (p) => [p.firstName, p.lastName, `${p.firstName} ${p.lastName}`, p.role, p.guardian], kind: (p) => p.zus });
   const byMonth = useMemo(() => {
-    const m = new Map<string, { gross: number; emp: number; payer: number; pit: number }>();
+    const m = new Map<string, { n: number; gross: number; emp: number; payer: number; pit: number; net: number }>();
     for (const d of bills) {
-      const k = d.date.slice(0, 7); const x = m.get(k) ?? { gross: 0, emp: 0, payer: 0, pit: 0 };
-      x.gross += d.payroll!.gross; x.emp += d.payroll!.employeeZus; x.payer += d.payroll!.employerZus; x.pit += d.payroll!.pit; m.set(k, x);
+      const k = d.date.slice(0, 7); const x = m.get(k) ?? { n: 0, gross: 0, emp: 0, payer: 0, pit: 0, net: 0 };
+      x.n += 1; x.gross += d.payroll!.gross; x.emp += d.payroll!.employeeZus; x.payer += d.payroll!.employerZus; x.pit += d.payroll!.pit; x.net += d.payroll!.net; m.set(k, x);
     }
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [bills]);
@@ -156,36 +161,63 @@ export function PeoplePage() {
   return (
     <>
       <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button> : undefined} />
-      <h2 className="h-sec">{t.hr.people}</h2>
-      {people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
+      <div className="at-seg proj-tabs" role="group" aria-label={t.hr.title}>
+        <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>{t.hr.people} ({people.length})</button>
+        <button type="button" aria-pressed={tab === "zus"} onClick={() => setTab("zus")}>{t.hr.summary}</button>
+      </div>
+      {tab === "people" && (people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
         <>
-          <div className="item-grid people-grid">
-            {people.map((p) => (
-              <Card key={p.id} className="item-card">
-                <div className="at-card-top"><h3>{p.firstName} {p.lastName}</h3>{ageOn(p.birthDate, today()) < 18 ? <Badge tone="warn">{t.hr.minorBadge}</Badge> : <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>}</div>
-                <p>{t.hr.age(ageOn(p.birthDate, today()))} · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span>{p.guardian ? ` · ${p.guardian}` : ""}</p>
-                <div className="item-foot">
-                  <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>
-                  <span className="grow" />
-                  <button type="button" className="iconbtn" title={t.hr.remove} aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => confirm.ask(`${p.firstName} ${p.lastName}`, () => removePerson(p.id))}><Trash2 aria-hidden="true" /></button>
-                </div>
-              </Card>
-            ))}
+          <FilterBar search={f.search} onSearch={f.setSearch} count={shownPeople.length} total={people.length} onClear={f.clear} texts={{ ...t.filters, search: t.hr.searchPeople }}
+            extra={<>
+              <FilterSelect label={t.hr.zusCol} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...(["full", "healthOnly", "exempt"] as const).map((k) => ({ value: k, label: t.hr.zusOptions[k].split(" (")[0]! }))]} />
+              <Button variant="line" className="at-btn-sm fb-add" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>
+            </>} />
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.people} style={{ ["--table-offset" as string]: "400px" }}>
+            <table className="at-table stack"><caption className="sr-only">{t.hr.people}</caption>
+              <thead><tr><th>{t.hr.nameCol}</th><th>{t.hr.roleCol}</th><th>{t.hr.ageCol}</th><th>{t.hr.zusCol}</th><th className="num">{t.hr.billsCol}</th><th><span className="sr-only">{t.hr.docs.button}</span></th></tr></thead>
+              <tbody>{shownPeople.map((p) => {
+                const mine = bills.filter((d) => d.payroll!.personId === p.id);
+                const age = ageOn(p.birthDate, today());
+                return (
+                  <tr key={p.id}>
+                    <th scope="row" data-label={t.hr.nameCol}><span className="cell-2"><span className="person-name">{p.firstName} {p.lastName}</span>{p.guardian && <span className="cell-sub">{t.hr.guardianShort}: {p.guardian}</span>}</span></th>
+                    <td data-label={t.hr.roleCol}>{p.role || <span className="cell-sub">–</span>}</td>
+                    <td data-label={t.hr.ageCol}><span className="cell-2"><span>{t.hr.age(age)} {age < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>}</span><span className="cell-sub mono">{formatDate(p.birthDate)}</span></span></td>
+                    <td data-label={t.hr.zusCol}><Badge tone={p.zus === "full" ? "info" : p.zus === "healthOnly" ? "warn" : "ok"}>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge></td>
+                    <td data-label={t.hr.billsCol} className="num">{mine.length ? <span className="cell-2"><span>{formatMoney(mine.reduce((x, d) => x + d.payroll!.gross, 0))}</span><span className="cell-sub">{t.hr.billsCount(mine.length)}</span></span> : <span className="cell-sub">–</span>}</td>
+                    <td className="actions">
+                      <Button variant="line" className="at-btn-sm" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>
+                      <button type="button" className="iconbtn icon-del" title={t.hr.remove} aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => confirm.ask(`${p.firstName} ${p.lastName}`, () => removePerson(p.id))}><Trash2 aria-hidden="true" /></button>
+                    </td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
           </div>
-          <div className="actions"><Button variant="line" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button></div>
         </>
-      )}
-      <h2 className="h-sec" style={{ marginTop: 24 }}>{t.hr.summary}</h2>
-      {byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary} style={{ ["--table-offset" as string]: "760px" }}>
-          <table className="at-table stack"><caption className="sr-only">{t.hr.summary}</caption>
-            <thead><tr><th>{t.hr.month}</th><th className="num">{t.hr.gross2}</th><th className="num">{t.hr.zusEmp}</th><th className="num">{t.hr.zusPayer}</th><th className="num">{t.hr.pitCol}</th></tr></thead>
+      ))}
+      {tab === "zus" && (byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary} style={{ ["--table-offset" as string]: "330px" }}>
+          <table className="at-table stack zus-table"><caption className="sr-only">{t.hr.summary}</caption>
+            <thead><tr><th>{t.hr.month}</th><th className="num">{t.hr.billsCountCol}</th><th className="num">{t.hr.gross2}</th><th className="num">{t.hr.zusEmp}</th><th className="num">{t.hr.zusPayer}</th><th className="num">{t.hr.pitCol}</th><th className="num">{t.hr.netCol}</th></tr></thead>
             <tbody>{byMonth.map(([m, x]) => (
-              <tr key={m}><th scope="row" data-label={t.hr.month} className="mono">{m}</th><td data-label={t.hr.gross2} className="num">{formatMoney(x.gross)}</td><td data-label={t.hr.zusEmp} className="num">{formatMoney(x.emp)}</td><td data-label={t.hr.zusPayer} className="num">{formatMoney(x.payer)}</td><td data-label={t.hr.pitCol} className="num">{formatMoney(x.pit)}</td></tr>))}
+              <tr key={m}>
+                <th scope="row" data-label={t.hr.month}>{t.hr.monthName(Number(m.slice(5, 7)))} {m.slice(0, 4)}</th>
+                <td data-label={t.hr.billsCountCol} className="num">{x.n}</td>
+                <td data-label={t.hr.gross2} className="num">{formatMoney(x.gross)}</td>
+                <td data-label={t.hr.zusEmp} className="num">{formatMoney(x.emp)}</td>
+                <td data-label={t.hr.zusPayer} className="num">{formatMoney(x.payer)}</td>
+                <td data-label={t.hr.pitCol} className="num">{formatMoney(x.pit)}</td>
+                <td data-label={t.hr.netCol} className="num">{formatMoney(x.net)}</td>
+              </tr>))}
             </tbody>
+            <tfoot><tr><th scope="row">{t.hr.totalYear}</th>
+              <td className="num">{byMonth.reduce((s, [, x]) => s + x.n, 0)}</td>
+              {(["gross", "emp", "payer", "pit", "net"] as const).map((k) => <td key={k} className="num"><strong>{formatMoney(byMonth.reduce((s, [, x]) => s + x[k], 0))}</strong></td>)}
+            </tr></tfoot>
           </table>
         </div>
-      )}
+      ))}
       {docsFor && <PersonDocs person={docsFor} onClose={() => setDocsFor(null)} />}
       {sheet === "person" && <NewPerson onClose={() => setSheet(null)} />}
       {sheet === "bill" && <NewBill people={people} onClose={() => setSheet(null)} />}

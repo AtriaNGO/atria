@@ -98,6 +98,8 @@ export interface Application {
 export interface Person {
   id: string; organizationId: OrganizationId; firstName: string; lastName: string; pesel: string; birthDate: string;
   zus: "exempt" | "healthOnly" | "full";
+  /** Funkcja w organizacji (np. koordynatorka, instruktor, wolontariusz). */
+  role?: string;
   /** Rodzic lub opiekun, wymagany dla osoby niepełnoletniej. */
   guardian?: string;
 }

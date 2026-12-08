@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
 import { budgetReport, shiftRange, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -115,6 +116,9 @@ export function ProjectsPage() {
   }, [editId, projects, setParams]);
   const [shifting, setShifting] = useState<Project | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const found = projects.filter((x) => !q.trim() || `${x.name} ${x.funder}`.toLowerCase().includes(q.trim().toLowerCase()));
   const [tab, setTab] = useState<"budget" | "indicators" | "contributions">("budget");
   // Nowo dodany projekt od razu staje się wybrany.
   const known = useRef<Set<string> | null>(null);
@@ -140,12 +144,21 @@ export function ProjectsPage() {
         const warns = projectWarnings(p, mine);
         return (
           <div className="proj-layout">
+            <div className="proj-side">
+            <label className="fb-search proj-search">
+              <Search aria-hidden />
+              <span className="sr-only">{t.projects.search}</span>
+              <input type="search" value={q} placeholder={t.projects.search} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <p className="hint proj-count" aria-live="polite">{t.filters.results(found.length, projects.length)}</p>
             <nav className="proj-pick" aria-label={t.projects.title}>
-              {projects.map((x) => {
+              {found.length === 0 && <p className="hint">{t.projects.noMatch}</p>}
+              {found.map((x) => {
                 const st = stats(x);
+                const stage = x.start > todayIso ? "planned" : x.end < todayIso ? "done" : "running";
                 return (
                   <button key={x.id} type="button" className="at-card proj-pick-item" aria-current={x.id === p.id ? "true" : undefined} onClick={() => { setSelId(x.id); setTab("budget"); }}>
-                    <h3>{x.name}</h3>
+                    <span className="proj-pick-top"><h3>{x.name}</h3><Badge tone={stage === "planned" ? "info" : stage === "done" ? "ok" : "warn"}>{t.projects.stages[stage]}</Badge></span>
                     <span className="muted">{x.funder || t.projects.noFunder}</span>
                     <span className="at-bar" aria-hidden="true"><span style={{ width: `${st.pct}%` }} /></span>
                     <span className="at-meta"><span>{formatMoney(st.spent)}</span><span>{formatMoney(x.grant)}</span></span>
@@ -153,6 +166,7 @@ export function ProjectsPage() {
                 );
               })}
             </nav>
+            </div>
             <section aria-labelledby={`p-${p.id}`} className="proj-detail">
             <Card>
               <div className="at-card-top"><h2 id={`p-${p.id}`} style={{ fontSize: 22 }}>{p.name}</h2><span className="muted">{p.funder || t.projects.noFunder}</span></div>

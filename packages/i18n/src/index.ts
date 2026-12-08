@@ -174,6 +174,7 @@ export const pl = {
     },
   },
   projects: {
+    search: "Szukaj projektu lub grantodawcy", noMatch: "Brak projektów pasujących do wyszukiwania.", stages: { planned: "Przed startem", running: "W trakcie", done: "Zakończony" },
     stepBasics: "Projekt i dotacja", stepRules: "Okres i przesunięcia",
     warnings: "Do sprawdzenia w projekcie", attention: "Sprawdź", warn: { overGrant: (_n: number, spent: string, grant: string) => `Wydatki (${spent}) są wyższe niż dotacja (${grant}). Nadwyżka będzie kosztem własnym organizacji.`, outsidePeriod: (n: number) => `Dokumentów z datą poza okresem realizacji projektu: ${n}. Takie koszty zwykle nie są kwalifikowalne.`, unassignedLine: (n: number) => `Dokumentów projektu bez pozycji budżetu: ${n}. Przypisz je, żeby trafiły do rozliczenia.` },
     shiftBtn: "Przesuń środki", shiftTake: (x: string) => `Możesz zabrać z tej pozycji najwyżej ${x}.`, shiftAdd: (x: string) => `Możesz dodać do tej pozycji najwyżej ${x}.`, shiftTitle: "Przesuń środki między pozycjami", shiftFrom: "Z pozycji", shiftTo: "Do pozycji", shiftAmount: "Kwota", shiftDo: "Przesuń",
@@ -219,6 +220,9 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
   },
   errors: { loading: "Ładowanie danych…", title: "Ta strona nie mogła się wyświetlić", text: "Twoje dane są bezpieczne. Spróbuj jeszcze raz albo wróć na pulpit. Jeśli to się powtarza, pobierz kopię zapasową w Ustawieniach.", retry: "Spróbuj ponownie", home: "Wróć na pulpit", notFoundTitle: "Nie ma takiej strony", notFoundText: "Adres jest nieprawidłowy albo strona została przeniesiona." },
   hr: {
+    searchPeople: "Szukaj osoby (imię, nazwisko, funkcja)", nameCol: "Imię i nazwisko", roleCol: "Funkcja", ageCol: "Wiek", zusCol: "Składki", billsCol: "Rachunki w roku", billsCount: (n: number) => (n === 1 ? "1 rachunek" : n < 5 ? `${n} rachunki` : `${n} rachunków`), guardianShort: "Opiekun",
+    billsCountCol: "Rachunki", netCol: "Do wypłaty", totalYear: "Razem w roku", role: "Funkcja w organizacji", roleHint: "Np. koordynatorka, instruktor, wolontariusz.",
+    monthName: (m: number) => ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"][m - 1] ?? "",
     stepWho: "Dane osoby", stepZus: "Składki ZUS", stepBillWho: "Kto i za co", stepBillAmount: "Kwota i wyliczenie",
     docs: { button: "Dokumenty", title: "Dokumenty osoby", pick: "Dokument", fill: "Uzupełnij dane", print: "Drukuj lub zapisz jako PDF", word: "Pobierz do Worda", minorNote: "Osoba jest niepełnoletnia. Dokumenty podpisuje także rodzic lub opiekun.", draftNote: "To wzór roboczy. Przed użyciem zleć jego sprawdzenie księgowej lub prawnikowi.", fields: { number: "Numer", subject: "Przedmiot", amount: "Kwota brutto", from: "Od", to: "Do", guardian: "Rodzic lub opiekun" }, unfilled: (l: string) => `Do uzupełnienia w tekście: ${l}`, allFilled: "Wszystkie dane uzupełnione" },
     title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",

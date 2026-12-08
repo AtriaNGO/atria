@@ -76,7 +76,7 @@ export const useStore = () => {
 function markSampleDone(orgId: string) {
   const key = `atria-done-${orgId}`;
   // W ewidencji uproszczonej zapłaty ZUS i PIT nie mają dekretów, więc w przykładzie oznaczamy je wprost.
-  const pastDone = ["pit4r", "pit11", "report", "approve", "kas", "rep-demo-proj3", "ret-demo-proj3", ...["06", "09", "10"].flatMap((m) => [`zus-2026-${m}`, `pit-2026-${m}`])];
+  const pastDone = ["pit4r", "pit11", "report", "approve", "kas", "rep-demo-proj3", "ret-demo-proj3", "rep-demo-proj8", "ret-demo-proj8", ...["06", "09", "10"].flatMap((m) => [`zus-2026-${m}`, `pit-2026-${m}`])];
   localStorage.setItem(key, JSON.stringify([...new Set([...(JSON.parse(localStorage.getItem(key) ?? "[]") as string[]), ...pastDone])]));
 }
 
@@ -151,6 +151,12 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     const b = (regime === "uepik" ? seedUepikBundle : seedBundle)(orgId);
     const keep = new Set(b.documents.map((d) => d.id));
     for (const d of await base.raw.documents.list(orgId)) if (d.id.startsWith("demo-") && !keep.has(d.id)) await base.raw.documents.remove(orgId, d.id);
+    const prune = async <T extends { id: string }>(repo: { list(o: string): Promise<T[]>; remove(o: string, id: string): Promise<void> }, now: T[]) => {
+      const ids = new Set(now.map((x) => x.id));
+      for (const x of await repo.list(orgId)) if (x.id.startsWith("demo-") && !ids.has(x.id)) await repo.remove(orgId, x.id);
+    };
+    await prune(base.raw.projects, b.projects); await prune(base.raw.applications, b.applications); await prune(base.raw.people, b.people);
+    await prune(base.raw.letters, b.letters); await prune(base.raw.equipment, b.equipment); await prune(base.raw.drafts, b.drafts);
     await saveBundle(b);
   };
   const value: Store = {

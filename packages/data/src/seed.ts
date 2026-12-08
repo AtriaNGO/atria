@@ -15,7 +15,7 @@ export function seedDocuments(org: string): Document[] {
 }
 
 /** Wersja danych przykładowych. Podbij przy zmianie seeda: przykład otwarty wcześniej zostanie uzupełniony. */
-export const SAMPLE_VERSION = 7;
+export const SAMPLE_VERSION = 10;
 
 export const SAMPLE_ORG: Organization = {
   id: "org-przykladowa", name: "Fundacja Przykładowa", nip: "5260250274", krs: "0000123456", regime: "full", fiscalYear: 2026, example: true, sampleVersion: SAMPLE_VERSION,
@@ -98,14 +98,14 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     { id: id("app5"), organizationId: org, name: "Ekologiczne podwórko", funder: "Wojewódzki Fundusz Ochrony Środowiska", amount: 4500000, status: "rejected", resultDate: "2026-05-30" },
   ];
   const people: Person[] = [
-    { id: id("p1"), organizationId: org, firstName: "Anna", lastName: "Wzorowa", pesel: "80010112340", birthDate: "1980-01-01", zus: "full" },
-    { id: id("p2"), organizationId: org, firstName: "Jan", lastName: "Przykładowy", pesel: "02210112348", birthDate: "2002-01-01", zus: "exempt" },
-    { id: id("p3"), organizationId: org, firstName: "Ewa", lastName: "Trenerka", pesel: pesel("1975-05-20", 1234), birthDate: "1975-05-20", zus: "healthOnly" },
-    { id: id("p4"), organizationId: org, firstName: "Piotr", lastName: "Koordynator", pesel: pesel("1988-09-14", 4561), birthDate: "1988-09-14", zus: "full" },
-    { id: id("p5"), organizationId: org, firstName: "Zofia", lastName: "Studentka", pesel: pesel("2004-03-08", 2382), birthDate: "2004-03-08", zus: "exempt" },
-    { id: id("p6"), organizationId: org, firstName: "Tomasz", lastName: "Animator", pesel: pesel("1992-11-30", 7715), birthDate: "1992-11-30", zus: "healthOnly" },
-    { id: id("p7"), organizationId: org, firstName: "Katarzyna", lastName: "Wolontariuszka", pesel: pesel("1968-02-17", 3420), birthDate: "1968-02-17", zus: "exempt" },
-    { id: id("p8"), organizationId: org, firstName: "Ola", lastName: "Uczennica", pesel: pesel("2010-06-21", 5502), birthDate: "2010-06-21", zus: "exempt", guardian: "Marta Uczennica (matka)" },
+    { id: id("p1"), organizationId: org, role: "Instruktorka zajęć ruchowych", firstName: "Anna", lastName: "Wzorowa", pesel: "80010112340", birthDate: "1980-01-01", zus: "full" },
+    { id: id("p2"), organizationId: org, role: "Opiekun grup, wolontariusz", firstName: "Jan", lastName: "Przykładowy", pesel: "02210112348", birthDate: "2002-01-01", zus: "exempt" },
+    { id: id("p3"), organizationId: org, role: "Trenerka kompetencji cyfrowych", firstName: "Ewa", lastName: "Trenerka", pesel: pesel("1975-05-20", 1234), birthDate: "1975-05-20", zus: "healthOnly" },
+    { id: id("p4"), organizationId: org, role: "Koordynator projektów", firstName: "Piotr", lastName: "Koordynator", pesel: pesel("1988-09-14", 4561), birthDate: "1988-09-14", zus: "full" },
+    { id: id("p5"), organizationId: org, role: "Wychowawczyni na wyjazdach", firstName: "Zofia", lastName: "Studentka", pesel: pesel("2004-03-08", 2382), birthDate: "2004-03-08", zus: "exempt" },
+    { id: id("p6"), organizationId: org, role: "Animator czasu wolnego", firstName: "Tomasz", lastName: "Animator", pesel: pesel("1992-11-30", 7715), birthDate: "1992-11-30", zus: "healthOnly" },
+    { id: id("p7"), organizationId: org, role: "Wolontariuszka", firstName: "Katarzyna", lastName: "Wolontariuszka", pesel: pesel("1968-02-17", 3420), birthDate: "1968-02-17", zus: "exempt" },
+    { id: id("p8"), organizationId: org, role: "Uczestniczka, wolontariuszka (niepełnoletnia)", firstName: "Ola", lastName: "Uczennica", pesel: pesel("2010-06-21", 5502), birthDate: "2010-06-21", zus: "exempt", guardian: "Marta Uczennica (matka)" },
   ];
   const letters: Letter[] = [
     { id: id("lt1"), organizationId: org, direction: "out", number: "BS/2026/1", date: "2026-01-20", party: "Gmina Przykładowa", subject: "Informacja o rozpoczęciu realizacji projektu" },
@@ -171,14 +171,20 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
       vars: { miejscowosc: "Warszawa", data: "2026-05-27", adresat: "Firma Dobra sp. z o.o.", temat: "3 000,00 zł przelewem", podpis: "Ewa Prezes" },
       body: "POTWIERDZENIE OTRZYMANIA DAROWIZNY\n\nPotwierdzamy otrzymanie od Firmy Dobra sp. z o.o. darowizny w kwocie 3 000,00 zł. Serdecznie dziękujemy.", updatedAt: "2026-05-27T11:00:00.000Z" },
   ];
-  return { documents, projects, applications, people, letters, equipment, drafts };
+  const stage = stageProjects(org, id, documents);
+  return { documents: [...documents, ...stage.documents], projects: [...projects, ...stage.projects], applications: [...applications, ...stage.applications], people: [...people, ...stage.people], letters: [...letters, ...stage.letters], equipment, drafts };
 }
 
 /** UEPiK: wpisy + projekt, wniosek, osoba i wyposażenie (bez dekretów). */
 export function seedUepikBundle(org: string, idp = "demo"): SeedBundle {
   const b = seedBundle(org, idp);
   const docs = seedUepikDocuments(org).map((d, i) => ({ ...d, id: `${idp}-u${i + 1}` }));
-  return { ...b, documents: [...docs, ...yearUepik(org, idp, b)], equipment: b.equipment.slice(0, 2), people: b.people, projects: b.projects };
+  // Ewidencja uproszczona: mniejsza organizacja (dwa projekty, trzy osoby, wnioski bez projektów pełnej księgowości).
+  const projects = b.projects.slice(0, 2);
+  const keep = new Set(projects.map((p) => p.id));
+  const applications = b.applications.filter((a) => !a.projectId || keep.has(a.projectId)).slice(0, 6);
+  const small = { ...b, projects, applications, people: b.people.slice(0, 3), letters: b.letters.slice(0, 8) };
+  return { ...small, documents: [...docs, ...yearUepik(org, idp, small)], equipment: b.equipment.slice(0, 2) };
 }
 
 /** UEPiK przez cały rok: składki członkowskie, transze dotacji, darowizny, opłaty za zajęcia, koszty, rachunki do umów i delegacje. */
@@ -408,4 +414,105 @@ function moreProjects(org: string, id: (x: string) => string) {
     return out;
   };
   return { projects, documents };
+}
+
+/** Pięć projektów na różnych etapach (przed startem, po starcie, w połowie, prawie gotowy, zakończony i rozliczony),
+ *  wnioski do nich i kilka kolejnych, sześć osób z rachunkami. Numery dokumentów po istniejących w danym miesiącu. */
+function stageProjects(org: string, id: (x: string) => string, existing: Document[]) {
+  const seq = new Map<string, number>();
+  for (const d of existing) { const n = parseInt(d.number.replace(/^[A-Z]+\//, ""), 10); const k = d.date.slice(0, 7); if (Number.isFinite(n)) seq.set(k, Math.max(seq.get(k) ?? 0, n)); }
+  const num = (kind: string, date: string) => { const k = date.slice(0, 7); const n = (seq.get(k) ?? 0) + 1; seq.set(k, n); return `${kind}/${n}/${date.slice(5, 7)}/2026`; };
+  const out: Document[] = [];
+  let i = 0;
+  const add = (d: Omit<Document, "id" | "organizationId" | "number" | "paid">) => out.push({ organizationId: org, paid: true, ...d, id: id(`s${++i}`), number: num(d.kind, d.date) });
+  const buy = (date: string, who: string, what: string, amount: number, projectId?: string, lineId?: string) => add({ kind: "FZ", date, counterparty: who, description: what, amount, projectId, lineId, entries: [...postPurchaseInvoice(amount), ...postPayment(amount)] });
+  const grant = (date: string, who: string, what: string, amount: number, projectId: string) => add({ kind: "WB", date, counterparty: who, description: what, amount, projectId, entries: postOperation({ kind: "dotacja", amount }) });
+  const bill = (date: string, p: Person, what: string, input: Parameters<typeof calcPayroll>[0], projectId?: string, lineId?: string) => {
+    const c = calcPayroll({ ...input, rates: RATES_2026 });
+    add({ kind: "UZ", date, counterparty: `${p.firstName} ${p.lastName}`, description: what, amount: c.gross, projectId, lineId, payroll: { personId: p.id, gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus, net: c.net }, entries: postContract({ gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus }, true) });
+    if (c.employeeZus + c.employerZus > 0) add({ kind: "WB", date: date.slice(0, 8) + "28", counterparty: "ZUS", description: `Składki ZUS: ${p.firstName} ${p.lastName}`, amount: c.employeeZus + c.employerZus, entries: postOperation({ kind: "zus", amount: c.employeeZus + c.employerZus }) });
+    if (c.pit > 0) add({ kind: "WB", date: date.slice(0, 8) + "28", counterparty: "Urząd Skarbowy", description: `Zaliczka PIT: ${p.firstName} ${p.lastName}`, amount: c.pit, entries: postOperation({ kind: "pit", amount: c.pit }) });
+  };
+  const P = (k: string, firstName: string, lastName: string, birthDate: string, serial: number, zus: Person["zus"], role: string): Person => ({ id: id(k), organizationId: org, firstName, lastName, role, pesel: pesel(birthDate, serial), birthDate, zus });
+  const people = [
+    P("p9", "Barbara", "Koordynatorka", "1979-04-11", 3381, "full", "Koordynatorka wolontariatu"), P("p10", "Michał", "Reporter", "1990-07-02", 5513, "exempt", "Prowadzący warsztaty dziennikarskie"),
+    P("p11", "Natalia", "Wolontariuszka", "1999-12-19", 2284, "exempt", "Wolontariuszka, asystentka seniorów"), P("p12", "Krzysztof", "Kierowca", "1965-08-25", 4419, "healthOnly", "Koordynator wycieczek, kierowca"),
+    P("p13", "Agnieszka", "Psycholog", "1984-01-30", 6628, "full", "Psycholożka"), P("p14", "Weronika", "Studentka", "2005-10-05", 1846, "exempt", "Asystentka organizacji wydarzeń"),
+  ];
+  const [barbara, michal, , krzysztof, agnieszka, weronika] = people as [Person, Person, Person, Person, Person, Person];
+  const L = (k: string, name: string, plan: number) => ({ id: id(k), name, plan, base: plan });
+  const mk = (k: string, name: string, funder: string, grant: number, start: string, end: string, lines: ReturnType<typeof L>[], indicators: Project["indicators"], contributions: Project["contributions"] = []): Project =>
+    ({ id: id(k), organizationId: org, name, funder, grant, start, end, shiftPercent: 10, shiftMode: "change", lines, indicators, contributions });
+  const p5 = mk("proj5", "Zielone podwórko 2027", "Gmina Przykładowa", 3000000, "2027-03-01", "2027-10-31",
+    [L("l20", "Nasadzenia i ogród", 1400000), L("l21", "Mała architektura", 900000), L("l22", "Warsztaty ekologiczne", 500000), L("l23", "Promocja", 200000)],
+    [{ id: id("i10"), name: "Posadzone drzewa i krzewy", target: 120, achieved: 0 }, { id: id("i11"), name: "Uczestnicy warsztatów", target: 80, achieved: 0 }]);
+  const p6 = mk("proj6", "Klub młodego reportera", "Fundacja Mediów Lokalnych", 1800000, "2026-10-01", "2027-06-30",
+    [L("l24", "Warsztaty dziennikarskie", 900000), L("l25", "Sprzęt", 600000), L("l26", "Wydanie gazetki", 300000)],
+    [{ id: id("i12"), name: "Uczestnicy klubu", target: 15, achieved: 12 }, { id: id("i13"), name: "Wydane numery gazetki", target: 4, achieved: 1 }]);
+  const p7 = mk("proj7", "Akademia wolontariusza", "Narodowy Instytut Wolności (Korpus Solidarności)", 2400000, "2026-03-01", "2026-12-31",
+    [L("l27", "Szkolenia wolontariuszy", 1000000), L("l28", "Ubezpieczenia NNW", 200000), L("l29", "Koordynacja", 800000), L("l30", "Materiały", 400000)],
+    [{ id: id("i14"), name: "Przeszkoleni wolontariusze", target: 40, achieved: 27 }, { id: id("i15"), name: "Godziny wolontariatu", target: 2000, achieved: 1340 }],
+    [{ id: id("c8"), kind: "personal", description: "Praca wolontariuszy przy wydarzeniach", amount: 480000, date: "2026-10-31" }]);
+  const p8 = mk("proj8", "Lato z sąsiadami", "Gmina Przykładowa", 1200000, "2026-06-01", "2026-08-31",
+    [L("l31", "Festyn sąsiedzki", 600000), L("l32", "Animacje dla dzieci", 350000), L("l33", "Nagłośnienie i scena", 250000)],
+    [{ id: id("i16"), name: "Uczestnicy festynu", target: 300, achieved: 420 }, { id: id("i17"), name: "Wydarzenia plenerowe", target: 3, achieved: 3 }],
+    [{ id: id("c9"), kind: "inkind", description: "Plac i scena udostępnione przez szkołę", amount: 150000, date: "2026-07-11" }]);
+  const p9 = mk("proj9", "Senior na szlaku", "Urząd Marszałkowski", 3500000, "2026-04-01", "2027-03-31",
+    [L("l34", "Wycieczki krajoznawcze", 1800000), L("l35", "Przewodnicy", 700000), L("l36", "Ubezpieczenie", 200000), L("l37", "Koordynacja", 800000)],
+    [{ id: id("i18"), name: "Wycieczki", target: 10, achieved: 4 }, { id: id("i19"), name: "Uczestnicy 60+", target: 150, achieved: 64 }]);
+  const projects = [p5, p6, p7, p8, p9];
+  const ln = (p: Project, n: number) => p.lines[n]!.id;
+  // Akademia wolontariusza (w trakcie, ok. 65%)
+  for (const m of ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]) grant(`2026-${m}-04`, "Narodowy Instytut Wolności", `Korpus Solidarności „Akademia wolontariusza” – transza ${Number(m) - 2}/10`, 240000, p7.id);
+  buy("2026-03-12", "Ubezpieczenia Bezpieczni S.A.", "Ubezpieczenie NNW wolontariuszy (40 osób)", 145000, p7.id, ln(p7, 1));
+  buy("2026-04-17", "Centrum Szkoleń Społecznych", "Szkolenie wprowadzające dla wolontariuszy", 260000, p7.id, ln(p7, 0));
+  buy("2026-04-22", "Drukarnia Słowo", "Podręcznik wolontariusza (60 egz.)", 120000, p7.id, ln(p7, 3));
+  bill("2026-05-27", barbara, "Umowa zlecenia: koordynacja wolontariatu – maj", { type: "zlecenie", gross: 150000, zus: "full", under26: false }, p7.id, ln(p7, 2));
+  buy("2026-06-19", "Centrum Szkoleń Społecznych", "Szkolenie: pierwsza pomoc dla wolontariuszy", 240000, p7.id, ln(p7, 0));
+  bill("2026-08-26", barbara, "Umowa zlecenia: koordynacja wolontariatu – sierpień", { type: "zlecenie", gross: 150000, zus: "full", under26: false }, p7.id, ln(p7, 2));
+  buy("2026-09-11", "Centrum Szkoleń Społecznych", "Szkolenie: komunikacja z osobami starszymi", 260000, p7.id, ln(p7, 0));
+  buy("2026-10-09", "Hurtownia Plastyk", "Koszulki i identyfikatory wolontariuszy", 90000, p7.id, ln(p7, 3));
+  bill("2026-11-25", barbara, "Umowa zlecenia: koordynacja wolontariatu – listopad", { type: "zlecenie", gross: 150000, zus: "full", under26: false }, p7.id, ln(p7, 2));
+  // Senior na szlaku (w trakcie, ok. 35%)
+  grant("2026-04-08", "Urząd Marszałkowski", "Dotacja „Senior na szlaku” – I transza (50%)", 1750000, p9.id);
+  buy("2026-04-30", "Ubezpieczenia Bezpieczni S.A.", "Ubezpieczenie NNW uczestników wycieczek", 60000, p9.id, ln(p9, 2));
+  buy("2026-05-22", "Autokary Turbo", "Wycieczka: Kazimierz Dolny (autokar i bilety)", 420000, p9.id, ln(p9, 0));
+  buy("2026-06-18", "Koło Przewodników PTTK", "Przewodnik: Puszcza Kampinoska", 150000, p9.id, ln(p9, 1));
+  buy("2026-09-10", "Autokary Turbo", "Wycieczka: Sandomierz (autokar i bilety)", 380000, p9.id, ln(p9, 0));
+  grant("2026-10-06", "Urząd Marszałkowski", "Dotacja „Senior na szlaku” – II transza (30%)", 1050000, p9.id);
+  bill("2026-10-28", krzysztof, "Umowa zlecenia: koordynacja wycieczek", { type: "zlecenie", gross: 200000, zus: "healthOnly", under26: false }, p9.id, ln(p9, 3));
+  // Lato z sąsiadami (zakończony i rozliczony, ok. 99%)
+  grant("2026-06-05", "Gmina Przykładowa", "Dotacja „Lato z sąsiadami”", 1200000, p8.id);
+  buy("2026-07-11", "Catering Smaczny", "Festyn sąsiedzki: poczęstunek dla 400 osób", 590000, p8.id, ln(p8, 0));
+  buy("2026-07-11", "Animacje Kolorowe", "Animacje i dmuchańce dla dzieci", 345000, p8.id, ln(p8, 1));
+  buy("2026-07-11", "Scena i Dźwięk s.c.", "Scena, nagłośnienie i obsługa techniczna", 248000, p8.id, ln(p8, 2));
+  // Klub młodego reportera (po starcie, ok. 20%)
+  grant("2026-10-02", "Fundacja Mediów Lokalnych", "Dotacja „Klub młodego reportera” – I transza", 900000, p6.id);
+  buy("2026-10-20", "Sklep Foto-Audio", "Dyktafony i aparat dla klubu", 180000, p6.id, ln(p6, 1));
+  bill("2026-11-13", michal, "Umowa o dzieło: cykl warsztatów dziennikarskich", { type: "dzielo", gross: 120000, zus: "exempt", under26: false }, p6.id, ln(p6, 0));
+  buy("2026-11-27", "Drukarnia Słowo", "Druk gazetki „Nasze podwórko” nr 1", 40000, p6.id, ln(p6, 2));
+  // Bez projektu: wsparcie psychologiczne i pomoc przy festynie
+  bill("2026-06-24", agnieszka, "Umowa o dzieło: warsztaty wsparcia dla opiekunów seniorów", { type: "dzielo", gross: 90000, zus: "exempt", under26: false });
+  bill("2026-07-30", weronika, "Umowa zlecenia: pomoc w organizacji festynu", { type: "zlecenie", gross: 80000, zus: "exempt", under26: true });
+  // Kasa: drobne wydatki co kwartał
+  for (const [date, what, amount] of [["2026-03-20", "Kawa i herbata na spotkania", 6800], ["2026-06-09", "Materiały plastyczne na zajęcia", 9400], ["2026-09-16", "Bilety komunikacji miejskiej dla wolontariuszy", 5200], ["2026-11-19", "Artykuły papiernicze", 7300]] as const)
+    add({ kind: "RK", date, counterparty: "Zakupy gotówkowe", description: what, amount, entries: postOperation({ kind: "wydatek", amount }, true) });
+  const A = (k: string, name: string, funder: string, amount: number, status: Application["status"], resultDate?: string, projectId?: string): Application => ({ id: id(k), organizationId: org, name, funder, amount, status, resultDate, projectId });
+  const applications = [
+    A("app10", "Zielone podwórko 2027", "Gmina Przykładowa", 3000000, "awarded", "2026-11-20", p5.id),
+    A("app11", "Klub młodego reportera", "Fundacja Mediów Lokalnych", 1800000, "awarded", "2026-09-15", p6.id),
+    A("app12", "Akademia wolontariusza", "Narodowy Instytut Wolności (Korpus Solidarności)", 2400000, "awarded", "2026-02-20", p7.id),
+    A("app13", "Lato z sąsiadami", "Gmina Przykładowa", 1200000, "awarded", "2026-05-10", p8.id),
+    A("app14", "Senior na szlaku", "Urząd Marszałkowski", 3500000, "awarded", "2026-03-25", p9.id),
+    A("app15", "Cyfrowa szkoła seniora", "Fundusz Lokalny", 2200000, "submitted", "2027-01-15"),
+    A("app16", "Festiwal sąsiedzki", "Ministerstwo Kultury", 1500000, "rejected", "2026-06-30"),
+    A("app17", "Teatr w każdej wsi", "Narodowe Centrum Kultury", 3800000, "draft", "2027-02-28"),
+    A("app18", "Sport dla każdego", "Gmina Przykładowa", 900000, "submitted", "2026-12-30"),
+  ];
+  const letters: Letter[] = [
+    { id: id("lt12"), organizationId: org, direction: "in", number: "WP/2026/6", date: "2026-11-20", party: "Gmina Przykładowa", subject: "Informacja o przyznaniu dotacji „Zielone podwórko 2027”", replyDue: "2026-12-15", replied: false, note: "Przygotować umowę i harmonogram" },
+    { id: id("lt13"), organizationId: org, direction: "out", number: "BS/2026/7", date: "2026-09-25", party: "Gmina Przykładowa", subject: "Sprawozdanie końcowe z projektu „Lato z sąsiadami”" },
+    { id: id("lt14"), organizationId: org, direction: "out", number: "BS/2026/8", date: "2026-10-03", party: "Fundacja Mediów Lokalnych", subject: "Podpisana umowa dotacji „Klub młodego reportera”" },
+  ];
+  return { projects, documents: out, applications, people, letters };
 }

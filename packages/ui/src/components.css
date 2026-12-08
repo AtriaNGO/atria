@@ -490,3 +490,21 @@ ul.dash-proj{gap:10px}
 .audit-changes del{color:var(--bad);text-decoration-color:color-mix(in srgb,var(--bad) 60%,transparent)}
 .audit-changes strong{font-weight:600;color:var(--ok)}
 .audit-table td{vertical-align:top}
+/* Projekty: lista po lewej przewija się sama, szczegóły po prawej zostają w miejscu */
+.proj-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.proj-search{flex:none;min-width:0}
+.proj-search input{min-height:38px;border:1px solid var(--line-2);border-radius:calc(var(--radius-md) - 4px);background:var(--surface);color:var(--ink);font:400 14px var(--font-sans)}
+.proj-count{margin:0;font-size:12px}
+.proj-pick-item{padding:12px 14px;gap:4px}
+.proj-pick-item h3{font-size:17px}
+.proj-pick-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.proj-pick-top .at-badge{flex:none;font-size:11px;padding:2px 6px}
+.proj-pick-item .muted{font-size:13px}
+@media (min-width:1100px){
+  .proj-side{position:sticky;top:0;max-height:calc(100vh - 230px)}
+  .proj-pick{flex-direction:column;overflow-y:auto;overflow-x:hidden;position:static;padding:2px 6px 2px 2px;min-height:0;flex:1 1 auto}
+  .proj-detail{max-height:calc(100vh - 230px);overflow:auto;padding:2px}
+}
+.person-name{font-weight:600}
+.fb-add{align-self:center}
+.zus-table tfoot th,.zus-table tfoot td{border-top:2px solid var(--line-2);padding-top:12px}

@@ -275,3 +275,4 @@ main a.go:hover{text-decoration:none}main a.go:hover svg{transform:translateX(2p
 @media (min-width:900px){.drawer{z-index:10}}
 .at-table td .at-btn{min-height:34px;padding:6px 12px;font-size:13px;line-height:18px}
 .at-table td .at-btn:hover{transform:none}
+@media (min-width:1100px) and (pointer:fine){.drawer summary{margin:8px 0 0;min-height:22px}.drawer .navgroup:first-child+details>summary{margin-top:6px}}

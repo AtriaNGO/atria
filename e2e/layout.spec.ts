@@ -19,7 +19,7 @@ test("1440×900: każdy ekran przykładowej fundacji bez przewijania strony, prz
   }
   // Menu boczne: wszystkie zakładki widoczne bez przewijania, także z rozwiniętą grupą Raporty
   await page.goto("/#/");
-  await page.locator(".drawer details").evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  await page.locator(".drawer details").evaluateAll((ds) => ds.forEach((d) => { (d as HTMLDetailsElement).open = true; }));
   const nav = await page.locator(".navscroll").evaluate((el) => [el.scrollHeight, el.clientHeight]);
   expect(nav[0], "menu boczne").toBeLessThanOrEqual(nav[1]! + 1);
   for (const theme of ["light", "dark"]) {

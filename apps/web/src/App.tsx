@@ -74,6 +74,8 @@ function Shell() {
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
   const { org, orgs, switchOrg, loadSample, loading, undo, clearUndo } = useStore();
+  const [navOpen, setNavOpen] = useState<Record<string, boolean>>(() => JSON.parse(localStorage.getItem("atria-nav-groups") ?? "{}") as Record<string, boolean>);
+  const setNavGroup = (title: string, o: boolean) => setNavOpen((cur) => { const next = { ...cur, [title]: o }; localStorage.setItem("atria-nav-groups", JSON.stringify(next)); return next; });
   const samples = ([["full", "org-przykladowa", t.account.sampleFull], ["uepik", "org-przykladowa-uepik", t.account.sampleUepik]] as const)
     .filter(([, sid]) => !orgs.some((o) => o.id === sid)).map(([regime, , label]) => ({ regime, label }));
   useEffect(() => { if (!undo) return; const id = setTimeout(clearUndo, 20000); return () => clearTimeout(id); }, [undo, clearUndo]);
@@ -116,10 +118,13 @@ function Shell() {
         {groupsFor(org.regime === "uepik").filter((g) => g.items.length > 0).map((g, gi) => {
           const here = g.items.some((i) => loc.pathname === i.to);
           const links = g.items.map((i) => <NavLink key={i.to} to={i.to} end onClick={() => setOpen(false)}><i.icon aria-hidden />{i.label}</NavLink>);
-          return g.collapsed ? (
-            <details key={gi} className="navgroup" open={here || undefined}><summary>{g.title}</summary>{links}</details>
-          ) : (
-            <div key={gi} className="navgroup">{g.title && <h2>{g.title}</h2>}{links}</div>
+          if (!g.title) return <div key={gi} className="navgroup">{links}</div>;
+          // Każdą grupę można zwinąć; stan zapamiętujemy. Domyślnie zwinięte są tylko Raporty (chyba że jesteś na ich stronie).
+          const isOpen = navOpen[g.title] ?? (!g.collapsed || here);
+          return (
+            <details key={gi} className="navgroup" open={isOpen} onToggle={(e) => { const o = e.currentTarget.open; if (o !== isOpen) setNavGroup(g.title, o); }}>
+              <summary>{g.title}</summary>{links}
+            </details>
           );
         })}
         </div>
