@@ -326,3 +326,4 @@ ul.dash-list{grid-template-columns:minmax(0,1fr)}
 .at-table td .iconbtn{vertical-align:middle}
 .at-table td.actions{white-space:nowrap}
 .at-table td.actions .at-btn{vertical-align:middle}
+.at-table td>a,.at-table td>.iconbtn,.at-table td>.at-btn{vertical-align:middle}
