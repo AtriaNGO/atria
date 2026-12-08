@@ -30,7 +30,7 @@ export function Field({ label, hint, error, mono, id, ...p }: FieldProps) {
       <label htmlFor={fid}>{label}</label>
       {hint && <span className="hint" id={`${fid}-h`}>{hint}</span>}
       <input id={fid} className={mono ? "mono" : undefined} aria-invalid={!!error} aria-describedby={[hint ? `${fid}-h` : "", error ? `${fid}-e` : ""].join(" ").trim() || undefined} {...p} />
-      {error && <span className="err" id={`${fid}-e`}>{error}</span>}
+      {error && <span className="err" role="alert" id={`${fid}-e`}>{error}</span>}
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
   return createPortal(
     <>
       <div className="scrim" onClick={requestClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }} onSubmitCapture={() => { setTimeout(() => ref.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 60); }}>
         {title && <h2 id={titleId}>{title}</h2>}
         {asking && (
           <div role="alertdialog" aria-label={sheetTexts.discardText} className="at-discard">

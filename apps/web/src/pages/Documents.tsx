@@ -128,7 +128,7 @@ export function DocumentsPage() {
   const [adding, setAdding] = useState<NewKind | null>(null);
   const [toast, setToast] = useState("");
   const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
-  useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 8000); return () => clearTimeout(id); } }, [toast]);
+  useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 20000); return () => clearTimeout(id); } }, [toast]);
   const add = <Button variant="accent" onClick={() => setAdding("FZ")}>{t.documents.add}</Button>;
   return (
     <>
@@ -164,7 +164,7 @@ export function DocumentsPage() {
       )}
       {adding && adding !== "PK" && adding !== "BO" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
       {(adding === "PK" || adding === "BO") && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
-      <div className="toast" role="status" hidden={!toast}>{toast}{undo && <> <Button variant="line" onClick={async () => { await undo(); setUndo(null); setToast(""); }}>{t.toast.undo}</Button></>}</div>
+      <div className={toast ? "toast" : "toast sr-only"} role="status">{toast}{undo && <> <Button variant="line" onClick={async () => { await undo(); setUndo(null); setToast(""); }}>{t.toast.undo}</Button></>}</div>
     </>
   );
 }

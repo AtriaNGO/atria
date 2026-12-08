@@ -91,3 +91,15 @@ main p a, main li a{display:inline-flex;align-items:center;min-height:44px}
 main a,main a:visited{color:var(--accent)}
 main:focus{outline:none}
 .at-table th.mono{font-family:var(--font-mono)}
+
+/* Dostępność: cele dotyku, kontrolki poza .at-field, stany wyłączone, tryb wymuszonych kolorów */
+main td a,.topbar .brand{display:inline-flex;align-items:center;min-height:44px}
+main select,main td input{min-height:44px;border-radius:var(--radius-md);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:400 16px var(--font-sans);max-width:100%}
+.at-field input,.at-field select{width:100%;min-width:0}
+.at-btn:disabled{opacity:.5;cursor:not-allowed}
+td.actions{display:table-cell;margin-top:0}
+.at-badge,.at-btn{overflow-wrap:anywhere}
+@media (max-width:640px){.at-badge,.at-btn{white-space:normal}}
+@media (forced-colors:active){
+  .at-field input,.at-field select,.at-btn-line,.at-card,.at-table,.at-switch i,.at-bar{border:1px solid CanvasText}
+}
