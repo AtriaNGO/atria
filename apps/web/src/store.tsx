@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
-import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
+import { BANK_ACCOUNT, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -137,7 +137,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       if (!org) return;
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number, date, counterparty: `${person.firstName} ${person.lastName}`,
-        description, amount: total, paid: true, entries: postDelegation(total),
+        description, amount: total, paid: false, delegation: true, entries: postDelegation(total),
       });
       await reloadDocs(org.id);
     },
@@ -286,6 +286,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       // Świeży odczyt: przycisk „Cofnij” działa na wartości sprzed zapłaty.
       const d = (await r.documents.list(org.id)).find((x) => x.id === id);
       if (!d || !d.paid) return;
+      if (d.delegation) { await r.documents.save({ ...d, paid: false, entries: d.entries.filter((e) => e.debit !== "234") }); await reloadDocs(org.id); return; }
       if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: false, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, false) }); await reloadDocs(org.id); return; }
       await r.documents.save({ ...d, paid: false, entries: d.kind === "FS" ? postSalesInvoice(d.amount) : postPurchaseInvoice(d.amount) });
       await reloadDocs(org.id);
@@ -305,6 +306,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async pay(id) {
       const d = docs.find((x) => x.id === id);
       if (!org || !d || d.paid) return;
+      if (d.delegation) { await r.documents.save({ ...d, paid: true, entries: [...d.entries, { debit: "234", credit: BANK_ACCOUNT, amount: d.amount }] }); await reloadDocs(org.id); return; }
       if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: true, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, true) }); await reloadDocs(org.id); return; }
       await r.documents.save({ ...d, paid: true, entries: d.kind === "FS" ? [...postSalesInvoice(d.amount), ...postReceipt(d.amount)] : [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
       await reloadDocs(org.id);

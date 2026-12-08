@@ -41,6 +41,8 @@ export interface Document {
   entries: Entry[];
   projectId?: string;
   lineId?: string;
+  /** Rozliczenie delegacji (PK): do wypłaty osobie; po wypłacie dochodzi zapis Wn 234 / Ma konto bankowe. */
+  delegation?: boolean;
   /** Wpis uproszczonej ewidencji (bez dekretów). Gdy ustawione, `entries` jest puste. */
   uepik?: UepikData;
   /** Rachunek do umowy (dokument UZ): kwoty do zestawienia ZUS i PIT. */

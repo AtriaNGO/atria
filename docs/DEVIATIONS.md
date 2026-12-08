@@ -17,3 +17,12 @@
 ## Parity ze szkicem (tools/parity)
 - Testy `packages/domain/src/parity.test.ts` porównują nasz rachunek (składki, PIT, netto), delegacje i zakres przesunięć ze złotymi wynikami szkicu (`docs/parity/golden.json`, generowane `node tools/parity/gen.mjs`).
 - Poprawka silnika wykryta przez parity: koszty uzyskania 20% liczymy od przychodu pomniejszonego o składki społeczne pracownika (jak w szkicu i w praktyce płacowej), nie od pełnego brutto.
+
+## Otwarte uwagi z przeglądu księgowej (docs/reviews/M-ksiegowa-ngo.md)
+Naprawione: rozliczenie delegacji jest teraz „Do zapłaty” i po wypłacie księguje Wn 234 / Ma konto bankowe.
+Świadomie otwarte do decyzji księgowej przed pilotażem (demo oznaczone „do weryfikacji księgowej”):
+- Układ RZiS i bilansu odwzorowuje szkic, nie pełny załącznik 6 do ustawy o rachunkowości (brak kosztów ogólnego zarządu, finansowych, rozdziału działalności nieodpłatnej, odpłatnej i gospodarczej).
+- Wynik roku zostaje na 860 bez przeniesienia po zatwierdzeniu (konto 800).
+- Brak amortyzacji, VAT i kontroli salda wyciągu i kasy.
+- Próg środka trwałego 3 500 zł (podatkowo od 2018 obowiązuje 10 000 zł, do potwierdzenia) i stawki 2026 pochodzą ze szkicu.
+- Ulga dla młodych liczona od pojedynczego rachunku, a limit jest roczny; KUP 50% bez limitu rocznego.

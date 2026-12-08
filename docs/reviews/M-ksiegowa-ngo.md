@@ -1,0 +1,47 @@
+# Przegląd księgowej NGO: dekrety, sprawozdanie, płace, delegacje (2026-12-08)
+
+Zakres: `packages/domain/src` (ledger, reports, annual, chart, numbering, payroll, delegation, validate, deadlines, equipment) oraz `apps/web/src/store.tsx`. Kodu nie zmieniałam. Przepisy cytuję z pamięci, więc wszystko poza oczywistymi arytmetykami oznaczam "do potwierdzenia" (DP).
+Wagi: **blokuje** = nie wolno oprzeć na tym rzeczywistego sprawozdania lub rozliczenia, **ważne** = błąd merytoryczny lub luka do naprawy przed pilotażem, **drobne** = kosmetyka lub doprecyzowanie.
+
+## Co jest poprawne (sprawdzone)
+- Dekrety 14 operacji i FZ/FS/UZ/WB/RK/PK/BO są zgodne z logiką Wn/Ma i bilansują się (`ledger.ts:11-62`). `postContract` (`ledger.ts:30-40`): 404/230 brutto, 230/227 ZUS pracownika wraz ze zdrowotną, 230/226 PIT, 405/227 ZUS płatnika. To jest poprawny schemat.
+- Zamknięcie roku (`reports.ts:36-44`) przenosi salda 4xx, 7xx i 870 na 860 po właściwej stronie. RZiS i bilans są wewnętrznie spójne (testy w `domain.test.ts`).
+- Algorytm płac: składki liczone osobno do grosza, zdrowotna od (brutto minus składki społeczne), KUP 20% od przychodu pomniejszonego o składki społeczne, podstawa i podatek zaokrąglane do złotych. Przykład 1000 zł daje netto 722,53 zł, co zgadza się z moim rachunkiem.
+- Diety (`delegation.ts:26-32`): progi 8 h i 12 h, doba plus reszta do 8 h lub powyżej 8 h oraz odliczenia posiłków 25/50/25 są zgodne z regułami rozporządzenia o podróżach krajowych (DP, brak źródła w repo).
+- Numeracja (`numbering.ts`, `hrnumbers.ts`) działa spójnie. `UZ/UD/PW/RRRR/N` i rachunki `RRRR/MM/N` są poprawnie liczone z istniejących numerów.
+
+## Ocena stawek 2026 (`payroll.ts:15-20`, `delegation.ts:10-13`)
+Żadna stawka nie jest na pewno błędna. Wiarygodne, ale DP z obwieszczeniem i rozporządzeniem na 2026:
+- Składki pracownika: emerytalna 9,76%, rentowa 1,5%, chorobowa 2,45%, zdrowotna 9%.
+- Składki płatnika: emerytalna 9,76%, rentowa 6,5%, wypadkowa 1,67% (domyślna), FP 2,45%, FGŚP 0,10%.
+- PIT 12%, ryczałt do 200 zł, KUP 20% i 50%, limit ulgi dla młodych 85 528 zł.
+- Dieta krajowa 45 zł.
+- Kilometrówka 1,15 / 0,89 / 0,69 / 0,42 zł. Kod trzyma ją w groszach na km (`115/89/69/42`), co jest poprawne.
+Najmniej pewne i do sprawdzenia w pierwszej kolejności: minimalne wynagrodzenie 4 806 zł i stawka godzinowa 31,40 zł. To wartości z obwieszczenia, a nie z wzoru, więc trzeba je zweryfikować w tekście aktu.
+Zastosowanie stawek budzi więcej zastrzeżeń niż same stawki (uwagi 8 do 11).
+
+## BLOKUJE
+1. **Układ RZiS i bilansu nie odpowiada załącznikowi 6** (`reports.ts:20-30`, `annual.ts:34-45`). RZiS ma 6 wierszy z literami A, B, K, L, N, Z, które nie pasują do wzoru. Brakuje kosztów ogólnego zarządu, kosztów finansowych, wyniku z działalności statutowej i gospodarczej. Bilans nie ma podziału na aktywa trwałe/obrotowe ani na fundusz statutowy i zobowiązania. Poprawka: zbudować nagłówki dokładnie wg załącznika 6 UoR i wyraźnie oznaczyć obecny widok jako "roboczy, nie do złożenia". DP.
+2. **Brak rozdziału działalności** (`chart.ts:23-26`, `ledger.ts:18`, `reports.ts:13`). Składki (701-01) i darowizny (701-02) leżą pod 701, a 700 jest opisane jako "nieodpłatna". To wewnętrznie niespójne: składki i darowizny są przychodem nieodpłatnym. FS domyślnie księguje na 702, a RZiS zlicza 700-740 razem. Nie da się pokazać wyniku działalności nieodpłatnej, odpłatnej i gospodarczej, ani podstawy do CIT. Poprawka: ustalić numerację zgodną z planem kont w polityce rachunkowości, rozdzielić konta lub analitykę, a FS kierować wg wyboru rodzaju działalności. DP.
+3. **Delegacje: zobowiązanie 234 nie jest nigdy rozliczone** (`store.tsx:140`, `delegation.ts:45`). Dokument PK ma `paid: true`, ale jest tylko dekret Wn 409 / Ma 234. Wypłaty nie ma, więc bilans wykazuje zobowiązanie wobec pracownika, które zostało zapłacone. Poprawka: dodać wypłatę (Wn 234 / Ma 100 lub 130), albo operację "wypłata delegacji" w WB/RK, albo ustawić `paid: false`.
+4. **Wynik roku zostaje na 860 bez rozliczenia** (`reports.ts:36-44`, `annual.ts:31-32`, `chart.ts:32-33`). Brak konta 800 (fundusz statutowy) i przeniesienia wyniku po zatwierdzeniu. Konto 851 jest w planie, ale nigdzie nie jest używane. W drugim roku wynik bieżący i wynik z lat ubiegłych zlewają się na 860, a bilans pokazuje je razem w "A.I". Poprawka: dodać 800 i PK "rozliczenie wyniku" (Wn 860 / Ma 800 lub zysk z lat ubiegłych) po zatwierdzeniu sprawozdania; bilans otwarcia następnego roku z 800. DP.
+
+## WAŻNE
+5. **Brak amortyzacji i umorzenia** (`chart.ts:5-6`, `equipment.ts:101`). Nie ma 071/072 ani konta kosztu amortyzacji. Środki trwałe w bilansie pokazują wartość brutto. Poprawka: dodać konta umorzenia i kosztu amortyzacji oraz plan amortyzacji, lub jasno wskazać w UI, że ST nie podlega amortyzacji w demie.
+6. **Progi 3 500 zł i 1 500 zł** (`validate.ts:64-66`, `equipment.ts:101`). Próg 3 500 zł nie jest ustawowy. W podatku dochodowym od 2018 obowiązuje 10 000 zł (DP), a w rachunkowości próg niskiej wartości ustala polityka rachunkowości jednostki. Podpowiedź "powyżej 3 500 zł to środek trwały" może wprowadzać w błąd. Poprawka: próg jako ustawienie organizacji z datą, domyślnie opisany jako "do potwierdzenia".
+7. **Dotacje** (`ledger.ts:50, 57`). Dotacja trafia w całości na 740 w dniu wpływu, bez rozliczeń międzyokresowych przychodów (konta 84x). Niewykorzystana część dotacji z projektu przekraczającego rok zawyża wynik. "Zwrot" (Wn 740) zmniejsza przychód także wtedy, gdy dotyczy lat zamkniętych, a wtedy powinien być kosztem. Poprawka: dodać rozliczenie dotacji w czasie i osobne dekrety dla zwrotu z lat ubiegłych. DP.
+8. **Ulga dla młodych liczona dla pojedynczego rachunku** (`payroll.ts:56`). Limit 85 528 zł jest roczny i narastający, a kod porównuje go z jednym brutto. Brak też kontroli oświadczenia (PIT-0) i granicy wieku. Poprawka: sumować przychody osoby z ulgą w roku i wyłączać ulgę po przekroczeniu, na rachunku pokazywać wykorzystany limit. DP.
+9. **FGŚP bez warunku minimalnego wynagrodzenia** (`payroll.ts:48-49`). FP jest naliczany tylko od brutto równego co najmniej minimalnemu, a FGŚP zawsze. Dla zlecenia obie składki zwykle idą razem (DP). Poprawka: ten sam warunek `gross >= minMonthly` dla obu.
+10. **Dzieło zawarte z własnym pracownikiem lub zleceniodawcą** (`payroll.ts:41`). Kod zawsze zwalnia dzieło ze składek, a w niektórych sytuacjach (m.in. dzieło z własnym pracownikiem) ZUS jak dla zlecenia jest należny. Poprawka: dodać pole "umowa z własnym pracownikiem" i ostrzeżenie. DP.
+11. **KUP 50% bez limitu rocznego** (`payroll.ts:59`). Prawa autorskie: roczny limit kosztów 50% (120 000 zł) nie jest kontrolowany. Brak też drugiego progu skali (32% powyżej 120 000 zł) i limitu podstawy składek emerytalnej i rentowej (30-krotność). W NGO rzadko, więc drobne ryzyko, ale warto dopisać ostrzeżenie. DP.
+12. **Brak VAT** (`ledger.ts:11, 19`; `chart.ts` bez 221/222). FZ i FS księgują całą kwotę jako koszt lub przychód. To poprawne tylko dla organizacji zwolnionej z VAT. Poprawka: pole "podatnik VAT" w organizacji i konta 221/222, albo komunikat, że demo zakłada brak VAT.
+13. **Brak kontroli salda wyciągu i raportu kasowego** (`ledger.ts:42-62`, `Statement.tsx`). Nie ma salda początkowego i końcowego ani kontroli ujemnego salda kasy. Operacja `doKasy` w WB i `doBanku` w WB księgują tylko jedną stronę przepływu (druga w RK pomijana), co działa tylko przy dyscyplinie obu dokumentów. Konta 141 (środki w drodze) brak. Poprawka: saldo końcowe = początkowe + wpływy − wypływy z blokadą oraz alert o ujemnej kasie.
+
+## DROBNE
+14. **Terminy** (`deadlines.ts:292-296`). PIT-4R i PIT-11 do 31 stycznia i końca lutego, CIT-8 do 31 marca, zatwierdzenie do 30 czerwca: wiarygodne. Etykieta w wierszu 292 wspomina PIT-11 przy PIT-4R, co dubluje wiersz 293. Złożenie sprawozdania ("10 lipca") to DP: sprawdzić, czy obowiązuje 15 dni od zatwierdzenia i do którego organu. Brak przesunięcia terminu z dnia wolnego. Zwrot dotacji "15 dni po końcu projektu" (`:301`) wynika z umowy, nie z ustawy, więc należy go pobierać z projektu.
+15. **Numer `ZR/RRRR` w `nextNumber`** (`numbering.ts:20`). `parseInt("2026")` dałby sekwencję 2026 w grupie PK. Dziś `nextNumber` nie jest wołane z UI, więc to latentne. Poprawka: pomijać dokumenty zamknięcia w `nextNumber` jak w `checks.ts:163`.
+16. **Konto kosztu umów dzieło** (`ledger.ts:31`). Dzieło księgowane na 404 (wynagrodzenia), a część planów kont kieruje je na usługi obce (402). Do potwierdzenia z polityką rachunkowości. Dokument rachunku do dzieła ma `kind: "UZ"` (`store.tsx:148`).
+17. **Delegacje: zakres** (`delegation.ts`). Brak diet zagranicznych, ryczałtów (noclegi, dojazdy), limitów zwolnienia z PIT i rozróżnienia pracownika, zleceniobiorcy i wolontariusza. Przy kilometrówce brak ewidencji uzasadnionej poleceniem wyjazdu. W demie wystarczy adnotacja o ograniczeniach.
+18. **Zaokrąglenia** (`payroll.ts:33-34`). `Math.round` na groszach daje poprawny wynik dla dodatnich liczb. Podstawę PIT i zaliczkę liczymy do pełnych złotych. Brak obsługi kwoty zmniejszającej (nie dotyczy zlecenia, DP) i ujemnych korekt.
+19. **`healthOnly`** (`payroll.ts:23`) opisuje "inny tytuł ≥ minimalnej", ale kod nie sprawdza drugiego tytułu. Poprawić nazwę lub dodać pole z kwotą drugiego tytułu.
+20. **UEPiK** (`uepik.ts`). Dochód = kol. 10 − kol. 11 jest oznaczony jako orientacyjny, co uczciwie. Limit przychodu i warunki stosowania są w ADR-0002 jako niepotwierdzone. Zostawić jako DP.
