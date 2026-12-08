@@ -6,6 +6,7 @@ import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProj
 interface Store {
   undo: { text: string; run: () => Promise<void> } | null;
   clearUndo(): void;
+  pushUndo(text: string, run: () => Promise<void>): void;
   loading: boolean;
   orgs: Organization[];
   org: Organization | null;
@@ -97,6 +98,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const value: Store = {
     undo,
     clearUndo: () => setUndo(null),
+    pushUndo: (text, run) => setUndo({ text, run }),
     loading, orgs, org, docs, projects, applications, people, letters, equipment,
     async addEquipment(e) {
       if (!org) return;

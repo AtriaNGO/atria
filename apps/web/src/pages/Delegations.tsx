@@ -65,7 +65,7 @@ function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => v
 }
 
 export function DelegationsPage() {
-  const { people, docs } = useStore();
+  const { people, docs, removeDocument, restoreDocument, pushUndo } = useStore();
   const [adding, setAdding] = useState(false);
   const list = docs.filter(isDelegation);
   const add = people.length ? <Button variant="accent" onClick={() => setAdding(true)}>{t.delegations.add}</Button> : <p>{t.delegations.needPerson} <Link to="/kadry">{t.nav.people}</Link></p>;
@@ -75,7 +75,7 @@ export function DelegationsPage() {
       {list.length === 0 ? <EmptyState title={t.delegations.emptyTitle} text={t.delegations.emptyText} action={add} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.delegations.title}>
           <table className="at-table stack"><caption className="sr-only">{t.delegations.title}</caption>
-            <thead><tr><th>{t.delegations.cols.number}</th><th>{t.delegations.cols.date}</th><th>{t.delegations.cols.person}</th><th>{t.delegations.cols.purpose}</th><th className="num">{t.delegations.cols.total}</th></tr></thead>
+            <thead><tr><th>{t.delegations.cols.number}</th><th>{t.delegations.cols.date}</th><th>{t.delegations.cols.person}</th><th>{t.delegations.cols.purpose}</th><th className="num">{t.delegations.cols.total}</th><th><span className="sr-only">{t.delegations.cols.actions}</span></th></tr></thead>
             <tbody>{[...list].reverse().map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.delegations.cols.number} className="mono">{d.number}</th>
@@ -83,6 +83,7 @@ export function DelegationsPage() {
                 <td data-label={t.delegations.cols.person}>{d.counterparty}</td>
                 <td data-label={t.delegations.cols.purpose}>{d.description}</td>
                 <td data-label={t.delegations.cols.total} className="num">{formatMoney(d.amount)}</td>
+                <td><Button variant="line" aria-label={`${t.delegations.remove}: ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) pushUndo(t.toast.removedItem(gone.number), async () => { await restoreDocument(gone); }); }}>{t.delegations.remove}</Button></td>
               </tr>))}
             </tbody>
           </table>

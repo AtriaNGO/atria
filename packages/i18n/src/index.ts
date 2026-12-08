@@ -187,7 +187,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     summary: "Zestawienie ZUS i PIT", summaryEmpty: "Rachunki pojawią się tutaj po zaksięgowaniu.", month: "Miesiąc", gross2: "Brutto", zusEmp: "ZUS pracownika", zusPayer: "ZUS płatnika", pitCol: "PIT",
     ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.",
   },
-  delegations: {
+  delegations: { remove: "Usuń",
     title: "Delegacje i kilometrówka", lead: "Rozlicz podróż służbową: diety, przejazdy, noclegi i kilometry własnym pojazdem.", add: "Rozlicz delegację",
     emptyTitle: "Nie ma jeszcze delegacji", emptyText: "Dodaj osobę w Kadrach, a potem rozlicz jej pierwszą podróż.", needPerson: "Najpierw dodaj osobę w Kadrach.",
     person: "Osoba", purpose: "Cel i trasa", start: "Wyjazd", end: "Powrót", vehicle: "Pojazd własny", noVehicle: "Bez pojazdu własnego", km: "Liczba kilometrów",
@@ -195,7 +195,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     more: "Posiłki i koszty dodatkowe", breakfast: "Śniadania zapewnione", lunch: "Obiady zapewnione", dinner: "Kolacje zapewnione", tickets: "Bilety", lodging: "Noclegi", other: "Inne koszty",
     preview: "Rozliczenie", hours: "Czas podróży", allowance: "Dieta po potrąceniu posiłków", mileage: "Kilometrówka", total: "Do wypłaty", save: "Zaksięguj rozliczenie", number: "Numer",
     errPurpose: "Napisz, dokąd i po co jedzie osoba.", errTime: "Powrót musi być po wyjeździe.", errKm: "Wpisz liczbę kilometrów albo wybierz „Bez pojazdu własnego”.",
-    ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.", cols: { number: "Numer", date: "Data", person: "Osoba", purpose: "Cel", total: "Kwota" },
+    ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.", cols: { number: "Numer", date: "Data", person: "Osoba", purpose: "Cel", total: "Kwota", actions: "Działania" },
   },
   uepik: {
     title: "Przychody i koszty", lead: "Każdy wpis trafia do zestawienia przychodów i kosztów. Nie trzeba znać kont ani dekretów.", add: "Dodaj wpis",
