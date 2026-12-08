@@ -28,7 +28,7 @@ interface Store {
   createProjectFromApplication(id: string): Promise<void>;
   addProject(p: Omit<Project, "id" | "organizationId">): Promise<void>;
   removeProject(id: string): Promise<void>;
-  updateProject(id: string, patch: Partial<Pick<Project, "indicators" | "contributions">>): Promise<void>;
+  updateProject(id: string, patch: Partial<Omit<Project, "id" | "organizationId">>): Promise<void>;
   createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
   loadSample(regime?: "full" | "uepik"): Promise<void>;
   switchOrg(id: string | null): Promise<void>;

@@ -129,6 +129,7 @@ export const pl = {
     },
   },
   projects: {
+    edit: "Edytuj projekt", editTitle: "Edytuj projekt", errPct: "Wpisz procent od 0 do 100.", shiftMode: "Rodzaj przesunięć", shiftModeHint: "Jak umowa liczy dozwolone przesunięcia między pozycjami.", modeChange: "Zmiana: pozycja może wzrosnąć lub zmaleć o ten procent", modeIncrease: "Zwiększenie: pozycja może tylko wzrosnąć o ten procent", removeLine: (n: number) => `Usuń pozycję ${n}`,
     removeConfirm: (n: string) => `Usuń projekt „${n}”`, removeBlocked: (n: number) => `Do projektu przypisano ${n} dokumentów. Po usunięciu zostaną bez projektu i pozycji budżetu.`, removeKeep: "Zostaw projekt",
     title: "Projekty", lead: "Dotacje, budżety i to, ile już wydano.", new: "Dodaj projekt", emptyTitle: "Nie masz jeszcze projektów", emptyText: "Dodaj projekt z umowy dotacyjnej, a będziesz widzieć stan każdej pozycji budżetu.",
     name: "Nazwa projektu", funder: "Grantodawca", grant: "Kwota dotacji", start: "Początek", end: "Koniec", shift: "Dozwolone przesunięcia (%)", shiftHint: "Zwykle 10. Znajdziesz to w umowie.",
