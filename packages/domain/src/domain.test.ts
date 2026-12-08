@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_CHART, HR_DOC_KINDS, buildHrDocument, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
+  DEFAULT_CHART, nextBillNumber, nextContractNumber, HR_DOC_KINDS, buildHrDocument, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
   postPayment, postPurchaseInvoice, postSalesInvoice, postSplitPurchase, rzis, shiftRange, trialBalance, validateDocument, validateShifts,
 } from "./index";
 
@@ -395,5 +395,17 @@ describe("dokumenty kadrowe", () => {
     expect(d).toContain("Fundacja X");
     expect(unfilledMarkers(d)).toContain("przedmiot");
     expect(HR_DOC_KINDS).toHaveLength(12);
+  });
+});
+
+describe("numeracja umów i rachunków", () => {
+  it("umowa: kolejny numer w roku, osobno dla rodzaju", () => {
+    expect(nextContractNumber("zlecenie", "2026-03-01", [])).toBe("UZ/2026/1");
+    expect(nextContractNumber("zlecenie", "2026-03-01", ["UZ/2026/1", "UZ/2026/7", "UD/2026/9"])).toBe("UZ/2026/8");
+    expect(nextContractNumber("dzielo", "2027-01-05", ["UD/2026/9"])).toBe("UD/2027/1");
+  });
+  it("rachunek: kolejny numer w miesiącu", () => {
+    expect(nextBillNumber("2026-03-15", ["2026/03/1", "2026/03/2", "2026/02/5"])).toBe("2026/03/3");
+    expect(nextBillNumber("2026-04-01", ["2026/03/2"])).toBe("2026/04/1");
   });
 });

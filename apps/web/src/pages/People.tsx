@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ageOn, belowMinHourly, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
+import { ageOn, belowMinHourly, nextBillNumber, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
@@ -38,7 +38,7 @@ function NewPerson({ onClose }: { onClose: () => void }) {
 
 function NewBill({ people, onClose }: { people: Person[]; onClose: () => void }) {
   const { addBill, docs } = useStore();
-  const [v, setV] = useState({ personId: people[0]?.id ?? "", type: "zlecenie" as ContractType, number: `${new Date().getFullYear()}/${String(docs.filter((d) => d.kind === "UZ").length + 1).padStart(2, "0")}`, date: today(), gross: "", hours: "", copyright: false, sickness: false });
+  const [v, setV] = useState({ personId: people[0]?.id ?? "", type: "zlecenie" as ContractType, number: nextBillNumber(today(), docs.filter((d) => d.kind === "UZ").map((d) => d.number)), date: today(), gross: "", hours: "", copyright: false, sickness: false });
   const [touched, setTouched] = useState(false);
   const person = people.find((p) => p.id === v.personId);
   const gross = parseMoney(v.gross) ?? 0;
@@ -64,7 +64,7 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
         <div className="at-field"><label htmlFor="bt">{t.hr.type}</label>
           <select id="bt" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ContractType })}>{(Object.keys(t.hr.types) as ContractType[]).map((k) => <option key={k} value={k}>{t.hr.types[k]}</option>)}</select></div>
         <Field label={t.hr.number} value={v.number} error={touched ? err.number : null} onChange={(e) => setV({ ...v, number: e.target.value })} />
-        <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+        <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value, number: nextBillNumber(e.target.value, docs.filter((d) => d.kind === "UZ").map((d) => d.number)) })} />
         <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={touched ? err.gross : null} onChange={(e) => setV({ ...v, gross: e.target.value })} />
         {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={err.hours} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
         {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
