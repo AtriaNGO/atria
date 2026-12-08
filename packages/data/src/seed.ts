@@ -93,9 +93,10 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     doc({ id: "fz4", kind: "FZ", number: "FZ/04/2026", date: "2026-03-18", counterparty: "Drukarnia Słowo", description: "Plakaty i ulotki projektu", amount: 369000, paid: false, dueDate: "2026-12-30", projectId, lineId: lines[1]!.id, entries: postSplitPurchase([{ account: "401-01", amount: 369000 }]) }),
     doc({ id: "fs1", kind: "FS", number: "FS/01/2026", date: "2026-04-05", counterparty: "Szkoła Podstawowa nr 1", description: "Zajęcia dla uczniów", amount: 400000, entries: [...postSalesInvoice(400000), ...postReceipt(400000)] }),
     doc({ id: "uz1", kind: "UZ", number: "UZ/01/2026", date: "2026-04-30", counterparty: "Anna Wzorowa", description: "Umowa zlecenia: prowadzenie zajęć", amount: pr.gross, projectId, lineId: lines[0]!.id, payroll, entries: postContract({ gross: pr.gross, employeeZus: pr.employeeZus, pit: pr.pit, employerZus: pr.employerZus }, true) }),
+    doc({ id: "wb4", kind: "WB", number: "WB/04/2026", date: "2026-05-05", counterparty: "Bank", description: "Wypłata gotówki do kasy", amount: 50000, entries: postOperation({ kind: "doKasy", amount: 50000 }) }),
     doc({ id: "rk1", kind: "RK", number: "RK/05/2026", date: "2026-05-12", counterparty: "Sklep Biurowy", description: "Zakup artykułów biurowych", amount: 8500, entries: postOperation({ kind: "wydatek", amount: 8500 }, true) }),
     doc({ id: "wb3", kind: "WB", number: "WB/03/2026", date: "2026-05-31", counterparty: "Bank", description: "Opłata za prowadzenie rachunku", amount: 2500, entries: postOperation({ kind: "oplata", amount: 2500 }) }),
-    doc({ id: "pk1", kind: "PK", number: "PK/06/2026", date: "2026-06-14", counterparty: "Anna Wzorowa", description: "Rozliczenie delegacji służbowej", amount: del.total, delegation: true, paid: false, entries: postDelegation(del.total) }),
+    doc({ id: "pk1", kind: "PK", number: "DL/2026/1", date: "2026-06-14", counterparty: "Anna Wzorowa", description: "Rozliczenie delegacji służbowej", amount: del.total, delegation: true, paid: false, entries: postDelegation(del.total) }),
   ];
   return { documents, projects, applications, people, letters, equipment };
 }
