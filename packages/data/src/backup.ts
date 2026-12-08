@@ -28,10 +28,27 @@ export async function exportOrganization(repos: Repositories, orgId: string): Pr
 }
 
 const isArr = (v: unknown): v is unknown[] => Array.isArray(v);
+const MAX_CHARS = 25_000_000;
+const MAX_RECORDS = 50_000;
+const str = (x: unknown) => typeof x === "string";
+const num = (x: unknown) => typeof x === "number" && Number.isFinite(x);
+const rec = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
+const entriesOk = (v: unknown) => isArr(v) && v.every((e) => rec(e) && str(e.debit) && str(e.credit) && num(e.amount));
+
+/** Minimalna kontrola kształtu rekordów, żeby uszkodzony plik nie wywracał aplikacji po wczytaniu. */
+const SHAPE: Record<string, (x: Record<string, unknown>) => boolean> = {
+  documents: (x) => str(x.kind) && str(x.number) && str(x.date) && num(x.amount) && typeof x.paid === "boolean" && entriesOk(x.entries),
+  projects: (x) => str(x.name),
+  applications: (x) => str(x.name),
+  people: (x) => str(x.firstName) && str(x.lastName) && str(x.birthDate),
+  letters: (x) => str(x.number) && str(x.date),
+  equipment: (x) => str(x.number) && str(x.name),
+};
 
 /** Sprawdza strukturę pliku. Zwraca kopię albo kod błędu (tekst do i18n po stronie UI). */
 export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: false; error: "json" | "format" | "version" | "content" } {
   let raw: unknown;
+  if (text.length > MAX_CHARS) return { ok: false, error: "content" };
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "json" }; }
   if (!raw || typeof raw !== "object") return { ok: false, error: "format" };
   const b = raw as Record<string, unknown>;
@@ -43,6 +60,13 @@ export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: 
   if (b.letters !== undefined && !isArr(b.letters)) return { ok: false, error: "content" };
   if (b.equipment !== undefined && !isArr(b.equipment)) return { ok: false, error: "content" };
   if (![b.documents, b.projects, b.applications, b.people, ...(isArr(b.letters) ? [b.letters] : []), ...(isArr(b.equipment) ? [b.equipment] : [])].every(ownedBy)) return { ok: false, error: "content" };
+  for (const [key, check] of Object.entries(SHAPE)) {
+    const list = b[key];
+    if (list === undefined) continue;
+    if (!(list as unknown[]).every((x) => rec(x) && check(x))) return { ok: false, error: "content" };
+  }
+  const total = [b.documents, b.projects, b.applications, b.people, b.letters, b.equipment].reduce<number>((n, l) => n + (isArr(l) ? l.length : 0), 0);
+  if (total > MAX_RECORDS) return { ok: false, error: "content" };
   return { ok: true, backup: raw as Backup };
 }
 
@@ -56,22 +80,37 @@ export async function summarizeBackup(repos: Repositories, b: Backup): Promise<B
  * wszystkie identyfikatory dostają nowe wartości (z zachowaniem powiązań), a nazwa dopisek „(kopia)”.
  */
 export async function importBackup(repos: Repositories, b: Backup, newId: () => string = () => crypto.randomUUID()): Promise<Organization> {
-  const exists = (await repos.organizations.list()).some((o) => o.id === b.organization.id);
+  const orgs = await repos.organizations.list();
+  const exists = orgs.some((o) => o.id === b.organization.id);
+  // Identyfikatory rekordów zajęte w którejkolwiek organizacji: import nie może ich nadpisać.
+  const taken = new Set<string>();
+  for (const o of orgs) {
+    const lists = await Promise.all([repos.documents.list(o.id), repos.projects.list(o.id), repos.applications.list(o.id), repos.people.list(o.id), repos.letters.list(o.id), repos.equipment.list(o.id)]);
+    for (const l of lists) for (const x of l) taken.add(x.id);
+  }
+  const records = [...b.documents, ...b.projects, ...b.applications, ...b.people, ...(b.letters ?? []), ...(b.equipment ?? [])];
   let data: Backup = b;
-  if (exists) {
-    const ids = new Map<string, string>();
-    for (const x of [b.organization, ...b.documents, ...b.projects, ...b.applications, ...b.people, ...(b.letters ?? []), ...(b.equipment ?? [])]) ids.set(x.id, newId());
+  const ids = new Map<string, string>();
+  if (exists) ids.set(b.organization.id, newId());
+  for (const x of records) if (exists || taken.has(x.id)) ids.set(x.id, newId());
+  if (ids.size > 0) {
     // Zamieniamy tylko całe wartości tekstowe równe staremu identyfikatorowi (z cudzysłowami), więc nie ruszamy innych tekstów.
     const json = JSON.stringify(b).replace(/"((?:[^"\\]|\\.)*)"/g, (m, s: string) => (ids.has(s) ? JSON.stringify(ids.get(s)) : m));
     data = JSON.parse(json) as Backup;
-    data.organization = { ...data.organization, name: `${data.organization.name} (kopia)` };
+    if (exists) data.organization = { ...data.organization, name: `${data.organization.name} (kopia)` };
   }
-  await repos.organizations.save(data.organization);
-  for (const d of data.documents) await repos.documents.save(d);
-  for (const p of data.projects) await repos.projects.save(p);
-  for (const a of data.applications) await repos.applications.save(a);
-  for (const p of data.people) await repos.people.save(p);
-  for (const l of data.letters ?? []) await repos.letters.save(l);
-  for (const e of data.equipment ?? []) await repos.equipment.save(e);
+  const orgId = data.organization.id;
+  try {
+    await repos.organizations.save(data.organization);
+    for (const d of data.documents) await repos.documents.save(d);
+    for (const p of data.projects) await repos.projects.save(p);
+    for (const a of data.applications) await repos.applications.save(a);
+    for (const p of data.people) await repos.people.save(p);
+    for (const l of data.letters ?? []) await repos.letters.save(l);
+    for (const e of data.equipment ?? []) await repos.equipment.save(e);
+  } catch (err) {
+    await repos.organizations.remove(orgId); // wycofanie częściowego importu (usuwa tylko nową organizację)
+    throw err;
+  }
   return data.organization;
 }

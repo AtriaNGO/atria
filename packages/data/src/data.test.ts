@@ -66,3 +66,28 @@ describe("kopia zapasowa", () => {
     expect(parseBackup(JSON.stringify(bad))).toEqual({ ok: false, error: "content" });
   });
 });
+
+describe("bezpieczeństwo importu kopii", () => {
+  it("plik z nową organizacją, ale cudzymi id rekordów, nie nadpisuje danych innej organizacji", async () => {
+    const r = createMemoryRepositories();
+    await r.organizations.save(SAMPLE_ORG);
+    const victim = seedDocuments(SAMPLE_ORG.id);
+    for (const d of victim) await r.documents.save(d);
+    const before = JSON.stringify(await r.documents.list(SAMPLE_ORG.id));
+    const evil = await exportOrganization(r, SAMPLE_ORG.id);
+    evil.organization = { ...evil.organization, id: "obca-org" };
+    evil.documents = evil.documents.map((d) => ({ ...d, organizationId: "obca-org", description: "ZMIENIONE" }));
+    const parsed = parseBackup(JSON.stringify(evil));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) await importBackup(r, parsed.backup);
+    expect(JSON.stringify(await r.documents.list(SAMPLE_ORG.id))).toBe(before);
+    expect((await r.documents.list("obca-org"))).toHaveLength(evil.documents.length);
+  });
+  it("odrzuca rekordy o złym kształcie", () => {
+    const base = { format: "atria-backup", version: 1, exportedAt: "x", organization: { id: "o", name: "N" }, projects: [], applications: [], people: [] };
+    const bad = { ...base, documents: [{ id: "d", organizationId: "o", kind: "FZ", number: "1", date: "2026-01-01", amount: "dużo", paid: false, entries: [] }] };
+    expect(parseBackup(JSON.stringify(bad))).toEqual({ ok: false, error: "content" });
+    const bad2 = { ...base, documents: [{ id: "d", organizationId: "o", kind: "FZ", number: "1", date: "2026-01-01", amount: 1, paid: false, entries: [{ debit: 5 }] }] };
+    expect(parseBackup(JSON.stringify(bad2))).toEqual({ ok: false, error: "content" });
+  });
+});

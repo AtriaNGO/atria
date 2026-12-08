@@ -191,7 +191,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removeProject(id) {
       if (!org) return;
-      await r.projects.remove(id);
+      // Dokumenty i wnioski zostają, ale tracą powiązanie z usuniętym projektem.
+      for (const d of await r.documents.list(org.id)) if (d.projectId === id) await r.documents.save({ ...d, projectId: undefined, lineId: undefined });
+      for (const a of await r.applications.list(org.id)) if (a.projectId === id) await r.applications.save({ ...a, projectId: undefined });
+      await r.projects.remove(org.id, id);
       await reloadDocs(org.id);
     },
     async createOrg(o, withSample) {

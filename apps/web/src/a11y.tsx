@@ -10,7 +10,7 @@ const defaults = (): A11y => ({
 });
 
 export function useA11y() {
-  const [s, setS] = useState<A11y>(() => ({ ...defaults(), ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }));
+  const [s, setS] = useState<A11y>(() => ({ ...defaults(), ...(() => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })() }));
   useEffect(() => {
     const d = document.documentElement.dataset;
     d.theme = s.theme; d.text = s.text; d.contrast = s.contrast; d.invert = String(s.invert); d.links = String(s.links); d.spacing = String(s.spacing); d.motion = s.motion;

@@ -17,7 +17,7 @@ export interface OrganizationRepository {
 export interface ProjectRepository {
   list(org: OrganizationId): Promise<Project[]>;
   save(p: Project): Promise<void>;
-  remove(id: string): Promise<void>;
+  remove(org: OrganizationId, id: string): Promise<void>;
 }
 export interface ApplicationRepository {
   list(org: OrganizationId): Promise<Application[]>;
@@ -86,7 +86,7 @@ export function createDexieRepositories(): Repositories {
     projects: {
       list: (org) => db.projects.where("organizationId").equals(org).toArray(),
       save: async (p) => { await db.projects.put(p); },
-      remove: async (id) => { await db.projects.delete(id); },
+      remove: async (org, id) => { await db.projects.where({ id, organizationId: org }).delete(); },
     },
     people: {
       list: (org) => db.people.where("organizationId").equals(org).toArray(),
@@ -144,7 +144,7 @@ export function createMemoryRepositories(): Repositories {
     projects: {
       list: async (org) => [...projects.values()].filter((p) => p.organizationId === org),
       save: async (p) => { projects.set(p.id, p); },
-      remove: async (id) => { projects.delete(id); },
+      remove: async (org, id) => { if (projects.get(id)?.organizationId === org) projects.delete(id); },
     },
     people: {
       list: async (org) => [...people.values()].filter((p) => p.organizationId === org),

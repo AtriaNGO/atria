@@ -17,10 +17,12 @@ export function UepikStatementPage() {
   const sumRow = (label: string, s: UepikSums) => (
     <tr><th scope="row" colSpan={5}>{label}</th>{COLS.map((c) => <td key={c} className="num"><strong>{formatMoney(s[c])}</strong></td>)}</tr>
   );
+  /** Komórki zaczynające się od =, +, -, @ Excel uruchomiłby jako formułę, więc dopisujemy apostrof. */
+  const safeCell = (v: string) => (/^[=+\-@	]/.test(v) && !/^-?[0-9]+(,[0-9]+)?$/.test(v) ? `'${v}` : v);
   const csv = () => {
     const head = ["Lp", "Data", "Nr dowodu", "Kontrahent", "Opis", ...COLS.map((c) => t.uepik[c])];
     const lines = rows.map((r) => [r.lp, r.date, r.number, r.counterparty, r.description, ...COLS.map((c) => (r[c] / 100).toFixed(2).replace(".", ","))]);
-    const text = [head, ...lines].map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const text = [head, ...lines].map((l) => l.map((x) => `"${safeCell(String(x)).replace(/"/g, '""')}"`).join(";")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
     a.download = `zestawienie-${year}.csv`; a.click(); URL.revokeObjectURL(a.href);
