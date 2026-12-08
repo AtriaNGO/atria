@@ -138,8 +138,9 @@ export function DashboardPage() {
                 return (
                   <li key={p.id} className="proj-row">
                     <Link to="/projekty">{p.name}</Link>
-                    <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${p.name}: ${pct}%`}><i style={{ width: `${pct}%` }} /><b className="time-mark" style={{ left: `${time}%` }} aria-hidden="true" /></div>
-                    <span className="muted mono">{formatMoney(spent)} / {formatMoney(p.grant)} · {t.dashboard.spentPct(pct, time)}</span>
+                    <div className="at-bar" role="img" aria-label={`${p.name}: ${t.dashboard.spentPct(pct, time)}`}><span style={{ width: `${pct}%` }} /></div>
+                    <div className="at-meta"><span>{formatMoney(spent)}</span><span>{formatMoney(p.grant)}</span></div>
+                    <p className="muted">{t.dashboard.spentPct(pct, time)}</p>
                   </li>
                 );
               })}

@@ -117,8 +117,8 @@
 /* Pulpit */
 .kpi .kpi-h{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14px}
 .kpi .stat{font-size:24px}
-.dash-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
-.dash-grid h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 var(--space-3)}
+.dash-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));align-items:start}
+.dash-grid h2{display:flex;align-items:center;gap:8px;margin:0 0 var(--space-3)}
 @media (min-width:1100px){.dash-todo{grid-column:span 2}.dash-chart-card{grid-column:span 2}}
 .dash-chart{width:100%;height:auto;display:block}
 .dash-chart .bar-rev{fill:var(--ok)}
@@ -141,6 +141,4 @@ dl.kv dd{margin:0;text-align:right}
 .dash-chart g[tabindex]{outline:none}
 .dash-chart g[tabindex]:focus-visible rect,.dash-chart g.bar-on rect{stroke:var(--ink);stroke-width:1.5}
 .chart-read{min-height:1.5em;font-size:14px;margin:var(--space-2) 0 0;color:var(--ink-2)}
-.progress{position:relative;overflow:visible}
-.progress i{border-radius:4px}
-.time-mark{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:1px}
+@media (max-width:600px){.cards.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}.kpi .stat{font-size:16px;overflow-wrap:anywhere}.kpi .kpi-h{font-size:13px}}
