@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
-import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, type PayrollInput, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -12,6 +12,7 @@ interface Store {
   people: Person[];
   addPerson(p: Omit<Person, "id" | "organizationId">): Promise<void>;
   removePerson(id: string): Promise<void>;
+  addDelegation(i: { person: Person; number: string; date: string; description: string; total: number }): Promise<void>;
   addBill(i: { person: Person; input: PayrollInput; number: string; date: string; description: string }): Promise<void>;
   addApplication(a: { name: string; funder: string; amount: number; status: ApplicationStatus; resultDate?: string }): Promise<void>;
   setApplicationStatus(id: string, status: ApplicationStatus): Promise<void>;
@@ -79,6 +80,14 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async removePerson(id) {
       if (!org) return;
       await r.people.remove(org.id, id);
+      await reloadDocs(org.id);
+    },
+    async addDelegation({ person, number, date, description, total }) {
+      if (!org) return;
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number, date, counterparty: `${person.firstName} ${person.lastName}`,
+        description, amount: total, paid: true, entries: postDelegation(total),
+      });
       await reloadDocs(org.id);
     },
     async addBill({ person, input, number, date, description }) {

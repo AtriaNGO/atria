@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -99,6 +99,16 @@ export const pl = {
     preview: "Wyliczenie", net: "Do wypłaty", social: "Składki społeczne pracownika", health: "Składka zdrowotna", pit: "Zaliczka PIT", employer: "Składki płatnika (koszt organizacji)", saveBill: "Zaksięguj rachunek",
     summary: "Zestawienie ZUS i PIT", summaryEmpty: "Rachunki pojawią się tutaj po zaksięgowaniu.", month: "Miesiąc", gross2: "Brutto", zusEmp: "ZUS pracownika", zusPayer: "ZUS płatnika", pitCol: "PIT",
     ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.",
+  },
+  delegations: {
+    title: "Delegacje i kilometrówka", lead: "Rozlicz podróż służbową: diety, przejazdy, noclegi i kilometry własnym pojazdem.", add: "Rozlicz delegację",
+    emptyTitle: "Nie ma jeszcze delegacji", emptyText: "Dodaj osobę w Kadrach, a potem rozlicz jej pierwszą podróż.", needPerson: "Najpierw dodaj osobę w Kadrach.",
+    person: "Osoba", purpose: "Cel i trasa", start: "Wyjazd", end: "Powrót", vehicle: "Pojazd własny", noVehicle: "Bez pojazdu własnego", km: "Liczba kilometrów",
+    vehicles: { car: "Samochód powyżej 900 cm³", carSmall: "Samochód do 900 cm³", motorcycle: "Motocykl", moped: "Motorower" },
+    more: "Posiłki i koszty dodatkowe", breakfast: "Śniadania zapewnione", lunch: "Obiady zapewnione", dinner: "Kolacje zapewnione", tickets: "Bilety", lodging: "Noclegi", other: "Inne koszty",
+    preview: "Rozliczenie", hours: "Czas podróży", allowance: "Dieta po potrąceniu posiłków", mileage: "Kilometrówka", total: "Do wypłaty", save: "Zaksięguj rozliczenie", number: "Numer",
+    errPurpose: "Napisz, dokąd i po co jedzie osoba.", errTime: "Powrót musi być po wyjeździe.", errKm: "Wpisz liczbę kilometrów albo wybierz „Bez pojazdu własnego”.",
+    ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.", cols: { number: "Numer", date: "Data", person: "Osoba", purpose: "Cel", total: "Kwota" },
   },
   uepik: {
     title: "Przychody i koszty", lead: "Każdy wpis trafia do zestawienia przychodów i kosztów. Nie trzeba znać kont ani dekretów.", add: "Dodaj wpis",

@@ -274,3 +274,24 @@ describe("kadry: rachunki, PESEL", () => {
     expect(ageOn("2000-06-15", "2026-06-15")).toBe(26);
   });
 });
+
+import { allowanceFor, calcDelegation, postDelegation } from "./index";
+describe("delegacje i kilometrówka", () => {
+  it("dieta wg czasu podróży", () => {
+    expect([allowanceFor(7, 4500), allowanceFor(10, 4500), allowanceFor(13, 4500)]).toEqual([0, 2250, 4500]);
+    expect(allowanceFor(24 + 6, 4500)).toBe(4500 + 2250); // doba + reszta do 8 h
+    expect(allowanceFor(48 + 10, 4500)).toBe(4500 * 3); // dwie doby + reszta > 8 h
+  });
+  it("posiłki pomniejszają dietę (nie poniżej zera), kilometrówka wg pojazdu", () => {
+    const r = calcDelegation({ hours: 13, vehicle: "car", km: 100, meals: { breakfast: 1, lunch: 1, dinner: 0 }, tickets: 1000, lodging: 0, other: 0 });
+    expect(r.mealDeduction).toBe(Math.round(0.75 * 4500));
+    expect(r.allowance).toBe(4500 - r.mealDeduction);
+    expect(r.mileage).toBe(11500);
+    expect(r.total).toBe(r.allowance + 11500 + 1000);
+    expect(calcDelegation({ hours: 9, km: 0, meals: { breakfast: 3, lunch: 3, dinner: 3 }, tickets: 0, lodging: 0, other: 0 }).allowance).toBe(0);
+  });
+  it("księguje Wn koszt / Ma 234", () => {
+    expect(postDelegation(5000)).toEqual([{ debit: "409", credit: "234", amount: 5000 }]);
+    expect(postDelegation(0)).toEqual([]);
+  });
+});
