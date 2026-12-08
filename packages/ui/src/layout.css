@@ -36,7 +36,7 @@ details.more[open]>.at-btn{margin-top:8px}
 .drawer a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-soft-ink)}
 .drawer svg{width:18px;height:18px}
 .demo-banner{background:var(--warn-soft);color:var(--warn);font:500 14px var(--font-sans);padding:8px var(--space-4);text-align:center}
-main{max-width:var(--container);margin:0 auto;padding:var(--space-5) var(--space-4) var(--space-7)}
+main{width:100%;max-width:var(--container);margin:0 auto;padding:var(--space-5) var(--space-4) var(--space-7)}
 .page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:var(--space-5)}
 .page-head p{margin:4px 0 0;color:var(--ink-2)}
 .table-wrap{overflow-x:auto}
@@ -187,3 +187,5 @@ td.actions{display:table-cell;margin-top:0}
 .wiz-progress i{background:linear-gradient(90deg in oklch,var(--grad-1),var(--grad-2) 55%,var(--grad-3))}
 .navfoot .org-switch{flex:1 1 100%}
 .navfoot a.iconbtn{margin-left:auto}
+/* baner demo (32 px) nad paskiem: bez niego szuflada wymuszała przewijanie całej strony */
+@media (min-width:1100px){body:has(.demo-banner) .drawer{height:calc(100vh - 60px - 36px)}}

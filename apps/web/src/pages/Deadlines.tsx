@@ -61,8 +61,7 @@ export function DeadlinesPage() {
                     <button type="button" className="cal-cell" onClick={() => setPicked(picked === key ? null : key)} aria-pressed={picked === key} aria-current={key === today ? "date" : undefined}
                       aria-label={`${d} ${t.deadlines.monthsGen[ym.m]}${key === today ? `, ${t.deadlines.todayWord}` : ""}${ev.length ? `, ${ev.map((e) => `${e.label} (${t.deadlines.cat[e.category].toLowerCase()}, ${t.deadlines.status[deadlineStatus(e.date, today)].toLowerCase()})`).join("; ")}` : ""}`}>
                       <span className="cal-num">{d}</span>
-                      {ev.slice(0, 1).map((e) => <span key={e.id} className={`cal-chip cal-chip-${e.category}`} aria-hidden>{e.label}</span>)}
-                      {ev.length > 1 && <span className="cal-more" aria-hidden>+{ev.length - 1}</span>}
+                      {ev.length > 0 && <span className="cal-dots" aria-hidden>{[...new Set(ev.map((e) => e.category))].slice(0, 4).map((c) => <span key={c} className={`cal-dot cal-chip-${c}`} />)}{ev.length > 1 && <span className="cal-more">{ev.length}</span>}</span>}
                     </button>
                   </div>
                 );

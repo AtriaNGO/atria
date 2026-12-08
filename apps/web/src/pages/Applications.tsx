@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Trash2 } from "lucide-react";
 import { applicationSummary, canCreateProject, parseMoney, STATUS_ORDER, type ApplicationStatus } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead } from "@atria/ui";
 import { AppWizard } from "../Wizard";
@@ -60,31 +61,23 @@ export function ApplicationsPage() {
               <Card key={s}><div>{t.applications.statuses[s]}</div><div className="stat">{formatMoney(sum[s].sum)}</div><p className="muted">{t.applications.summary(sum[s].count)}</p></Card>
             ))}
           </div>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.applications.title}>
-            <table className="at-table stack"><caption className="sr-only">{t.applications.title}</caption>
-              <thead><tr><th>{t.applications.name}</th><th>{t.applications.funder}</th><th className="num">{t.applications.amount}</th><th>{t.applications.status}</th><th>{t.applications.resultDate}</th><th /></tr></thead>
-              <tbody>
-                {applications.map((a) => (
-                  <tr key={a.id}>
-                    <th scope="row" data-label={t.applications.name}>{a.name}</th>
-                    <td data-label={t.applications.funder}>{a.funder || t.projects.noFunder}</td>
-                    <td data-label={t.applications.amount} className="num">{formatMoney(a.amount)}</td>
-                    <td data-label={t.applications.status}>
-                      <Badge tone={TONE[a.status]}>{t.applications.statuses[a.status]}</Badge>{" "}
-                      <select aria-label={`${t.applications.changeStatus}: ${a.name}`} value={a.status} onChange={(e) => void setApplicationStatus(a.id, e.target.value as ApplicationStatus)}>
-                        {STATUS_ORDER.map((s) => <option key={s} value={s}>{t.applications.statuses[s]}</option>)}
-                      </select>
-                    </td>
-                    <td data-label={t.applications.resultDate} className="mono">{a.resultDate ? formatDate(a.resultDate) : "–"}</td>
-                    <td>
-                      {canCreateProject(a) && <Button variant="accent" onClick={async () => { const id = await createProjectFromApplication(a.id); if (id) navigate(`/projekty?edytuj=${id}`); }}>{t.applications.createProject}</Button>}
-                      {a.projectId && <Link to="/projekty">{t.applications.openProject}</Link>}{" "}
-                      <Button variant="line" aria-label={`${t.applications.remove}: ${a.name}`} onClick={() => void removeApplication(a.id)}>{t.applications.remove}</Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="item-grid">
+            {applications.map((a) => (
+              <Card key={a.id} className="item-card">
+                <div className="at-card-top"><h3>{a.name}</h3><Badge tone={TONE[a.status]}>{t.applications.statuses[a.status]}</Badge></div>
+                <p>{a.funder || t.projects.noFunder}</p>
+                <div className="at-meta"><span>{formatMoney(a.amount)}</span><span>{a.resultDate ? formatDate(a.resultDate) : "–"}</span></div>
+                <div className="item-foot">
+                  <select aria-label={`${t.applications.changeStatus}: ${a.name}`} value={a.status} onChange={(e) => void setApplicationStatus(a.id, e.target.value as ApplicationStatus)}>
+                    {STATUS_ORDER.map((s) => <option key={s} value={s}>{t.applications.statuses[s]}</option>)}
+                  </select>
+                  <span className="grow" />
+                  {canCreateProject(a) && <Button variant="accent" onClick={async () => { const id = await createProjectFromApplication(a.id); if (id) navigate(`/projekty?edytuj=${id}`); }}>{t.applications.createProject}</Button>}
+                  {a.projectId && <Link className="at-btn at-btn-line" to="/projekty">{t.applications.openProject}</Link>}
+                  <button type="button" className="iconbtn" title={t.applications.remove} aria-label={`${t.applications.remove}: ${a.name}`} onClick={() => void removeApplication(a.id)}><Trash2 aria-hidden="true" /></button>
+                </div>
+              </Card>
+            ))}
           </div>
         </>
       )}

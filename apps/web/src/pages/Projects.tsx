@@ -112,18 +112,38 @@ export function ProjectsPage() {
     if (p) { setEditing(p); setParams({}, { replace: true }); }
   }, [editId, projects, setParams]);
   const [shifting, setShifting] = useState<Project | null>(null);
+  const [selId, setSelId] = useState<string | null>(null);
+  const sel = projects.find((x) => x.id === selId) ?? projects[0];
+  const stats = (p: Project) => {
+    const mine = docs.filter((d) => d.projectId === p.id && isProjectCost(d));
+    const rep = budgetReport(p.lines, p.shiftPercent, p.shiftMode, mine);
+    const spent = rep.reduce((s, r) => s + r.spent, 0);
+    return { mine, rep, spent, pct: p.grant ? Math.min(100, Math.round((spent / p.grant) * 100)) : 0 };
+  };
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.projects.new}</Button>;
   return (
     <>
       <PageHead title={t.projects.title} lead={t.projects.lead} actions={projects.length ? add : undefined} />
-      {projects.length === 0 ? <EmptyState title={t.projects.emptyTitle} text={t.projects.emptyText} action={add} /> : projects.map((p) => {
-        const mine = docs.filter((d) => d.projectId === p.id && isProjectCost(d));
+      {projects.length === 0 ? <EmptyState title={t.projects.emptyTitle} text={t.projects.emptyText} action={add} /> : sel && (() => {
+        const p = sel;
+        const { mine, rep, spent, pct } = stats(p);
         const warns = projectWarnings(p, mine);
-        const rep = budgetReport(p.lines, p.shiftPercent, p.shiftMode, mine);
-        const spent = rep.reduce((s, r) => s + r.spent, 0);
-        const pct = p.grant ? Math.min(100, Math.round((spent / p.grant) * 100)) : 0;
         return (
-          <section key={p.id} style={{ marginBottom: 24 }} aria-labelledby={`p-${p.id}`}>
+          <div className="proj-layout">
+            <nav className="proj-pick" aria-label={t.projects.title}>
+              {projects.map((x) => {
+                const st = stats(x);
+                return (
+                  <button key={x.id} type="button" className="at-card proj-pick-item" aria-current={x.id === p.id ? "true" : undefined} onClick={() => setSelId(x.id)}>
+                    <h3>{x.name}</h3>
+                    <span className="muted">{x.funder || t.projects.noFunder}</span>
+                    <span className="at-bar" aria-hidden="true"><span style={{ width: `${st.pct}%` }} /></span>
+                    <span className="at-meta"><span>{formatMoney(st.spent)}</span><span>{formatMoney(x.grant)}</span></span>
+                  </button>
+                );
+              })}
+            </nav>
+            <section aria-labelledby={`p-${p.id}`} className="proj-detail">
             <Card>
               <div className="at-card-top"><h2 id={`p-${p.id}`} style={{ fontSize: 22 }}>{p.name}</h2><span className="muted">{p.funder || t.projects.noFunder}</span></div>
               <p>{p.start && p.end ? `${formatDate(p.start)} – ${formatDate(p.end)}` : ""}</p>
@@ -147,9 +167,10 @@ export function ProjectsPage() {
               <ProjectExtras project={p} />
               <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
             </Card>
-          </section>
+            </section>
+          </div>
         );
-      })}
+      })()}
       {adding && <ProjectForm onClose={() => setAdding(false)} />}
       {shifting && <ShiftSheet project={shifting} onClose={() => setShifting(null)} />}
       {editing && <ProjectForm project={editing} onClose={() => setEditing(null)} />}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { nextLetterNumber, type LetterDirection } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
 import { AppWizard } from "../Wizard";
@@ -65,39 +66,32 @@ export function LettersPage() {
       {letters.length === 0 ? (
         <EmptyState title={t.letters.emptyTitle} text={t.letters.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
       ) : (
-        <Card>
-          <div className="at-seg" role="group" aria-label={t.letters.direction}>
+        <>
+          <div className="at-seg" style={{ marginBottom: "var(--space-4)" }} role="group" aria-label={t.letters.direction}>
             {(["all", "out", "in"] as const).map((k) => (
               <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>
             ))}
           </div>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.letters.title}>
-            <table className="at-table stack">
-              <caption className="sr-only">{t.letters.title}</caption>
-              <thead><tr><th>{t.letters.number}</th><th>{t.letters.date}</th><th>{t.letters.party}</th><th>{t.letters.subject}</th><th>{t.letters.status}</th><th><span className="sr-only">{t.letters.remove}</span></th></tr></thead>
-              <tbody>
-                {rows.map((l) => {
-                  const waiting = l.direction === "in" && !!l.replyDue && !l.replied;
-                  return (
-                    <tr key={l.id}>
-                      <td data-label={t.letters.number} className="num">{l.number}</td>
-                      <td data-label={t.letters.date}>{formatDate(l.date)}</td>
-                      <td data-label={t.letters.party}>{l.party}</td>
-                      <td data-label={t.letters.subject}>{l.subject}</td>
-                      <td data-label={t.letters.status}>
-                        {waiting ? <Badge tone={l.replyDue! < now ? "bad" : "warn"}>{l.replyDue! < now ? t.letters.overdue : t.letters.awaiting} · {formatDate(l.replyDue!)}</Badge> : l.replied ? <Badge tone="ok">{t.letters.replied}</Badge> : null}
-                      </td>
-                      <td className="actions">
-                        {l.direction === "in" && l.replyDue && <Button variant="line" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
-                        <Button variant="line" aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}>{t.letters.remove}</Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="item-grid">
+            {rows.map((l) => {
+              const waiting = l.direction === "in" && !!l.replyDue && !l.replied;
+              return (
+                <Card key={l.id} className="item-card">
+                  <div className="at-card-top"><h3>{l.subject}</h3>
+                    {waiting ? <Badge tone={l.replyDue! < now ? "bad" : "warn"}>{l.replyDue! < now ? t.letters.overdue : t.letters.awaiting} · {formatDate(l.replyDue!)}</Badge> : l.replied ? <Badge tone="ok">{t.letters.replied}</Badge> : null}
+                  </div>
+                  <p>{l.party}</p>
+                  <div className="at-meta"><span>{l.number}</span><span>{formatDate(l.date)}</span></div>
+                  <div className="item-foot">
+                    <span className="grow" />
+                    {l.direction === "in" && l.replyDue && <Button variant="line" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
+                    <button type="button" className="iconbtn" title={t.letters.remove} aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}><Trash2 aria-hidden="true" /></button>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
-        </Card>
+        </>
       )}
       {open && <NewLetter onClose={() => setOpen(false)} />}
     </>

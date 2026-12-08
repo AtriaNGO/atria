@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Banknote, CalendarClock, FileText, FolderKanban, TrendingDown, TrendingUp } from "lucide-react";
+import { Banknote, CalendarClock, FileText, TrendingDown, TrendingUp } from "lucide-react";
 import { attentionItems, budgetReport, deadlineStatus, isClosingDoc, isProjectCost, settlements, type Document } from "@atria/domain";
 import { Badge, Card, PageHead } from "@atria/ui";
 import { formatMoney, t } from "@atria/i18n";
@@ -80,10 +80,10 @@ export function DashboardPage() {
   const payable = unpaid.reduce((s, d) => s + d.amount, 0);
   const rec = settlements(docs).reduce((s, x) => s + x.receivable, 0);
   const grant = projects.reduce((s, p) => s + p.grant, 0);
-  const upcoming = deadlines.filter((d) => d.date >= today).slice(0, 5);
+  const upcoming = deadlines.filter((d) => d.date >= today).slice(0, 4);
   const overdue = deadlines.filter((d) => d.date < today && deadlineStatus(d.date, today) === "overdue").length;
-  const recent = [...docs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  const firstPay = items.slice(0, 6);
+  const recent = [...docs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+  const firstPay = items.slice(0, backupStale ? 2 : 3);
   return (
     <>
       <PageHead title={t.nav.dashboard} lead={t.dashboard.lead}
@@ -99,13 +99,13 @@ export function DashboardPage() {
       <div className="dash-grid">
         <Card className="dash-todo">
           <h2>{t.dashboard.todoTitle}</h2>
-          {backupStale && <p><Badge tone="warn">{t.common.check}</Badge> {t.dashboard.backupDue} <Link to="/ustawienia">{t.dashboard.open}</Link></p>}
           {firstPay.length === 0 && !backupStale ? <p>{t.dashboard.todoEmpty}</p> : (
-            <ul className="plain">
+            <ul className="plain dash-list">
+              {backupStale && <li><Badge tone="warn">{t.common.check}</Badge><span>{t.dashboard.backupDue}</span><Link to="/ustawienia">{t.dashboard.open}</Link></li>}
               {firstPay.map((a, i) => (
                 <li key={`${a.code}-${i}`}>
-                  <Badge tone={a.severity}>{a.severity === "bad" ? t.common.urgent : a.severity === "warn" ? t.common.check : t.common.info}</Badge>{" "}
-                  {t.dashboard.attention[a.code](a.params)} <Link to={a.to}>{t.dashboard.open}</Link>
+                  <Badge tone={a.severity}>{a.severity === "bad" ? t.common.urgent : a.severity === "warn" ? t.common.check : t.common.info}</Badge>
+                  <span>{t.dashboard.attention[a.code](a.params)}</span><Link to={a.to}>{t.dashboard.open}</Link>
                 </li>
               ))}
             </ul>
@@ -114,13 +114,13 @@ export function DashboardPage() {
         <Card className="dash-cal">
           <h2>{t.dashboard.upcoming}</h2>
           {upcoming.length === 0 ? <p>{t.dashboard.noUpcoming}</p> : (
-            <ul className="plain dl">
-              {upcoming.map((d) => (
-                <li key={d.id}><span className={`cal-dot cal-chip-${d.category}`} aria-hidden="true" /><span className="mono">{d.date.slice(8, 10)}.{d.date.slice(5, 7)}</span> <Link to={d.to ?? "/terminy"}>{d.label}</Link></li>
+            <ul className="plain dash-list">
+              {upcoming.slice(0, 3).map((d) => (
+                <li key={d.id}><span className={`cal-dot cal-chip-${d.category}`} aria-hidden="true" /><span className="mono">{d.date.slice(8, 10)}.{d.date.slice(5, 7)}</span><Link className="grow" title={d.label} to={d.to ?? "/terminy"}>{d.label}</Link></li>
               ))}
             </ul>
           )}
-          <p><Link to="/terminy">{t.dashboard.allDeadlines}</Link></p>
+          <p className="dash-more"><Link to="/terminy">{t.dashboard.allDeadlines}</Link></p>
         </Card>
         <Card className="dash-chart-card">
           <h2>{t.dashboard.chartTitle(year)}</h2>
@@ -129,8 +129,8 @@ export function DashboardPage() {
         <Card>
           <h2>{t.dashboard.projectsTitle}</h2>
           {projects.length === 0 ? <p>{t.dashboard.noProjects} <Link to="/projekty">{t.dashboard.open}</Link></p> : (
-            <ul className="plain">
-              {projects.slice(0, 4).map((p) => {
+            <ul className="plain dash-proj">
+              {projects.slice(0, 3).map((p) => {
                 const spent = budgetReport(p.lines, p.shiftPercent, p.shiftMode, docs.filter((d) => d.projectId === p.id && isProjectCost(d))).reduce((s, l) => s + l.spent, 0);
                 const pct = p.grant > 0 ? Math.min(100, Math.round((spent / p.grant) * 100)) : 0;
                 const span = Date.parse(p.end) - Date.parse(p.start);
@@ -140,12 +140,12 @@ export function DashboardPage() {
                     <Link to="/projekty">{p.name}</Link>
                     <div className="at-bar" role="img" aria-label={`${p.name}: ${t.dashboard.spentPct(pct, time)}`}><span style={{ width: `${pct}%` }} /></div>
                     <div className="at-meta"><span>{formatMoney(spent)}</span><span>{formatMoney(p.grant)}</span></div>
-                    <p className="muted">{t.dashboard.spentPct(pct, time)}</p>
                   </li>
                 );
               })}
             </ul>
           )}
+          <p className="dash-more"><Link to="/projekty">{t.nav.projects}</Link></p>
         </Card>
         <Card>
           <h2>{t.dashboard.money}</h2>
@@ -153,16 +153,13 @@ export function DashboardPage() {
             <dt>{t.dashboard.toPay}</dt><dd className="mono">{formatMoney(payable)}</dd>
             <dt>{t.dashboard.toReceive}</dt><dd className="mono">{formatMoney(rec)}</dd>
           </dl>
-          <p><Link to="/rozrachunki">{t.dashboard.settlements}</Link></p>
-        </Card>
-        <Card>
-          <h2><FileText size={18} aria-hidden="true" /> {t.dashboard.recent}</h2>
+          <h3 className="dash-sub"><FileText size={16} aria-hidden="true" /> {t.dashboard.recent}</h3>
           {recent.length === 0 ? <p>{t.dashboard.noDocs}</p> : (
-            <ul className="plain">
-              {recent.map((d) => <li key={d.id}><span className="mono">{d.number}</span> {d.counterparty || d.description} <span className="muted mono">{formatMoney(d.amount)}</span></li>)}
+            <ul className="plain dash-list">
+              {recent.map((d) => <li key={d.id}><span className="mono">{d.number}</span><span>{d.counterparty || d.description}</span><span className="mono muted">{formatMoney(d.amount)}</span></li>)}
             </ul>
           )}
-          <p><Link to="/dokumenty">{t.dashboard.allDocs}</Link> · <FolderKanban size={14} aria-hidden="true" /> <Link to="/projekty">{t.nav.projects}</Link></p>
+          <p className="dash-more"><Link to="/dokumenty">{t.dashboard.allDocs}</Link> · <Link to="/rozrachunki">{t.dashboard.settlements}</Link></p>
         </Card>
       </div>
     </>

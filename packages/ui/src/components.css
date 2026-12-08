@@ -147,3 +147,91 @@ dl.kv dd{margin:0;text-align:right}
 .cover{display:block;width:100%;height:auto;margin-bottom:var(--space-4);border-radius:var(--radius-xl);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .cover .b1{fill:var(--grad-1)}.cover .b2{fill:var(--grad-2)}.cover .b3{fill:var(--ink)}.cover .b4{fill:var(--accent-soft)}
 .cover .cut line{stroke:var(--surface);stroke-width:1.2}.cover .cut circle{fill:var(--surface)}
+
+/* Lista pozycji jako karty (wzór GrantCard): tytuł Ledger + znacznik stanu, jedno zdanie, mono-meta, stopka z akcjami */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:var(--space-4);align-items:stretch}
+.item-card{display:flex;flex-direction:column}
+.item-card p{margin:8px 0 12px}
+.item-card .at-meta{margin-top:0;justify-content:flex-start;gap:16px;flex-wrap:wrap}
+.item-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:auto;padding-top:14px}
+.item-foot .grow{flex:1 1 auto}
+.item-foot select{min-height:40px;max-width:100%}
+.item-foot .iconbtn{color:var(--ink-2);margin-right:-10px}
+.item-foot .iconbtn:hover{color:var(--bad);background:var(--bad-soft)}
+.item-foot .iconbtn svg{width:20px;height:20px}
+.item-foot .at-btn{min-height:40px;padding:9px 16px}
+
+/* Pulpit: jeden ekran na desktopie, jednolity rytm odstępów (space-3/4) */
+.dash-grid{align-items:stretch}
+.dash-grid .at-card{display:flex;flex-direction:column;padding:var(--space-4)}
+.dash-grid h2{font:400 22px/1.15 var(--font-serif);margin:0 0 var(--space-3)}
+.dash-sub{display:flex;align-items:center;gap:6px;margin:var(--space-3) 0 var(--space-2);font:600 13px/1.4 var(--font-sans);color:var(--ink-2);text-transform:none}
+ul.dash-list,ul.dash-proj{gap:0;margin:0}ul.dash-proj{gap:var(--space-3)}
+.dash-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+.dash-list li:first-child{border-top:0;padding-top:0}
+.dash-list li>span:not(.at-badge):not(.cal-dot):not(.mono){flex:1 1 auto;min-width:0}
+.dash-list li>.mono{flex:none;font-size:13px}
+.dash-list li>a{flex:none}
+.dash-list li>a:only-of-type:not(:last-child){flex:1 1 auto}
+.dash-list .at-badge{flex:none}
+.dash-proj .at-meta{margin-top:4px}
+.dash-more{margin:auto 0 0;padding-top:var(--space-3);font-size:14px}
+.dash-grid p{margin:0}
+.kpi .at-card{padding:var(--space-3) var(--space-4)}
+.kpi .stat{font-size:22px;margin-top:2px}
+.kpi p{margin:4px 0 0;font-size:13px}
+.cards.kpi{margin-bottom:var(--space-4);gap:var(--space-4)}
+@media (min-width:1100px){
+  .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dash-chart-card{grid-column:auto}
+  .dash-chart-card .chart-read{display:none}
+  .dash-chart{max-height:120px}
+}
+.dash-grid li a,.dash-grid p a,.kpi p a{min-height:0;display:inline}
+.dash-list li{margin:0}
+.dash-grid .at-card{gap:0}
+@media (min-width:1100px){
+  main:has(.dash-grid){padding-top:var(--space-4);padding-bottom:var(--space-4)}
+  main:has(.dash-grid) .page-head{margin-bottom:var(--space-3)}
+}
+.dash-list li>a.grow{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-card h3.dash-sub{font:600 13px/1.4 var(--font-sans);margin:var(--space-3) 0 var(--space-2);color:var(--ink-2)}
+.dash-chart-card .legend{margin:4px 0 0}.dash-chart-card details{margin-top:4px}
+.dash-grid>*,ul.dash-list,ul.dash-list li{min-width:0}
+ul.dash-list{grid-template-columns:minmax(0,1fr)}
+
+/* Terminy: w komórce kropki kategorii + liczba, szczegóły w liście obok */
+.cal-dots{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:4px}
+.cal-dots .cal-dot{width:8px;height:8px;background:currentColor}
+.cal-dots .cal-more{padding:0 0 0 2px;font:600 12px/1 var(--font-mono)}
+.cal-cell{align-items:flex-start}
+@media (max-width:640px){.cal-dots .cal-dot{width:6px;height:6px}.cal-dots .cal-more{display:none}}
+.cal-dots{margin-top:0;padding-top:2px;gap:5px}.cal-dots .cal-dot{width:10px;height:10px}
+.cal-list li>.at-badge{justify-self:start}
+
+/* Dwie kolumny na desktopie: dane po lewej, działanie po prawej (jeden ekran) */
+.split{display:grid;gap:var(--space-4);align-items:start}
+.split-main{display:grid;gap:var(--space-4);min-width:0}
+.split-main .table-wrap{margin:0}
+.result-sum{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.result-sum p{margin:0}
+.result-sum .big{font-size:26px;margin-top:4px}
+.preview-scroll{max-height:min(38vh,320px);overflow:auto;margin-bottom:var(--space-3)!important}
+@media (min-width:1100px){.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+
+/* Projekty: wybór projektu po lewej (karty jak GrantCard), szczegóły wybranego po prawej */
+.proj-layout{display:grid;gap:var(--space-4);align-items:start}
+.proj-pick{display:flex;gap:var(--space-3);overflow-x:auto;padding:2px}
+.proj-pick-item{all:unset;box-sizing:border-box;display:grid;gap:6px;min-width:240px;cursor:pointer;background:var(--surface);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-4);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.proj-pick-item h3{margin:0;font:400 20px/1.15 var(--font-serif)}
+.proj-pick-item .at-bar{display:block}
+.proj-pick-item .at-meta{margin-top:0}
+.proj-pick-item:hover{background:var(--surface-2)}
+.proj-pick-item[aria-current="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.proj-pick-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.proj-detail{min-width:0}
+@media (min-width:1100px){
+  .proj-layout{grid-template-columns:280px minmax(0,1fr)}
+  .proj-pick{flex-direction:column;overflow:visible;position:sticky;top:76px}
+  .proj-pick-item{min-width:0}
+}

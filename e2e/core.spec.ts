@@ -201,7 +201,7 @@ test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
   await card.getByRole("button", { name: "Usuń projekt", exact: true }).click();
   await expect(page.getByText("Usunięto: Projekt do usunięcia.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
-  await expect(page.getByRole("heading", { name: "Projekt do usunięcia" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Projekt do usunięcia", level: 2 })).toBeVisible();
 });
 
 test("okno dodawania: Escape przy wpisanych danych pyta o odrzucenie, a fokus trafia na „Wróć do formularza”", async ({ page }) => {

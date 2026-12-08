@@ -18,9 +18,10 @@ export function ResultPage() {
   return (
     <>
       <PageHead title={r.title} lead={r.lead} />
-      <Card>
-        <p className="muted">{r.resultLabel} {org?.fiscalYear}</p>
-        <p className="mono big">{formatMoney(report.result)}</p>
+      <div className="split">
+      <div className="split-main">
+      <Card className="result-sum">
+        <div><p className="muted">{r.resultLabel} {org?.fiscalYear}</p><p className="mono big">{formatMoney(report.result)}</p></div>
         <Badge tone={report.result >= 0 ? "ok" : "warn"}>{report.result >= 0 ? r.surplus : r.deficit}</Badge>
       </Card>
       <div className="table-wrap" tabIndex={0} role="region" aria-label={r.title}>
@@ -37,6 +38,7 @@ export function ResultPage() {
           </tbody>
         </table>
       </div>
+      </div>
       {closed ? (
         <Card>
           <h2>{r.closedTitle}</h2>
@@ -48,7 +50,7 @@ export function ResultPage() {
           <h2>{r.previewTitle}</h2>
           <p>{r.previewText}</p>
           {preview.length === 0 ? <p>{r.previewEmpty}</p> : (
-            <ul className="plain">
+            <ul className="plain preview-scroll">
               {preview.map((e, i) => (
                 <li key={i}>{r.debit} <span className="mono">{e.debit}</span> / {r.credit} <span className="mono">{e.credit}</span> · <span className="mono">{formatMoney(e.amount)}</span></li>
               ))}
@@ -58,6 +60,7 @@ export function ResultPage() {
           <Button disabled={preview.length === 0} onClick={() => void closeYear(preview)}>{r.close}</Button>
         </Card>
       )}
+      </div>
     </>
   );
 }
