@@ -1,4 +1,4 @@
-import type { Application, Document, Organization, Person, Project } from "@atria/domain";
+import type { Letter, Application, Document, Organization, Person, Project } from "@atria/domain";
 import type { Repositories } from "./index";
 
 /** Kopia zapasowa jednej organizacji. Plik jest czytelny i niezależny od przeglądarki. */
@@ -11,17 +11,19 @@ export interface Backup {
   projects: Project[];
   applications: Application[];
   people: Person[];
+  /** Dodane po wersji 1 pliku; brak pola oznacza pustą listę. */
+  letters?: Letter[];
 }
 
-export interface BackupSummary { name: string; documents: number; projects: number; applications: number; people: number; exportedAt: string; exists: boolean }
+export interface BackupSummary { letters: number; name: string; documents: number; projects: number; applications: number; people: number; exportedAt: string; exists: boolean }
 
 export async function exportOrganization(repos: Repositories, orgId: string): Promise<Backup> {
   const organization = (await repos.organizations.list()).find((o) => o.id === orgId);
   if (!organization) throw new Error("organization-not-found");
-  const [documents, projects, applications, people] = await Promise.all([
-    repos.documents.list(orgId), repos.projects.list(orgId), repos.applications.list(orgId), repos.people.list(orgId),
+  const [documents, projects, applications, people, letters] = await Promise.all([
+    repos.documents.list(orgId), repos.projects.list(orgId), repos.applications.list(orgId), repos.people.list(orgId), repos.letters.list(orgId),
   ]);
-  return { format: "atria-backup", version: 1, exportedAt: new Date().toISOString(), organization, documents, projects, applications, people };
+  return { format: "atria-backup", version: 1, exportedAt: new Date().toISOString(), organization, documents, projects, applications, people, letters };
 }
 
 const isArr = (v: unknown): v is unknown[] => Array.isArray(v);
@@ -37,13 +39,14 @@ export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: 
   const org = b.organization as Record<string, unknown> | undefined;
   if (!org || typeof org.id !== "string" || typeof org.name !== "string" || !isArr(b.documents) || !isArr(b.projects) || !isArr(b.applications) || !isArr(b.people)) return { ok: false, error: "content" };
   const ownedBy = (xs: unknown[]) => xs.every((x) => !!x && typeof x === "object" && typeof (x as { id?: unknown }).id === "string" && (x as { organizationId?: unknown }).organizationId === org.id);
-  if (![b.documents, b.projects, b.applications, b.people].every(ownedBy)) return { ok: false, error: "content" };
+  if (b.letters !== undefined && !isArr(b.letters)) return { ok: false, error: "content" };
+  if (![b.documents, b.projects, b.applications, b.people, ...(isArr(b.letters) ? [b.letters] : [])].every(ownedBy)) return { ok: false, error: "content" };
   return { ok: true, backup: raw as Backup };
 }
 
 export async function summarizeBackup(repos: Repositories, b: Backup): Promise<BackupSummary> {
   const exists = (await repos.organizations.list()).some((o) => o.id === b.organization.id);
-  return { name: b.organization.name, documents: b.documents.length, projects: b.projects.length, applications: b.applications.length, people: b.people.length, exportedAt: b.exportedAt, exists };
+  return { letters: (b.letters ?? []).length, name: b.organization.name, documents: b.documents.length, projects: b.projects.length, applications: b.applications.length, people: b.people.length, exportedAt: b.exportedAt, exists };
 }
 
 /**
@@ -55,7 +58,7 @@ export async function importBackup(repos: Repositories, b: Backup, newId: () => 
   let data: Backup = b;
   if (exists) {
     const ids = new Map<string, string>();
-    for (const x of [b.organization, ...b.documents, ...b.projects, ...b.applications, ...b.people]) ids.set(x.id, newId());
+    for (const x of [b.organization, ...b.documents, ...b.projects, ...b.applications, ...b.people, ...(b.letters ?? [])]) ids.set(x.id, newId());
     // Zamieniamy tylko całe wartości tekstowe równe staremu identyfikatorowi (z cudzysłowami), więc nie ruszamy innych tekstów.
     const json = JSON.stringify(b).replace(/"((?:[^"\\]|\\.)*)"/g, (m, s: string) => (ids.has(s) ? JSON.stringify(ids.get(s)) : m));
     data = JSON.parse(json) as Backup;
@@ -66,5 +69,6 @@ export async function importBackup(repos: Repositories, b: Backup, newId: () => 
   for (const p of data.projects) await repos.projects.save(p);
   for (const a of data.applications) await repos.applications.save(a);
   for (const p of data.people) await repos.people.save(p);
+  for (const l of data.letters ?? []) await repos.letters.save(l);
   return data.organization;
 }

@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -53,6 +53,14 @@ export const pl = {
       done: "Kopia wczytana.",
       errors: { json: "Ten plik nie jest poprawnym plikiem kopii (nie da się go odczytać).", format: "To nie jest plik kopii z Atrii.", version: "Ta kopia pochodzi z nowszej wersji aplikacji i nie da się jej wczytać.", content: "W pliku brakuje danych albo są niespójne." },
     },
+  },
+  letters: {
+    title: "Pisma", lead: "Rejestr korespondencji wychodzącej i przychodzącej.", add: "Dodaj pismo",
+    out: "Wychodzące", in: "Przychodzące", direction: "Rodzaj pisma", number: "Numer", date: "Data", party: "Adresat lub nadawca", partyOut: "Adresat", partyIn: "Nadawca",
+    subject: "Czego dotyczy", replyDue: "Termin odpowiedzi", replyDueHint: "Zostaw puste, jeśli odpowiedź nie jest potrzebna.", note: "Notatka", status: "Stan",
+    replied: "Odpowiedziano", awaiting: "Czeka na odpowiedź", overdue: "Po terminie", markReplied: "Oznacz jako odpowiedziane", markOpen: "Cofnij odpowiedź", remove: "Usuń",
+    save: "Zapisz pismo", emptyTitle: "Rejestr jest pusty", emptyText: "Dodaj pierwsze pismo, a nadamy mu numer.", numberHint: "Numer nadajemy automatycznie. Możesz go zmienić.",
+    errNumberUsed: "Ten numer jest już w rejestrze.", filterAll: "Wszystkie",
   },
   dashboard: {
     lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",

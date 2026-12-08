@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
-import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -10,6 +10,10 @@ interface Store {
   projects: Project[];
   applications: Application[];
   people: Person[];
+  letters: Letter[];
+  addLetter(l: Omit<Letter, "id" | "organizationId">): Promise<void>;
+  setLetterReplied(id: string, replied: boolean): Promise<void>;
+  removeLetter(id: string): Promise<void>;
   addPerson(p: Omit<Person, "id" | "organizationId">): Promise<void>;
   removePerson(id: string): Promise<void>;
   addDelegation(i: { person: Person; number: string; date: string; description: string; total: number }): Promise<void>;
@@ -52,6 +56,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
+  const [letters, setLetters] = useState<Letter[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
@@ -60,6 +65,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     setProjects(id ? await r.projects.list(id) : []);
     setApplications(id ? await r.applications.list(id) : []);
     setPeople(id ? await r.people.list(id) : []);
+    setLetters(id ? await r.letters.list(id) : []);
   }, [r]);
 
   useEffect(() => {
@@ -74,7 +80,23 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const value: Store = {
-    loading, orgs, org, docs, projects, applications, people,
+    loading, orgs, org, docs, projects, applications, people, letters,
+    async addLetter(l) {
+      if (!org) return;
+      await r.letters.save({ ...l, id: crypto.randomUUID(), organizationId: org.id });
+      await reloadDocs(org.id);
+    },
+    async setLetterReplied(id, replied) {
+      const l = letters.find((x) => x.id === id);
+      if (!org || !l) return;
+      await r.letters.save({ ...l, replied });
+      await reloadDocs(org.id);
+    },
+    async removeLetter(id) {
+      if (!org) return;
+      await r.letters.remove(org.id, id);
+      await reloadDocs(org.id);
+    },
     async addPerson(p) {
       if (!org) return;
       await r.people.save({ ...p, id: crypto.randomUUID(), organizationId: org.id });

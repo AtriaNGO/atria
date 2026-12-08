@@ -317,3 +317,23 @@ describe("sprawozdanie roczne: bilans", () => {
     expect(reportIssues({ sheet, closed: true, hasEntries: true, krs: "1", notes: "x" })).toEqual([]);
   });
 });
+
+import { nextLetterNumber, letterReplyDeadlines, type Letter } from "./letters";
+describe("rejestr pism", () => {
+  const L = (o: Partial<Letter>): Letter => ({ id: "x", organizationId: "A", direction: "out", number: "BS/2026/1", date: "2026-01-02", party: "Urząd", subject: "Pismo", ...o });
+  it("numeruje osobno wychodzące i przychodzące oraz osobno w każdym roku", () => {
+    const ex = [L({ number: "BS/2026/1" }), L({ number: "BS/2026/4" }), L({ direction: "in", number: "WP/2026/2" })];
+    expect(nextLetterNumber("out", "2026-05-01", ex)).toBe("BS/2026/5");
+    expect(nextLetterNumber("in", "2026-05-01", ex)).toBe("WP/2026/3");
+    expect(nextLetterNumber("out", "2027-01-05", ex)).toBe("BS/2027/1");
+  });
+  it("terminy odpowiedzi tylko dla nieodpowiedzianych pism przychodzących", () => {
+    const d = letterReplyDeadlines([
+      L({ direction: "in", number: "WP/2026/1", replyDue: "2026-03-01" }),
+      L({ direction: "in", number: "WP/2026/2", replyDue: "2026-03-05", replied: true }),
+      L({ direction: "out", replyDue: "2026-03-09" }),
+    ], "2026-03-02");
+    expect(d).toHaveLength(1);
+    expect(d[0].overdue).toBe(true);
+  });
+});
