@@ -35,8 +35,9 @@ export function Field({ label, hint, error, mono, id, ...p }: FieldProps) {
   );
 }
 
-export function EmptyState({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
-  return <div className="empty"><h2>{title}</h2><p>{text}</p>{action}</div>;
+export function EmptyState({ title, text, action, level = 2, alert = false }: { title: string; text: string; action?: ReactNode; level?: 1 | 2; alert?: boolean }) {
+  const H = level === 1 ? "h1" : "h2";
+  return <div className="empty" role={alert ? "alert" : undefined}><H>{title}</H><p>{text}</p>{action}</div>;
 }
 
 export function PageHead({ title, lead, actions }: { title: string; lead?: string; actions?: ReactNode }) {

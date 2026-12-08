@@ -75,8 +75,8 @@ function Shell() {
   return (
     <>
       <a className="skip" href="#tresc" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>{t.app.skip}</a>
-      <div className="demo-banner" role="note">{t.app.demo}</div>
-      <header className="topbar">
+      <div className="demo-banner" role="note" inert={open}>{t.app.demo}</div>
+      <header className="topbar" inert={open}>
         <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}><Menu /></button>
         <Link className="brand" to="/">atria</Link>
         <div className="right">
@@ -101,7 +101,7 @@ function Shell() {
           </div>
         ))}
       </nav>
-      <main id="tresc" tabIndex={-1} ref={mainRef}>
+      <main id="tresc" tabIndex={-1} ref={mainRef} inert={open}>
         {loading ? <p role="status">{t.errors.loading}</p> : !org ? <OnboardingPage /> : (
         <ErrorBoundary resetKey={loc.pathname}><Routes>
           <Route path="/" element={<DashboardPage />} />

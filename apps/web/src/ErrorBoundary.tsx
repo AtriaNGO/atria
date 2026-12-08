@@ -10,10 +10,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey: st
   componentDidUpdate(prev: { resetKey: string }) { if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false }); }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <EmptyState title={t.errors.title} text={t.errors.text} action={<><Button variant="accent" onClick={() => this.setState({ failed: false })}>{t.errors.retry}</Button> <Link to="/">{t.errors.home}</Link></>} />;
+    return <EmptyState level={1} alert title={t.errors.title} text={t.errors.text} action={<><Button variant="accent" onClick={() => this.setState({ failed: false })}>{t.errors.retry}</Button> <Link to="/">{t.errors.home}</Link></>} />;
   }
 }
 
 export function NotFound() {
-  return <EmptyState title={t.errors.notFoundTitle} text={t.errors.notFoundText} action={<Link to="/">{t.errors.home}</Link>} />;
+  return <EmptyState level={1} title={t.errors.notFoundTitle} text={t.errors.notFoundText} action={<Link to="/">{t.errors.home}</Link>} />;
 }
