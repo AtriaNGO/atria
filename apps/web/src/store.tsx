@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
-import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { AuthService, createDexieRepositories, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
+import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -17,11 +17,12 @@ interface Store {
   removeProject(id: string): Promise<void>;
   updateProject(id: string, patch: Partial<Pick<Project, "indicators" | "contributions">>): Promise<void>;
   createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
-  loadSample(): Promise<void>;
+  loadSample(regime?: "full" | "uepik"): Promise<void>;
   switchOrg(id: string | null): Promise<void>;
   removeOrg(id: string): Promise<void>;
   updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
+  addUepikEntry(i: { number: string; date: string; counterparty: string; description: string; amount: number; uepik: UepikData }): Promise<void>;
   addManual(i: { number: string; date: string; description: string; entries: Entry[] }): Promise<void>;
   pay(id: string): Promise<void>;
   closeYear(entries: Document["entries"]): Promise<void>;
@@ -110,17 +111,18 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async createOrg(o, withSample) {
       const created: Organization = { ...o, id: crypto.randomUUID(), example: false };
       await r.organizations.save(created);
-      if (withSample) for (const d of seedDocuments(created.id)) await r.documents.save({ ...d, id: crypto.randomUUID() });
+      if (withSample) for (const d of (created.regime === "uepik" ? seedUepikDocuments : seedDocuments)(created.id)) await r.documents.save({ ...d, id: crypto.randomUUID() });
       await reloadOrgs();
       await switchOrg(created.id);
     },
-    async loadSample() {
-      if (!orgs.some((o) => o.id === SAMPLE_ORG.id)) {
-        await r.organizations.save(SAMPLE_ORG);
-        for (const d of seedDocuments(SAMPLE_ORG.id)) await r.documents.save(d);
+    async loadSample(regime = "full") {
+      const sample = regime === "uepik" ? SAMPLE_UEPIK_ORG : SAMPLE_ORG;
+      if (!orgs.some((o) => o.id === sample.id)) {
+        await r.organizations.save(sample);
+        for (const d of (regime === "uepik" ? seedUepikDocuments : seedDocuments)(sample.id)) await r.documents.save(d);
         await reloadOrgs();
       }
-      await switchOrg(SAMPLE_ORG.id);
+      await switchOrg(sample.id);
     },
     switchOrg,
     async removeOrg(id) {
@@ -162,6 +164,14 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async reopenYear() {
       if (!org) return;
       for (const d of docs.filter(isClosingDoc)) await r.documents.remove(org.id, d.id);
+      await reloadDocs(org.id);
+    },
+    async addUepikEntry(i) {
+      if (!org) return;
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: i.uepik.revenue ? "FS" : "FZ", number: i.number, date: i.date,
+        counterparty: i.counterparty, description: i.description, amount: i.amount, paid: true, entries: [], uepik: i.uepik,
+      });
       await reloadDocs(org.id);
     },
     async addManual(i) {

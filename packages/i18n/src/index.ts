@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", result: "Wynik i zamknięcie roku",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -32,7 +32,7 @@ export const pl = {
   onboarding: {
     title: "Zacznijmy od twojej organizacji", lead: "To zajmie dwie minuty. Wszystko możesz zmienić później w ustawieniach.",
     progress: "Postęp konfiguracji", steps: { org: "Organizacja", books: "Księgowość", start: "Start" },
-    sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową fundację z kilkoma dokumentami.", sampleCta: "Otwórz przykład",
+    sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową fundację z kilkoma dokumentami.", sampleCta: "Otwórz przykład: pełna księgowość", sampleUepikCta: "Otwórz przykład: uproszczona ewidencja",
     name: "Nazwa organizacji", nip: "NIP", nipHint: "10 cyfr, z myślnikami lub bez. Możesz uzupełnić później.", krs: "KRS", optional: "Opcjonalnie.",
     errNip: "Ten NIP nie wygląda poprawnie. Sprawdź cyfry.", regime: "Jak prowadzisz księgi?", full: "Pełna księgowość",
     fullHint: "Dekrety i konta (Wn/Ma), Obroty i salda, bilans. Wybierz, jeśli masz księgową.",
@@ -86,6 +86,20 @@ export const pl = {
     statuses: { draft: "W przygotowaniu", submitted: "Złożony", awarded: "Przyznany", rejected: "Odrzucony" },
     createProject: "Utwórz projekt", openProject: "Otwórz projekty", remove: "Usuń", summary: (n: number) => `Wniosków: ${n}`,
     hasProject: "Projekt utworzony", changeStatus: "Zmień stan wniosku",
+  },
+  uepik: {
+    title: "Przychody i koszty", lead: "Każdy wpis trafia do zestawienia przychodów i kosztów. Nie trzeba znać kont ani dekretów.", add: "Dodaj wpis",
+    emptyTitle: "Nie ma jeszcze wpisów", emptyText: "Dodaj pierwszy przychód lub koszt, a zestawienie zbuduje się samo.",
+    newTitle: "Nowy wpis", direction: "Co to jest?", revenue: "Przychód", cost: "Koszt", number: "Numer dowodu", date: "Data zdarzenia", counterparty: "Kontrahent", address: "Adres kontrahenta",
+    description: "Opis zdarzenia", amount: "Kwota", revenueKind: "Rodzaj przychodu", costKind: "Rodzaj kosztu", save: "Zapisz wpis",
+    revenues: { nonpaid: "Działalność nieodpłatna pożytku publicznego (składki, darowizny, dotacje)", paid: "Działalność odpłatna pożytku publicznego (sprzedaż)", other: "Pozostałe przychody" },
+    costs: { deductible: "Koszt uzyskania przychodu", nondeductible: "Koszt niebędący kosztem uzyskania przychodu" },
+    errDate: "Data musi być w roku obrotowym.", errCategory: "Wybierz, czy to przychód, czy koszt.",
+    statementTitle: "Zestawienie przychodów i kosztów", statementLead: "Układ zgodny z załącznikiem nr 1 do rozporządzenia o uproszczonej ewidencji.",
+    month: "Miesiąc", lp: "Lp.", dateCol: "Data", doc: "Nr dowodu", who: "Kontrahent", what: "Opis",
+    c7: "Przychody z działalności nieodpłatnej", c8: "Przychody z działalności odpłatnej", c9: "Pozostałe przychody", c10: "Razem przychody", c11: "Koszty uzyskania przychodów", c12: "Koszty niestanowiące kosztów uzyskania",
+    period: "Razem w okresie", ytd: "Razem od początku roku", income: "Dochód orientacyjny (przychody minus koszty uzyskania)",
+    incomeNote: "Orientacyjnie. Wiążące rozliczenie podatkowe potwierdź z księgową.", emptyMonth: "W tym miesiącu nie ma wpisów.", export: "Pobierz CSV",
   },
   extras: {
     indicators: "Wskaźniki", indicatorsEmpty: "Nie dodano wskaźników. Dodaj te z umowy, np. liczba uczestników.", addIndicator: "Dodaj wskaźnik",

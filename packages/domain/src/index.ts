@@ -11,3 +11,4 @@ export * from "./deadlines";
 export * from "./checks";
 export * from "./applications";
 export * from "./indicators";
+export * from "./uepik";

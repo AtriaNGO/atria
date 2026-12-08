@@ -27,3 +27,12 @@ describe("usuwanie dokumentu", () => {
     expect(await r.documents.list("A")).toHaveLength(0);
   });
 });
+
+describe("przykładowa organizacja UEPiK", () => {
+  it("wpisy nie mają dekretów i mają kategorię", async () => {
+    const { seedUepikDocuments, SAMPLE_UEPIK_ORG } = await import("./index");
+    const docs = seedUepikDocuments(SAMPLE_UEPIK_ORG.id);
+    expect(SAMPLE_UEPIK_ORG.regime).toBe("uepik");
+    expect(docs.every((d) => d.entries.length === 0 && d.uepik && (d.uepik.revenue || d.uepik.cost))).toBe(true);
+  });
+});

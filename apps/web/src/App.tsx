@@ -16,15 +16,20 @@ import { DeadlinesPage } from "./pages/Deadlines";
 import { SettlementsPage } from "./pages/Settlements";
 import { ChartPage } from "./pages/Chart";
 import { DonationsPage } from "./pages/Donations";
+import { UepikEntriesPage } from "./pages/UepikEntries";
+import { UepikStatementPage } from "./pages/UepikStatement";
 import { ApplicationsPage } from "./pages/Applications";
 import { ResultPage } from "./pages/Result";
 import { SettingsPage } from "./pages/Settings";
 
-const GROUPS = [
+const groupsFor = (uepik: boolean) => [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
-  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, { to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }] },
+  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, ...(uepik ? [] : [{ to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }])] },
   { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
-  { title: t.nav.groups.books, items: [
+  { title: t.nav.groups.books, items: uepik ? [
+    { to: "/dokumenty", label: t.nav.uepikEntries, icon: FileText },
+    { to: "/zestawienie", label: t.nav.uepikStatement, icon: Scale },
+  ] : [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
     { to: "/wyciag", label: t.nav.statement, icon: Landmark },
     { to: "/dziennik", label: t.nav.journal, icon: BookOpen },
@@ -66,7 +71,7 @@ function Shell() {
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <nav className="drawer" ref={drawerRef} id="menu" data-open={open} aria-label="Menu główne" inert={!open}>
         <button className="iconbtn" aria-label={t.nav.close} onClick={() => setOpen(false)}><X /></button>
-        {GROUPS.map((g) => (
+        {groupsFor(org?.regime === "uepik").map((g) => (
           <div key={g.title}>
             <h2>{g.title}</h2>
             {g.items.map((i) => (
@@ -79,9 +84,10 @@ function Shell() {
         {loading ? <p role="status">Ładowanie…</p> : !org ? <OnboardingPage /> : (
         <Routes>
           <Route path="/" element={<DashboardPage />} />
-          <Route path="/dokumenty" element={<DocumentsPage />} />
+          <Route path="/dokumenty" element={org?.regime === "uepik" ? <UepikEntriesPage /> : <DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
           <Route path="/dziennik" element={<JournalPage />} />
+          <Route path="/zestawienie" element={<UepikStatementPage />} />
           <Route path="/wnioski" element={<ApplicationsPage />} />
           <Route path="/wynik" element={<ResultPage />} />
           <Route path="/zois" element={<TrialPage />} />

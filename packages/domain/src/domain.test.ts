@@ -208,3 +208,33 @@ describe("wskaźniki i wkład własny", () => {
     expect(r.total).toBe(150);
   });
 });
+
+import { uepikIncome, uepikPeriod, uepikRows, validateUepikEntry } from "./index";
+describe("UEPiK (załącznik 1)", () => {
+  const d = (o: Partial<Document>): Document => ({ id: "x", organizationId: "o", kind: "FS", number: "1", date: "2026-01-10", counterparty: "A", description: "", amount: 100, paid: true, entries: [], uepik: {}, ...o });
+  const docs = [
+    d({ id: "1", number: "2", date: "2026-02-05", amount: 300, uepik: { revenue: "paid" } }),
+    d({ id: "2", number: "1", date: "2026-01-10", amount: 1000, uepik: { revenue: "nonpaid" } }),
+    d({ id: "3", number: "3", date: "2026-02-20", amount: 120, kind: "FZ", uepik: { cost: "deductible" } }),
+    d({ id: "4", number: "4", date: "2026-02-21", amount: 30, kind: "FZ", uepik: { cost: "nondeductible" } }),
+  ];
+  it("wiersze w kolejności dat, kol. 10 = suma kol. 7–9", () => {
+    const r = uepikRows(docs);
+    expect(r.map((x) => x.lp)).toEqual([1, 2, 3, 4]);
+    expect(r[0]).toMatchObject({ c7: 1000, c10: 1000 });
+    expect(r[1]).toMatchObject({ c8: 300, c10: 300 });
+    expect(r[2]).toMatchObject({ c11: 120, c10: 0 });
+    expect(r[3]).toMatchObject({ c12: 30 });
+  });
+  it("razem w okresie i od początku roku, dochód = kol. 10 − kol. 11", () => {
+    const { period, ytd } = uepikPeriod(uepikRows(docs), "2026-02");
+    expect(period.c10).toBe(300);
+    expect(ytd.c10).toBe(1300);
+    expect(uepikIncome(ytd)).toBe(1180);
+  });
+  it("walidacja: dokładnie jedna kategoria, kwota dodatnia, rok obrotowy", () => {
+    expect(validateUepikEntry({ date: "2026-03-01", number: "1", amount: 5, revenue: "paid" }, 2026)).toEqual([]);
+    expect(validateUepikEntry({ date: "2025-03-01", number: "", amount: 0 }, 2026).sort()).toEqual(["amount", "category", "date", "number"]);
+    expect(validateUepikEntry({ date: "2026-03-01", number: "1", amount: 5, revenue: "paid", cost: "deductible" }, 2026)).toEqual(["category"]);
+  });
+});
