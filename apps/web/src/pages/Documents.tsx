@@ -5,7 +5,10 @@ import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
-  const { addInvoice } = useStore();
+  const { addInvoice, projects } = useStore();
+  const [more, setMore] = useState(false);
+  const [pid, setPid] = useState("");
+  const [lid, setLid] = useState("");
   const [v, setV] = useState({ counterparty: "", number: "", date: new Date().toISOString().slice(0, 10), amount: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const first = useRef<HTMLDivElement>(null);
@@ -23,7 +26,7 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid) { setTouched({ counterparty: true, number: true, amount: true }); return; }
-    await addInvoice({ counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount! });
+    await addInvoice({ counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, projectId: pid, lineId: lid });
     onClose(true);
   }
   return (
@@ -33,6 +36,19 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
         <Field label={t.form.number} error={show("number")} {...bind("number")} />
         <Field label={t.form.date} type="date" {...bind("date")} />
         <Field label={t.form.amount} hint={t.form.amountHint} error={show("amount")} mono inputMode="decimal" {...bind("amount")} />
+        {projects.length > 0 && (
+          <>
+            <Button variant="line" aria-expanded={more} onClick={() => setMore(!more)}>{t.form.more}</Button>
+            {more && (
+              <div style={{ marginTop: 16 }}>
+                <div className="at-field"><label htmlFor="pr">{t.form.project}</label>
+                  <select id="pr" value={pid} onChange={(e) => { setPid(e.target.value); setLid(""); }}><option value="">{t.form.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+                {pid && <div className="at-field"><label htmlFor="ln">{t.form.line}</label>
+                  <select id="ln" value={lid} onChange={(e) => setLid(e.target.value)}><option value="">{t.form.none}</option>{projects.find((p) => p.id === pid)?.lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>}
+              </div>
+            )}
+          </>
+        )}
         <div className="actions">
           <Button variant="accent" type="submit">{t.form.save}</Button>
           <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>

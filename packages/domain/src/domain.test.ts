@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_CHART, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
+  DEFAULT_CHART, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
   postPayment, postPurchaseInvoice, postSalesInvoice, postSplitPurchase, rzis, shiftRange, trialBalance, validateDocument, validateShifts,
 } from "./index";
 
@@ -129,5 +129,13 @@ describe("zamknięcie roku – przypadki brzegowe", () => {
   it("przesunięcia poza zakresem są odrzucane", () => {
     expect(validateShifts([100000], [100000], [0], [{ min: 90000, max: 110000 }])).toBe(true);
     expect(validateShifts([100000, 100000], [150000, 50000], [0, 0], [{ min: 90000, max: 110000 }, { min: 90000, max: 110000 }])).toBe(false);
+  });
+});
+
+describe("raport budżetu", () => {
+  it("wylicza wydatki, pozostało i stan pozycji", () => {
+    const r = budgetReport([{ id: "a", name: "Sala", plan: 100000 }, { id: "b", name: "Druk", plan: 50000 }], 10, "change", [{ lineId: "a", amount: 105000 }, { lineId: "b", amount: 70000 }, { amount: 999 }]);
+    expect(r[0]).toMatchObject({ spent: 105000, left: -5000, state: "withinShift" });
+    expect(r[1].state).toBe("overLimit");
   });
 });

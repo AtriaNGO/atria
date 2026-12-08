@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -14,6 +14,7 @@ export const pl = {
     paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać",
   },
   form: {
+    more: "Więcej szczegółów", project: "Projekt", line: "Pozycja budżetu", none: "Bez projektu",
     title: "Nowa faktura kosztowa", counterparty: "Kontrahent", number: "Numer faktury", date: "Data", amount: "Kwota brutto",
     amountHint: "Wpisz kwotę z przecinkiem, np. 1 230,00", save: "Zaksięguj fakturę", cancel: "Anuluj",
     errRequired: "Uzupełnij to pole.", errAmount: "Wpisz kwotę większą od zera, np. 1 230,00.",
@@ -51,6 +52,14 @@ export const pl = {
       zapFZ: "Zapłata faktury od dostawcy", wypUZ: "Wypłata z umowy", wplFS: "Wpływ za fakturę", dotacja: "Dotacja", darowizna: "Darowizna", zus: "Składki ZUS", pit: "Zaliczka na PIT",
       oplata: "Opłata bankowa", odsetki: "Odsetki bankowe", wydatek: "Wydatek bez faktury", zwrot: "Zwrot dotacji", doKasy: "Wypłata do kasy", doBanku: "Wpłata z kasy", inne: "Inna operacja",
     },
+  },
+  projects: {
+    title: "Projekty", lead: "Dotacje, budżety i to, ile już wydano.", new: "Dodaj projekt", emptyTitle: "Nie masz jeszcze projektów", emptyText: "Dodaj projekt z umowy dotacyjnej, a będziesz widzieć stan każdej pozycji budżetu.",
+    name: "Nazwa projektu", funder: "Grantodawca", grant: "Kwota dotacji", start: "Początek", end: "Koniec", shift: "Dozwolone przesunięcia (%)", shiftHint: "Zwykle 10. Znajdziesz to w umowie.",
+    budget: "Budżet", lineName: "Pozycja", plan: "Plan", addLine: "Dodaj pozycję", save: "Zapisz projekt", remove: "Usuń projekt", noFunder: "Bez grantodawcy",
+    errDates: "Koniec nie może być przed początkiem.", errLines: "Dodaj co najmniej jedną pozycję z kwotą.", sumWarn: (a: string, b: string) => `Suma pozycji (${a}) różni się od dotacji (${b}).`,
+    spent: "Wydano z dotacji", spentCol: "Wydano", left: "Zostało",
+    states: { ok: "W planie", afterShift: "Po przesunięciu", withinShift: "W ramach przesunięcia", overLimit: "Ponad limit, potrzebny aneks" },
   },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;

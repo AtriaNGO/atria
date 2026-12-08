@@ -33,6 +33,7 @@ export interface Document {
   paid: boolean;
   entries: Entry[];
   projectId?: string;
+  lineId?: string;
 }
 
 export interface Organization {
@@ -52,4 +53,10 @@ export function isValidNip(nip: string): boolean {
   const w = [6, 5, 7, 2, 3, 4, 5, 6, 7];
   const sum = w.reduce((s, x, i) => s + x * Number(d[i]), 0) % 11;
   return sum !== 10 && sum === Number(d[9]);
+}
+
+export interface BudgetLine { id: string; name: string; plan: Grosze }
+export interface Project {
+  id: string; organizationId: OrganizationId; name: string; funder: string; grant: Grosze;
+  start: string; end: string; shiftPercent: number; shiftMode: "change" | "increase"; lines: BudgetLine[];
 }

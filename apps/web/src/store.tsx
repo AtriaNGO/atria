@@ -1,18 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
-import { postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization } from "@atria/domain";
+import { postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
   orgs: Organization[];
   org: Organization | null;
   docs: Document[];
+  projects: Project[];
+  addProject(p: Omit<Project, "id" | "organizationId">): Promise<void>;
+  removeProject(id: string): Promise<void>;
   createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
   loadSample(): Promise<void>;
   switchOrg(id: string | null): Promise<void>;
   removeOrg(id: string): Promise<void>;
   updateOrg(patch: Partial<Organization>): Promise<void>;
-  addInvoice(i: { counterparty: string; number: string; date: string; amount: number }): Promise<void>;
+  addInvoice(i: { counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
   pay(id: string): Promise<void>;
   addStatement(i: { date: string; number: string; ops: Operation[] }): Promise<void>;
 }
@@ -28,10 +31,14 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [orgId, setOrgId] = useState<string | null>(() => AuthService.current().organizationId);
   const [docs, setDocs] = useState<Document[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
-  const reloadDocs = useCallback(async (id: string | null) => setDocs(id ? await r.documents.list(id) : []), [r]);
+  const reloadDocs = useCallback(async (id: string | null) => {
+    setDocs(id ? await r.documents.list(id) : []);
+    setProjects(id ? await r.projects.list(id) : []);
+  }, [r]);
 
   useEffect(() => {
     (async () => {
@@ -45,7 +52,17 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const value: Store = {
-    loading, orgs, org, docs,
+    loading, orgs, org, docs, projects,
+    async addProject(p) {
+      if (!org) return;
+      await r.projects.save({ ...p, id: crypto.randomUUID(), organizationId: org.id });
+      await reloadDocs(org.id);
+    },
+    async removeProject(id) {
+      if (!org) return;
+      await r.projects.remove(id);
+      await reloadDocs(org.id);
+    },
     async createOrg(o, withSample) {
       const created: Organization = { ...o, id: crypto.randomUUID(), example: false };
       await r.organizations.save(created);
@@ -77,6 +94,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: "FZ", number: i.number, date: i.date,
         counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: postPurchaseInvoice(i.amount),
+        projectId: i.projectId || undefined, lineId: i.lineId || undefined,
       });
       await reloadDocs(org.id);
     },
