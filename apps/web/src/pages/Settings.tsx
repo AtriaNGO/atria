@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { parseBackup, type Backup, type BackupSummary } from "@atria/data";
 import { Badge, Button, Card, Field, PageHead } from "@atria/ui";
 import { t } from "@atria/i18n";
@@ -10,6 +10,7 @@ export function SettingsPage() {
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [name, setName] = useState(org?.name ?? "");
+  useEffect(() => { setName(org?.name ?? ""); }, [org?.id, org?.name]);
   if (!org) return null;
   const download = async () => {
     const b = await exportBackup();
@@ -30,7 +31,7 @@ export function SettingsPage() {
       <PageHead title={t.settings.title} lead={t.settings.lead} />
       <Card>
         <h3>{t.settings.org}</h3>
-        <Field label={t.onboarding.name} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && updateOrg({ name: name.trim() })} />
+        <Field label={t.onboarding.name} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name.trim() !== org.name && updateOrg({ name: name.trim() })} />
         <p>{t.onboarding.regime}: <Badge>{org.regime === "full" ? t.onboarding.full : t.onboarding.uepik}</Badge> · {t.onboarding.year}: <span className="num">{org.fiscalYear}</span></p>
         {org.example && <p><Badge tone="warn">{t.app.example}</Badge></p>}
       </Card>

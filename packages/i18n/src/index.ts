@@ -11,7 +11,7 @@ export const pl = {
     title: "Dokumenty księgowe", lead: "Faktury, wyciągi i zapisy ręczne tej organizacji.", add: "Dodaj dokument",
     emptyTitle: "Nie ma jeszcze dokumentów", emptyText: "Dodaj pierwszy dokument, a zaksięgujemy go za ciebie.",
     cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
-    paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
+    remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
   form: {
     kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)" },
@@ -53,6 +53,13 @@ export const pl = {
       done: "Kopia wczytana.",
       errors: { json: "Ten plik nie jest poprawnym plikiem kopii (nie da się go odczytać).", format: "To nie jest plik kopii z Atrii.", version: "Ta kopia pochodzi z nowszej wersji aplikacji i nie da się jej wczytać.", content: "W pliku brakuje danych albo są niespójne." },
     },
+  },
+  docCard: {
+    title: "Opis dokumentu księgowego", back: "Wróć do dokumentów", open: "Opis", print: "Drukuj opis",
+    notFound: "Nie znaleziono dokumentu.", dateBooked: "Data księgowania", counterparty: "Kontrahent", what: "Czego dotyczy", amount: "Kwota",
+    project: "Projekt i pozycja budżetu", entries: "Dekret", debit: "Winien (Wn)", credit: "Ma", none: "Brak",
+    signatures: ["Sporządził(a)", "Sprawdzono pod względem merytorycznym", "Sprawdzono pod względem formalno-rachunkowym", "Zatwierdził(a) do wypłaty"],
+    uepikNote: "Wpis uproszczonej ewidencji. Ten dokument nie ma dekretu.",
   },
   equipment: {
     title: "Wyposażenie", lead: "Ewidencja sprzętu i środków trwałych organizacji.", add: "Dodaj pozycję",
@@ -117,6 +124,7 @@ export const pl = {
     },
   },
   projects: {
+    removeConfirm: (n: string) => `Usuń projekt „${n}”`, removeBlocked: (n: number) => `Do projektu przypisano ${n} dokumentów. Po usunięciu zostaną bez projektu i pozycji budżetu.`, removeKeep: "Zostaw projekt",
     title: "Projekty", lead: "Dotacje, budżety i to, ile już wydano.", new: "Dodaj projekt", emptyTitle: "Nie masz jeszcze projektów", emptyText: "Dodaj projekt z umowy dotacyjnej, a będziesz widzieć stan każdej pozycji budżetu.",
     name: "Nazwa projektu", funder: "Grantodawca", grant: "Kwota dotacji", start: "Początek", end: "Koniec", shift: "Dozwolone przesunięcia (%)", shiftHint: "Zwykle 10. Znajdziesz to w umowie.",
     budget: "Budżet", lineName: "Pozycja", plan: "Plan", addLine: "Dodaj pozycję", save: "Zapisz projekt", remove: "Usuń projekt", noFunder: "Bez grantodawcy",
@@ -214,7 +222,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     emptyTitle: "Brak wyniku do pokazania", emptyText: "Wynik pojawi się, gdy zaksięgujesz koszty lub przychody.",
     debit: "Wn", credit: "Ma",
   },
-  toast: { added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
+  toast: { undo: "Cofnij", removed: "Dokument usunięty.", unpaid: "Zapłata cofnięta.", added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 
 export type Messages = typeof pl;

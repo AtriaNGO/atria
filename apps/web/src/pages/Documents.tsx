@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { DEFAULT_CHART, parseMoney, type Entry } from "@atria/domain";
 import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -122,10 +123,11 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
 }
 
 export function DocumentsPage() {
-  const { docs, loading, pay } = useStore();
+  const { docs, loading, pay, unpay, removeDocument, restoreDocument } = useStore();
   const [adding, setAdding] = useState<NewKind | null>(null);
   const [toast, setToast] = useState("");
-  useEffect(() => { if (toast) { const id = setTimeout(() => setToast(""), 8000); return () => clearTimeout(id); } }, [toast]);
+  const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
+  useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 8000); return () => clearTimeout(id); } }, [toast]);
   const add = <Button variant="accent" onClick={() => setAdding("FZ")}>{t.documents.add}</Button>;
   return (
     <>
@@ -135,7 +137,7 @@ export function DocumentsPage() {
       ) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.documents.title}>
           <table className="at-table stack"><caption className="sr-only">{t.documents.title}</caption>
-            <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th></tr></thead>
+            <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
             <tbody>
               {[...docs].reverse().map((d) => (
                 <tr key={d.id}>
@@ -147,10 +149,12 @@ export function DocumentsPage() {
                     {d.kind === "PK" ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
                       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                         <Badge tone="warn">{d.kind === "FS" ? t.documents.toReceive : t.documents.unpaid}</Badge>
-                        <Button variant="line" onClick={async () => { await pay(d.id); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
+                        <Button variant="line" onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
                       </span>
                     )}
                   </td>
+                  <td data-label={t.docCard.title}><Link to={`/dokumenty/${d.id}/opis`} aria-label={`${t.docCard.title} ${d.number}`}>{t.docCard.open}</Link>{" "}
+                    <Button variant="line" aria-label={`${t.documents.remove} ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) { setUndo(() => async () => { await restoreDocument(gone); }); setToast(t.toast.removed); } }}>{t.documents.remove}</Button></td>
                 </tr>
               ))}
             </tbody>
@@ -159,7 +163,7 @@ export function DocumentsPage() {
       )}
       {adding && adding !== "PK" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
       {adding === "PK" && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
-      <div className="toast" role="status" hidden={!toast}>{toast}</div>
+      <div className="toast" role="status" hidden={!toast}>{toast}{undo && <> <Button variant="line" onClick={async () => { await undo(); setUndo(null); setToast(""); }}>{t.toast.undo}</Button></>}</div>
     </>
   );
 }

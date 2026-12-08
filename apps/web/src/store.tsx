@@ -41,6 +41,10 @@ interface Store {
   addUepikEntry(i: { number: string; date: string; counterparty: string; description: string; amount: number; uepik: UepikData }): Promise<void>;
   addManual(i: { number: string; date: string; description: string; entries: Entry[] }): Promise<void>;
   pay(id: string): Promise<void>;
+  /** Cofa oznaczenie zapłaty (zostaje samo księgowanie faktury). */
+  unpay(id: string): Promise<void>;
+  removeDocument(id: string): Promise<Document | null>;
+  restoreDocument(d: Document): Promise<void>;
   closeYear(entries: Document["entries"]): Promise<void>;
   reopenYear(): Promise<void>;
   addStatement(i: { date: string; number: string; ops: Operation[] }): Promise<void>;
@@ -272,6 +276,25 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
         id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number: i.number, date: i.date, counterparty: "",
         description: i.description, amount: i.entries.reduce((x, e) => x + e.amount, 0), paid: true, entries: i.entries,
       });
+      await reloadDocs(org.id);
+    },
+    async unpay(id) {
+      const d = docs.find((x) => x.id === id);
+      if (!org || !d || !d.paid) return;
+      if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: false, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, false) }); await reloadDocs(org.id); return; }
+      await r.documents.save({ ...d, paid: false, entries: d.kind === "FS" ? postSalesInvoice(d.amount) : postPurchaseInvoice(d.amount) });
+      await reloadDocs(org.id);
+    },
+    async removeDocument(id) {
+      const d = docs.find((x) => x.id === id);
+      if (!org || !d) return null;
+      await r.documents.remove(org.id, id);
+      await reloadDocs(org.id);
+      return d;
+    },
+    async restoreDocument(d) {
+      if (!org) return;
+      await r.documents.save({ ...d, organizationId: org.id });
       await reloadDocs(org.id);
     },
     async pay(id) {

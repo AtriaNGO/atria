@@ -20,6 +20,7 @@ import { UepikEntriesPage } from "./pages/UepikEntries";
 import { UepikStatementPage } from "./pages/UepikStatement";
 import { PeoplePage } from "./pages/People";
 import { LettersPage } from "./pages/Letters";
+import { DocumentCardPage } from "./pages/DocumentCard";
 import { EquipmentPage } from "./pages/Equipment";
 import { TemplatesPage } from "./pages/Templates";
 import { DelegationsPage } from "./pages/Delegations";
@@ -96,6 +97,7 @@ function Shell() {
           <Route path="/wyciag" element={<StatementPage />} />
           <Route path="/dziennik" element={<JournalPage />} />
           <Route path="/delegacje" element={<DelegationsPage />} />
+          <Route path="/dokumenty/:id/opis" element={<DocumentCardPage />} />
           <Route path="/wyposazenie" element={<EquipmentPage />} />
           <Route path="/wzory" element={<TemplatesPage />} />
           <Route path="/pisma" element={<LettersPage />} />

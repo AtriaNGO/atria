@@ -45,6 +45,7 @@ function NewProject({ onClose }: { onClose: () => void }) {
 export function ProjectsPage() {
   const { projects, docs, removeProject } = useStore();
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.projects.new}</Button>;
   return (
     <>
@@ -76,7 +77,15 @@ export function ProjectsPage() {
                 </table>
               </div>
               <ProjectExtras project={p} />
-              <div className="actions"><Button variant="line" onClick={() => removeProject(p.id)}>{t.projects.remove}</Button></div>
+              {removing === p.id ? (
+                <div role="group" aria-label={t.projects.removeConfirm(p.name)}>
+                  {docs.some((d) => d.projectId === p.id) && <p role="alert">{t.projects.removeBlocked(docs.filter((d) => d.projectId === p.id).length)}</p>}
+                  <div className="actions">
+                    <Button variant="dark" onClick={async () => { await removeProject(p.id); setRemoving(null); }}>{t.projects.removeConfirm(p.name)}</Button>
+                    <Button variant="line" onClick={() => setRemoving(null)}>{t.projects.removeKeep}</Button>
+                  </div>
+                </div>
+              ) : <div className="actions"><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></div>}
             </Card>
           </section>
         );
