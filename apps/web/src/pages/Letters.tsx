@@ -4,7 +4,6 @@ import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@
 import { AppWizard } from "../Wizard";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
-import { ConfirmRemove } from "../ConfirmRemove";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -90,7 +89,7 @@ export function LettersPage() {
                       </td>
                       <td className="actions">
                         {l.direction === "in" && l.replyDue && <Button variant="line" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
-                        <ConfirmRemove label={t.letters.remove} name={l.subject} onConfirm={() => removeLetter(l.id)} />
+                        <Button variant="line" aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}>{t.letters.remove}</Button>
                       </td>
                     </tr>
                   );

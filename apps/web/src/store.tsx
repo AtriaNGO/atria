@@ -159,8 +159,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removeLetter(id) {
       if (!org) return;
+      const gone = letters.find((x) => x.id === id);
       await r.letters.remove(org.id, id);
       await reloadDocs(org.id);
+      if (gone) setUndo({ text: t.toast.removedItem(gone.subject), run: async () => { await r.letters.save(gone); await reloadDocs(org.id); } });
     },
     async addPerson(p) {
       if (!org) return;
@@ -205,8 +207,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removeApplication(id) {
       if (!org) return;
+      const gone = applications.find((x) => x.id === id);
       await r.applications.remove(org.id, id);
       await reloadDocs(org.id);
+      if (gone) setUndo({ text: t.toast.removedItem(gone.name), run: async () => { await r.applications.save(gone); await reloadDocs(org.id); } });
     },
     async createProjectFromApplication(id) {
       const a = applications.find((x) => x.id === id);
