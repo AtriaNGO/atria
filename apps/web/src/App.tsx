@@ -58,10 +58,11 @@ function Shell() {
   useFocusTrap(drawerRef, open, () => setOpen(false));
   const loc = useLocation();
   const mainRef = useRef<HTMLElement>(null);
-  const firstRender = useRef(true);
+  const lastPath = useRef<string | null>(null);
   useEffect(() => {
     // Fokus przenosimy na treść tylko przy zmianie strony, nie przy pierwszym wejściu (pasek i skip link zostają osiągalne).
-    if (firstRender.current) firstRender.current = false; else mainRef.current?.focus({ preventScroll: true });
+    if (lastPath.current !== null && lastPath.current !== loc.pathname) mainRef.current?.focus({ preventScroll: true });
+    lastPath.current = loc.pathname;
     const id = setTimeout(() => {
       const h1 = mainRef.current?.querySelector("h1")?.textContent;
       document.title = h1 ? `${h1} – Atria` : "Atria – księgowość dla organizacji pozarządowych";
