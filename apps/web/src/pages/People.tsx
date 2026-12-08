@@ -111,7 +111,7 @@ function PersonDocs({ person, onClose }: { person: Person; onClose: () => void }
       </fieldset>
       <pre className="resolution" tabIndex={0} aria-label={doc.title}>{doc.text}</pre>
       <p role="status">{missing.length ? <Badge tone="warn">{t.hr.docs.unfilled(missing.map((m) => `{{${m}}}`).join(", "))}</Badge> : <Badge tone="ok">{t.hr.docs.allFilled}</Badge>}</p>
-      <div className="actions"><Button variant="accent" onClick={() => window.print()}>{t.hr.docs.print}</Button><Button variant="line" onClick={download}>{t.hr.docs.word}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+      <div className="actions"><Button variant="accent" onClick={() => window.print()}>{t.hr.docs.print}</Button><Button variant="line" onClick={download}>{t.hr.docs.word}</Button></div>
     </Sheet>
   );
 }

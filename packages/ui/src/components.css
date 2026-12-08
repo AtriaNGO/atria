@@ -19,7 +19,7 @@
 .at-card h3{margin:0;font:400 22px/1.15 var(--font-serif)}
 .at-card p{margin:8px 0 14px;color:var(--ink-2);font-size:15px;line-height:1.5}
 .at-bar{height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
-.at-bar>span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--grad-1),var(--grad-2) 55%,var(--grad-3))}
+.at-bar>span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg in oklch,var(--grad-1),var(--grad-2) 55%,var(--grad-3))}
 .at-meta{display:flex;justify-content:space-between;margin-top:8px;font:400 12px/1.5 var(--font-mono);color:var(--ink-3)}
 .at-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 10px;border:0;background:none;border-radius:10px;
   font:500 14px/1.2 var(--font-sans);color:var(--ink);cursor:pointer;width:100%;max-width:320px;text-align:left}

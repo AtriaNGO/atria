@@ -134,7 +134,7 @@ export function ProjectsPage() {
                     <Button variant="line" onClick={() => setRemoving(null)}>{t.projects.removeKeep}</Button>
                   </div>
                 </div>
-              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></div>}
+              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary>{t.common.more}</summary><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></details></div>}
             </Card>
           </section>
         );

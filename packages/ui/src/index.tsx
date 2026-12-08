@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import "@fontsource/ledger/400.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
@@ -80,8 +81,8 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: b
   }, [active, ref]);
 }
 
-export interface SheetTexts { discardText: string; discard: string; keep: string }
-let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza" };
+export interface SheetTexts { discardText: string; discard: string; keep: string; close: string }
+let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza", close: "Zamknij" };
 /** Teksty ostrzeżenia o niezapisanych zmianach dostarcza aplikacja (i18n), UI nie zna języka. */
 export function setSheetTexts(t: SheetTexts) { sheetTexts = t; }
 
@@ -102,6 +103,7 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
     <>
       <div className="scrim" onClick={requestClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }} onSubmitCapture={() => { setTimeout(() => ref.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 60); }}>
+        <button type="button" className="sheet-close" aria-label={sheetTexts.close} onClick={requestClose}><X aria-hidden /></button>
         {title && <h2 id={titleId}>{title}</h2>}
         {asking && (
           <div role="alertdialog" aria-label={sheetTexts.discardText} className="at-discard">

@@ -53,6 +53,7 @@ const groupsFor = (uepik: boolean) => [
 
 function Shell() {
   const [open, setOpen] = useState(false);
+  useEffect(() => { document.documentElement.dataset.drawer = open ? "open" : "closed"; }, [open]);
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
   const { org, orgs, switchOrg, loading } = useStore();
