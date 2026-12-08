@@ -39,7 +39,7 @@ export function Field({ label, hint, error: rawError, mono, id, onBlur, ...p }: 
   const error = seen ? rawError : null;
   return (
     <div className="at-field" data-invalid={error ? "true" : undefined} ref={box}>
-      <label htmlFor={fid}>{label}</label>
+      <label htmlFor={fid}>{label}{p.required && <span className="req"> ({sheetTexts.required})</span>}</label>
       {hint && <span className="hint" id={`${fid}-h`}>{hint}</span>}
       <input id={fid} className={mono ? "mono" : undefined} aria-invalid={!!error} aria-describedby={[hint ? `${fid}-h` : "", error ? `${fid}-e` : ""].join(" ").trim() || undefined} onBlur={(e) => { setSeen(true); onBlur?.(e); }} {...p} />
       {error && <span className="err" role="alert" id={`${fid}-e`}>{error}</span>}
@@ -81,8 +81,8 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: b
   }, [active, ref]);
 }
 
-export interface SheetTexts { discardText: string; discard: string; keep: string; close: string }
-let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza", close: "Zamknij" };
+export interface SheetTexts { discardText: string; discard: string; keep: string; close: string; required: string }
+let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza", close: "Zamknij", required: "wymagane" };
 /** Teksty ostrzeżenia o niezapisanych zmianach dostarcza aplikacja (i18n), UI nie zna języka. */
 export function setSheetTexts(t: SheetTexts) { sheetTexts = t; }
 

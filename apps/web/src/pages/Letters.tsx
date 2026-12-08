@@ -57,9 +57,9 @@ export function LettersPage() {
         <EmptyState title={t.letters.emptyTitle} text={t.letters.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
       ) : (
         <Card>
-          <div className="actions" role="group" aria-label={t.letters.direction}>
+          <div className="at-seg" role="group" aria-label={t.letters.direction}>
             {(["all", "out", "in"] as const).map((k) => (
-              <Button key={k} variant={filter === k ? "dark" : "line"} onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</Button>
+              <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>
             ))}
           </div>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t.letters.title}>

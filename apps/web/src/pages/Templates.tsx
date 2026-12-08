@@ -47,12 +47,14 @@ export function TemplatesPage() {
           <div className="actions">
             <Button variant="accent" onClick={() => window.print()}>{t.templates.print}</Button>
             <Button variant="line" onClick={download}>{t.templates.word}</Button>
+            <details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>
             <Button variant="line" onClick={async () => {
               const date = vars.data || today();
               await addLetter({ direction: "out", number: nextLetterNumber("out", date, letters), date, party: vars.adresat?.split("\n")[0] || "—", subject: vars.temat || name, replied: false });
               setDone(true);
             }}>{t.templates.register}</Button>
             {edited !== null && <Button variant="line" onClick={() => setEdited(null)}>{t.templates.reset}</Button>}
+            </details>
           </div>
           {done && <p role="status">{t.templates.registered}</p>}
         </Card>

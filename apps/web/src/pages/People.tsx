@@ -23,9 +23,9 @@ function NewPerson({ onClose }: { onClose: () => void }) {
         onClose();
       }}>
         <p role="note" className="muted">{t.hr.demoWarn}</p>
-        <Field label={t.hr.firstName} autoComplete="off" value={v.firstName} error={err.firstName} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
-        <Field label={t.hr.lastName} autoComplete="off" value={v.lastName} error={err.lastName} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
-        <Field label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={err.pesel} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
+        <Field required label={t.hr.firstName} autoComplete="off" value={v.firstName} error={err.firstName} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
+        <Field required label={t.hr.lastName} autoComplete="off" value={v.lastName} error={err.lastName} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
+        <Field required label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={err.pesel} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
         {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={err.guardian} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
         <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
           <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
@@ -140,7 +140,7 @@ export function PeoplePage() {
           <ul className="plain">
             {people.map((p) => (
               <li key={p.id}>
-                <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
+                <strong>{p.firstName} {p.lastName}</strong> · {t.hr.born} <span className="mono">{formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
                 <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
                 <ConfirmRemove label={t.hr.remove} name={`${p.firstName} ${p.lastName}`} onConfirm={() => removePerson(p.id)} />
               </li>

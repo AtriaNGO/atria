@@ -52,7 +52,7 @@ function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: New
             <legend>{t.form.entryN(i + 1)}</legend>
             {accounts(`d${i}`, t.form.debitAccount, r.debit, (x) => setRow(i, { debit: x }))}
             {accounts(`c${i}`, t.form.creditAccount, r.credit, (x) => setRow(i, { credit: x }))}
-            <Field label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })}
+            <Field required label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })}
               error={touched && !rowOk(parsed[i]) ? t.form.errEntry : null} />
             {rows.length > 1 && <Button variant="line" onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t.form.removeEntry}</Button>}
           </fieldset>
@@ -96,10 +96,10 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
     <Sheet title={kind === "FS" ? t.form.titleFs : t.form.title} titleId="nf" onClose={() => onClose()}>
       <form onSubmit={submit} noValidate>
         <KindSelect kind={kind} onKind={onKind} />
-        <div ref={first}><Field label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} /></div>
-        <Field label={t.form.number} error={show("number")} {...bind("number")} />
+        <div ref={first}><Field required label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} /></div>
+        <Field required label={t.form.number} error={show("number")} {...bind("number")} />
         <Field label={t.form.date} type="date" {...bind("date")} />
-        <Field label={t.form.amount} hint={t.form.amountHint} error={show("amount")} mono inputMode="decimal" {...bind("amount")} />
+        <Field required label={t.form.amount} hint={t.form.amountHint} error={show("amount")} mono inputMode="decimal" {...bind("amount")} />
         {kind === "FZ" && <Field label={t.form.dueDate} hint={t.form.dueDateHint} type="date" {...bind("dueDate")} />}
         {projects.length > 0 && (
           <>

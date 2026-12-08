@@ -26,9 +26,9 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
   return (
     <Sheet title={project ? t.projects.editTitle : t.projects.new} titleId="np" onClose={onClose}>
       <form noValidate onSubmit={async (e) => { e.preventDefault(); if (!ok) return setTouched(true); const data = { name: v.name.trim(), funder: v.funder.trim(), grant, start: v.start, end: v.end, shiftPercent: pctNum, shiftMode: v.mode, lines: clean }; if (project) await updateProject(project.id, data); else await addProject(data); onClose(); }}>
-        <Field label={t.projects.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={err.name} />
+        <Field required label={t.projects.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={err.name} />
         <Field label={t.projects.funder} value={v.funder} onChange={(e) => setV({ ...v, funder: e.target.value })} />
-        <Field label={t.projects.grant} mono inputMode="decimal" value={v.grant} onChange={(e) => setV({ ...v, grant: e.target.value })} error={err.grant} />
+        <Field required label={t.projects.grant} mono inputMode="decimal" value={v.grant} onChange={(e) => setV({ ...v, grant: e.target.value })} error={err.grant} />
         <Field label={t.projects.start} type="date" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
         <Field label={t.projects.end} type="date" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} error={err.end} />
         <Field label={t.projects.shift} hint={t.projects.shiftHint} mono inputMode="numeric" value={v.pct} onChange={(e) => setV({ ...v, pct: e.target.value })} error={err.pct} />
@@ -134,7 +134,7 @@ export function ProjectsPage() {
                     <Button variant="line" onClick={() => setRemoving(null)}>{t.projects.removeKeep}</Button>
                   </div>
                 </div>
-              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary>{t.common.more}</summary><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></details></div>}
+              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></details></div>}
             </Card>
           </section>
         );
