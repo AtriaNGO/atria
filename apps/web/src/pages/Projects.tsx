@@ -29,11 +29,13 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
         <Field required label={t.projects.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={err.name} />
         <Field label={t.projects.funder} value={v.funder} onChange={(e) => setV({ ...v, funder: e.target.value })} />
         <Field required label={t.projects.grant} mono inputMode="decimal" value={v.grant} onChange={(e) => setV({ ...v, grant: e.target.value })} error={err.grant} />
+        <details className="more-fields" open={!!project || !!err.end || !!err.pct || undefined}><summary>{t.form.more}</summary>
         <Field label={t.projects.start} type="date" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
         <Field label={t.projects.end} type="date" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} error={err.end} />
         <Field label={t.projects.shift} hint={t.projects.shiftHint} mono inputMode="numeric" value={v.pct} onChange={(e) => setV({ ...v, pct: e.target.value })} error={err.pct} />
         <div className="at-field"><label htmlFor="pm">{t.projects.shiftMode}</label><span className="hint">{t.projects.shiftModeHint}</span>
           <select id="pm" value={v.mode} onChange={(e) => setV({ ...v, mode: e.target.value as "change" | "increase" })}><option value="change">{t.projects.modeChange}</option><option value="increase">{t.projects.modeIncrease}</option></select></div>
+        </details>
         <h3 style={{ margin: "16px 0 8px" }}>{t.projects.budget}</h3>
         {lines.map((l, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 130px", gap: 8 }}>

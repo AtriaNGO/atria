@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { useFocusTrap } from "@atria/ui";
+import { Button, useFocusTrap } from "@atria/ui";
 import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop, Wallet } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
@@ -56,7 +56,8 @@ function Shell() {
   useEffect(() => { document.documentElement.dataset.drawer = open ? "open" : "closed"; }, [open]);
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
-  const { org, orgs, switchOrg, loading } = useStore();
+  const { org, orgs, switchOrg, loading, undo, clearUndo } = useStore();
+  useEffect(() => { if (!undo) return; const id = setTimeout(clearUndo, 20000); return () => clearTimeout(id); }, [undo, clearUndo]);
   const drawerRef = useRef<HTMLElement>(null);
   useFocusTrap(drawerRef, open, () => setOpen(false));
   const loc = useLocation();
@@ -130,6 +131,7 @@ function Shell() {
           <Route path="*" element={<NotFound />} />
         </Routes></Suspense></ErrorBoundary>)}
       </main>
+      <div className={undo ? "toast" : "toast sr-only"} role="status">{undo?.text}{undo && <> <Button variant="line" onClick={async () => { await undo.run(); clearUndo(); }}>{t.toast.undo}</Button></>}</div>
     </>
   );
 }

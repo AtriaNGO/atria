@@ -3,7 +3,6 @@ import { equipmentTotals, nextEquipmentNumber, parseMoney, suggestEquipmentKind,
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
-import { ConfirmRemove } from "../ConfirmRemove";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const KINDS: EquipmentKind[] = ["W", "ST", "WNiP"];
@@ -71,7 +70,7 @@ export function EquipmentPage() {
                     <td data-label={t.equipment.status}>{e.writtenOff ? <Badge tone="warn">{t.equipment.writtenOff(formatDate(e.writtenOff))}</Badge> : <Badge tone="ok">{t.equipment.inUse}</Badge>}</td>
                     <td className="actions">
                       <Button variant="line" onClick={() => writeOffEquipment(e.id, e.writtenOff ? undefined : today())}>{e.writtenOff ? t.equipment.restore : t.equipment.writeOff}</Button>
-                      <ConfirmRemove label={t.equipment.remove} name={e.name} onConfirm={() => removeEquipment(e.id)} />
+                      <Button variant="line" aria-label={`${t.equipment.remove}: ${e.name}`} onClick={() => void removeEquipment(e.id)}>{t.equipment.remove}</Button>
                     </td>
                   </tr>
                 ))}

@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { t } from "@atria/i18n";
 import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
 import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
+  undo: { text: string; run: () => Promise<void> } | null;
+  clearUndo(): void;
   loading: boolean;
   orgs: Organization[];
   org: Organization | null;
@@ -65,6 +68,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
+  const [undo, setUndo] = useState<{ text: string; run: () => Promise<void> } | null>(null);
   const [letters, setLetters] = useState<Letter[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,6 +95,8 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const value: Store = {
+    undo,
+    clearUndo: () => setUndo(null),
     loading, orgs, org, docs, projects, applications, people, letters, equipment,
     async addEquipment(e) {
       if (!org) return;
@@ -105,8 +111,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removeEquipment(id) {
       if (!org) return;
+      const gone = equipment.find((x) => x.id === id);
       await r.equipment.remove(org.id, id);
       await reloadDocs(org.id);
+      if (gone) setUndo({ text: t.toast.removedItem(gone.name), run: async () => { await r.equipment.save(gone); await reloadDocs(org.id); } });
     },
     async addLetter(l) {
       if (!org) return;
@@ -131,8 +139,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removePerson(id) {
       if (!org) return;
+      const gone = people.find((x) => x.id === id);
       await r.people.remove(org.id, id);
       await reloadDocs(org.id);
+      if (gone) setUndo({ text: t.toast.removedItem(`${gone.firstName} ${gone.lastName}`), run: async () => { await r.people.save(gone); await reloadDocs(org.id); } });
     },
     async addDelegation({ person, number, date, description, total }) {
       if (!org) return;

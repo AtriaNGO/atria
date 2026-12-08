@@ -237,7 +237,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     debit: "Wn", credit: "Ma",
   },
   sheet: { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza", close: "Zamknij", required: "wymagane" },
-  toast: { undo: "Cofnij", removed: "Dokument usunięty.", unpaid: "Zapłata cofnięta.", added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
+  toast: { undo: "Cofnij", removedItem: (n: string) => `Usunięto: ${n}.`, removed: "Dokument usunięty.", unpaid: "Zapłata cofnięta.", added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 
 export type Messages = typeof pl;

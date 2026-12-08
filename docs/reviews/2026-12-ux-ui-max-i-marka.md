@@ -14,3 +14,6 @@ Otwarte:
 3. Stany ładowanie/błąd na każdej stronie, obsługa błędów zapisu per formularz.
 4. Podsumowanie błędów nad przyciskiem zapisu, błąd przy polu w pozycji budżetu i godzinach.
 5. Fokus po zmianie stanu (kopia, rozwinięcie „Więcej”), jawne domyślne w delegacjach, akcje w kartach tabel na 360 px.
+
+## Aktualizacja po poprawkach
+Naprawione dodatkowo: formularz projektu (rzadkie pola pod „Więcej szczegółów”, widoczne ≤7 pól), „Cofnij” po usunięciu osoby i wyposażenia (toast w store, test E2E). Otwarte: formularz dokumentu i delegacji (kroki), cofnij dla projektu/organizacji, stany ładowanie/błąd per strona.

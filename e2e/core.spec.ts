@@ -113,3 +113,18 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   await expect(shift).toBeHidden();
   await expect(page.getByText("Po przesunięciu").first()).toBeVisible();
 });
+
+test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/kadry");
+  await page.getByRole("button", { name: "Dodaj osobę" }).first().click();
+  const d = page.getByRole("dialog");
+  await d.getByLabel(/Imię/).fill("Jan");
+  await d.getByLabel(/Nazwisko/).fill("Cofnij");
+  await d.getByLabel(/PESEL/).fill("44051401359");
+  await d.getByRole("button", { name: "Zapisz osobę" }).click();
+  await page.getByRole("button", { name: /^Usuń: Jan Cofnij/ }).click();
+  await expect(page.getByText("Usunięto: Jan Cofnij.")).toBeVisible();
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect(page.getByText("Jan Cofnij").first()).toBeVisible();
+});
