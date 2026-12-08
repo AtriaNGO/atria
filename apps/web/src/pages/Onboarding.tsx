@@ -19,7 +19,10 @@ export function OnboardingPage() {
     year: Number.isInteger(v.fiscalYear) && v.fiscalYear >= 2000 && v.fiscalYear <= 2100 ? null : t.onboarding.errYear,
   };
   const stepOk = step === 0 ? !errs.name && !errs.nip : step === 1 ? !errs.year : true;
-  const next = () => { if (!stepOk) return setTouched(true); setStep(step + 1); };
+  const next = () => {
+    if (!stepOk) { setTouched(true); setTimeout(() => document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 0); return; }
+    setStep(step + 1);
+  };
   const finish = () => createOrg({ name: v.name.trim(), nip: v.nip.replace(/\D/g, ""), krs: v.krs.trim(), regime: v.regime, fiscalYear: v.fiscalYear }, v.sample);
 
   return (
@@ -46,8 +49,8 @@ export function OnboardingPage() {
 
       {step === 0 && (
         <>
-          <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched || blurred.name ? errs.name : null} onBlur={blur("name")} />
-          <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched || blurred.nip ? errs.nip : null} onBlur={blur("nip")} />
+          <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched || blurred.name ? errs.name : null} forceShow={touched} onBlur={blur("name")} />
+          <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched || blurred.nip ? errs.nip : null} forceShow={touched} onBlur={blur("nip")} />
           <Field label={t.onboarding.krs} hint={t.onboarding.optional} inputMode="numeric" value={v.krs} onChange={(e) => setV({ ...v, krs: e.target.value })} />
         </>
       )}

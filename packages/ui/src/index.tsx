@@ -22,8 +22,8 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`at-card ${className}`.trim()}>{children}</div>;
 }
 
-interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; hint?: string; error?: string | null; mono?: boolean }
-export function Field({ label, hint, error: rawError, mono, id, onBlur, ...p }: FieldProps) {
+interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; hint?: string; error?: string | null; mono?: boolean; /** Pokaż błąd od razu (formularze bez <form>, np. kroki onboardingu po próbie przejścia dalej). */ forceShow?: boolean }
+export function Field({ label, hint, error: rawError, mono, id, onBlur, forceShow, ...p }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const [seen, setSeen] = useState(false);
@@ -36,7 +36,7 @@ export function Field({ label, hint, error: rawError, mono, id, onBlur, ...p }: 
     form.addEventListener("submit", on, true);
     return () => form.removeEventListener("submit", on, true);
   }, []);
-  const error = seen ? rawError : null;
+  const error = seen || forceShow ? rawError : null;
   return (
     <div className="at-field" data-invalid={error ? "true" : undefined} ref={box}>
       <label htmlFor={fid}>{label}{p.required && <span className="req"> ({sheetTexts.required})</span>}</label>

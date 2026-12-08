@@ -29,6 +29,12 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("link", { name: /Dziennik/ })).toHaveCount(0);
 });
 
+test("onboarding: Dalej na pustej nazwie pokazuje błąd i przenosi fokus", async ({ page }) => {
+  await page.getByRole("button", { name: "Dalej" }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(page.getByLabel("Nazwa organizacji")).toBeFocused();
+});
+
 test("onboarding od zera: walidacja nazwy i utworzenie organizacji", async ({ page }) => {
   await page.getByLabel("Nazwa organizacji").focus();
   await page.getByLabel("NIP").focus();

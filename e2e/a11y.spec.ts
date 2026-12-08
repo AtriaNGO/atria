@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/dokumenty", "/zois", "/projekty", "/kadry", "/ustawienia"];
+const routes = ["/", "/terminy", "/dokumenty", "/zois", "/projekty", "/kadry", "/ustawienia", "/wnioski", "/delegacje", "/pisma", "/wyposazenie", "/rozrachunki", "/dziennik"];
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
 for (const scheme of ["light", "dark"] as const) {
   test(`axe: brak poważnych naruszeń, motyw ${scheme}, 1280 px`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
+    await page.reload();
     for (const r of routes) {
       await page.goto(`/#${r}`);
       await page.waitForLoadState("networkidle");
