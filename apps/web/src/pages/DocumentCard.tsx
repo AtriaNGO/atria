@@ -17,7 +17,7 @@ export function DocumentCardPage() {
     <>
       <PageHead title={`${t.docCard.title} ${doc.number}`} lead={org?.name} actions={<div className="actions no-print"><Button variant="accent" onClick={() => window.print()}>{t.docCard.print}</Button><Link to="/dokumenty">{t.docCard.back}</Link></div>} />
       <Card>
-        <table>
+        <table className="at-table">
           <tbody>
             {row(t.documents.cols.number, doc.number)}
             {row(t.docCard.dateBooked, formatDate(doc.date))}
@@ -29,10 +29,10 @@ export function DocumentCardPage() {
         </table>
         <h2>{t.docCard.entries}</h2>
         {doc.entries.length === 0 ? <p className="muted">{t.docCard.uepikNote}</p> : (
-          <table>
+          <table className="at-table stack">
             <thead><tr><th>{t.docCard.debit}</th><th>{t.docCard.credit}</th><th className="num">{t.docCard.amount}</th></tr></thead>
             <tbody>{doc.entries.map((e, i) => (
-              <tr key={i}><td>{e.debit} {accountName(DEFAULT_CHART, e.debit)}</td><td>{e.credit} {accountName(DEFAULT_CHART, e.credit)}</td><td className="num">{formatMoney(e.amount)}</td></tr>
+              <tr key={i}><td data-label={t.docCard.debit}>{e.debit} {accountName(DEFAULT_CHART, e.debit)}</td><td data-label={t.docCard.credit}>{e.credit} {accountName(DEFAULT_CHART, e.credit)}</td><td className="num" data-label={t.docCard.amount}>{formatMoney(e.amount)}</td></tr>
             ))}</tbody>
           </table>
         )}

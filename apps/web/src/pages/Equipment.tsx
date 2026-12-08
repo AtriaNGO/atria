@@ -57,7 +57,7 @@ export function EquipmentPage() {
         <Card>
           <p>{t.equipment.totals}: {KINDS.map((k) => <span key={k} style={{ marginRight: 16 }}>{t.equipment.kinds[k]} <strong className="num">{formatMoney(totals[k])}</strong></span>)}</p>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t.equipment.title}>
-            <table>
+            <table className="at-table stack">
               <caption className="sr-only">{t.equipment.title}</caption>
               <thead><tr><th>{t.equipment.number}</th><th>{t.equipment.name}</th><th>{t.equipment.date}</th><th>{t.equipment.value}</th><th>{t.equipment.status}</th><th><span className="sr-only">{t.equipment.remove}</span></th></tr></thead>
               <tbody>

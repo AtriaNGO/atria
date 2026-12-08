@@ -62,7 +62,7 @@ export function LettersPage() {
             ))}
           </div>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t.letters.title}>
-            <table>
+            <table className="at-table stack">
               <caption className="sr-only">{t.letters.title}</caption>
               <thead><tr><th>{t.letters.number}</th><th>{t.letters.date}</th><th>{t.letters.party}</th><th>{t.letters.subject}</th><th>{t.letters.status}</th><th><span className="sr-only">{t.letters.remove}</span></th></tr></thead>
               <tbody>
