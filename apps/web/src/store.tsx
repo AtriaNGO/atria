@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
-import { closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, type Document, type Operation, type Organization, type Project } from "@atria/domain";
+import { closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -15,7 +15,8 @@ interface Store {
   switchOrg(id: string | null): Promise<void>;
   removeOrg(id: string): Promise<void>;
   updateOrg(patch: Partial<Organization>): Promise<void>;
-  addInvoice(i: { counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
+  addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
+  addManual(i: { number: string; date: string; description: string; entries: Entry[] }): Promise<void>;
   pay(id: string): Promise<void>;
   closeYear(entries: Document["entries"]): Promise<void>;
   reopenYear(): Promise<void>;
@@ -94,8 +95,8 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async addInvoice(i) {
       if (!org) return;
       await r.documents.save({
-        id: crypto.randomUUID(), organizationId: org.id, kind: "FZ", number: i.number, date: i.date,
-        counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: postPurchaseInvoice(i.amount),
+        id: crypto.randomUUID(), organizationId: org.id, kind: i.kind ?? "FZ", number: i.number, date: i.date,
+        counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: i.kind === "FS" ? postSalesInvoice(i.amount) : postPurchaseInvoice(i.amount),
         projectId: i.projectId || undefined, lineId: i.lineId || undefined,
       });
       await reloadDocs(org.id);
@@ -122,10 +123,18 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       for (const d of docs.filter(isClosingDoc)) await r.documents.remove(org.id, d.id);
       await reloadDocs(org.id);
     },
+    async addManual(i) {
+      if (!org) return;
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number: i.number, date: i.date, counterparty: "",
+        description: i.description, amount: i.entries.reduce((x, e) => x + e.amount, 0), paid: true, entries: i.entries,
+      });
+      await reloadDocs(org.id);
+    },
     async pay(id) {
       const d = docs.find((x) => x.id === id);
       if (!org || !d || d.paid) return;
-      await r.documents.save({ ...d, paid: true, entries: [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
+      await r.documents.save({ ...d, paid: true, entries: d.kind === "FS" ? [...postSalesInvoice(d.amount), ...postReceipt(d.amount)] : [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
       await reloadDocs(org.id);
     },
   };

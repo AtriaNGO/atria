@@ -8,12 +8,17 @@ export const pl = {
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
-    title: "Dokumenty księgowe", lead: "Faktury i wyciągi tej organizacji.", add: "Dodaj fakturę",
-    emptyTitle: "Nie ma jeszcze dokumentów", emptyText: "Dodaj pierwszą fakturę kosztową, a zaksięgujemy ją za ciebie.",
+    title: "Dokumenty księgowe", lead: "Faktury, wyciągi i zapisy ręczne tej organizacji.", add: "Dodaj dokument",
+    emptyTitle: "Nie ma jeszcze dokumentów", emptyText: "Dodaj pierwszy dokument, a zaksięgujemy go za ciebie.",
     cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
-    paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać",
+    paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
   form: {
+    kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)" },
+    titleFs: "Nowa faktura sprzedaży", saveFs: "Zaksięguj fakturę sprzedaży", titlePk: "Nowy zapis ręczny", savePk: "Zaksięguj zapis",
+    numberPk: "Numer zapisu", descriptionPk: "Opis zapisu", entryN: (n: number) => `Księgowanie ${n}`, debitAccount: "Konto Wn (obciążane)", creditAccount: "Konto Ma (uznawane)",
+    chooseAccount: "Wybierz konto", addEntry: "Dodaj kolejne księgowanie", removeEntry: "Usuń to księgowanie",
+    errEntry: "Wybierz dwa różne konta i wpisz kwotę większą od zera.",
     more: "Więcej szczegółów", project: "Projekt", line: "Pozycja budżetu", none: "Bez projektu",
     title: "Nowa faktura kosztowa", counterparty: "Kontrahent", number: "Numer faktury", date: "Data", amount: "Kwota brutto",
     amountHint: "Wpisz kwotę z przecinkiem, np. 1 230,00", save: "Zaksięguj fakturę", cancel: "Anuluj",
@@ -91,7 +96,7 @@ export const pl = {
     emptyTitle: "Brak wyniku do pokazania", emptyText: "Wynik pojawi się, gdy zaksięgujesz koszty lub przychody.",
     debit: "Wn", credit: "Ma",
   },
-  toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
+  toast: { added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 
 export type Messages = typeof pl;

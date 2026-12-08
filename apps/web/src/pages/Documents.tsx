@@ -1,10 +1,72 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { parseMoney } from "@atria/domain";
+import { DEFAULT_CHART, parseMoney, type Entry } from "@atria/domain";
 import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
-function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
+type NewKind = "FZ" | "FS" | "PK";
+
+function KindSelect({ kind, onKind }: { kind: NewKind; onKind: (k: NewKind) => void }) {
+  return (
+    <div className="at-field"><label htmlFor="kind">{t.form.kind}</label>
+      <select id="kind" value={kind} onChange={(e) => onKind(e.target.value as NewKind)}>
+        <option value="FZ">{t.form.kinds.FZ}</option><option value="FS">{t.form.kinds.FS}</option><option value="PK">{t.form.kinds.PK}</option>
+      </select></div>
+  );
+}
+
+function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: NewKind) => void; onClose: (saved?: boolean) => void }) {
+  const { addManual } = useStore();
+  const [v, setV] = useState({ number: "", date: new Date().toISOString().slice(0, 10), description: "" });
+  const [rows, setRows] = useState([{ debit: "", credit: "", amount: "" }]);
+  const [touched, setTouched] = useState(false);
+  const parsed = rows.map((r) => ({ ...r, value: parseMoney(r.amount) }));
+  const rowOk = (r: (typeof parsed)[number]) => r.debit && r.credit && r.debit !== r.credit && r.value && r.value > 0;
+  const errors = { number: v.number.trim() ? null : t.form.errRequired, description: v.description.trim() ? null : t.form.errRequired };
+  const valid = !errors.number && !errors.description && parsed.every(rowOk);
+  const setRow = (i: number, patch: Partial<(typeof rows)[number]>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!valid) { setTouched(true); return; }
+    const entries: Entry[] = parsed.map((r) => ({ debit: r.debit, credit: r.credit, amount: r.value! }));
+    await addManual({ number: v.number.trim(), date: v.date, description: v.description.trim(), entries });
+    onClose(true);
+  }
+  const accounts = (id: string, label: string, value: string, on: (x: string) => void) => (
+    <div className="at-field"><label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => on(e.target.value)}>
+        <option value="">{t.form.chooseAccount}</option>
+        {DEFAULT_CHART.map((a) => <option key={a.number} value={a.number}>{a.number} {a.name}</option>)}
+      </select></div>
+  );
+  return (
+    <Sheet title={t.form.titlePk} titleId="nf" onClose={() => onClose()}>
+      <form onSubmit={submit} noValidate>
+        <KindSelect kind={kind} onKind={onKind} />
+        <Field label={t.form.numberPk} error={touched ? errors.number : null} value={v.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
+        <Field label={t.form.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+        <Field label={t.form.descriptionPk} error={touched ? errors.description : null} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
+        {rows.map((r, i) => (
+          <fieldset key={i} className="at-group">
+            <legend>{t.form.entryN(i + 1)}</legend>
+            {accounts(`d${i}`, t.form.debitAccount, r.debit, (x) => setRow(i, { debit: x }))}
+            {accounts(`c${i}`, t.form.creditAccount, r.credit, (x) => setRow(i, { credit: x }))}
+            <Field label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })}
+              error={touched && !rowOk(parsed[i]) ? t.form.errEntry : null} />
+            {rows.length > 1 && <Button variant="line" onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t.form.removeEntry}</Button>}
+          </fieldset>
+        ))}
+        <Button variant="line" onClick={() => setRows([...rows, { debit: "", credit: "", amount: "" }])}>{t.form.addEntry}</Button>
+        <div className="actions">
+          <Button variant="accent" type="submit">{t.form.savePk}</Button>
+          <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
+
+function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: NewKind) => void; onClose: (saved?: boolean) => void }) {
   const { addInvoice, projects } = useStore();
   const [more, setMore] = useState(false);
   const [pid, setPid] = useState("");
@@ -26,12 +88,13 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid) { setTouched({ counterparty: true, number: true, amount: true }); return; }
-    await addInvoice({ counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, projectId: pid, lineId: lid });
+    await addInvoice({ kind, counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, projectId: pid, lineId: lid });
     onClose(true);
   }
   return (
-    <Sheet title={t.form.title} titleId="nf" onClose={() => onClose()}>
+    <Sheet title={kind === "FS" ? t.form.titleFs : t.form.title} titleId="nf" onClose={() => onClose()}>
       <form onSubmit={submit} noValidate>
+        <KindSelect kind={kind} onKind={onKind} />
         <div ref={first}><Field label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} /></div>
         <Field label={t.form.number} error={show("number")} {...bind("number")} />
         <Field label={t.form.date} type="date" {...bind("date")} />
@@ -50,7 +113,7 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
           </>
         )}
         <div className="actions">
-          <Button variant="accent" type="submit">{t.form.save}</Button>
+          <Button variant="accent" type="submit">{kind === "FS" ? t.form.saveFs : t.form.save}</Button>
           <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>
         </div>
       </form>
@@ -60,10 +123,10 @@ function NewInvoice({ onClose }: { onClose: (saved?: boolean) => void }) {
 
 export function DocumentsPage() {
   const { docs, loading, pay } = useStore();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<NewKind | null>(null);
   const [toast, setToast] = useState("");
   useEffect(() => { if (toast) { const id = setTimeout(() => setToast(""), 8000); return () => clearTimeout(id); } }, [toast]);
-  const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.documents.add}</Button>;
+  const add = <Button variant="accent" onClick={() => setAdding("FZ")}>{t.documents.add}</Button>;
   return (
     <>
       <PageHead title={t.documents.title} lead={t.documents.lead} actions={docs.length ? add : undefined} />
@@ -81,10 +144,10 @@ export function DocumentsPage() {
                   <td data-label={t.documents.cols.counterparty}>{d.counterparty}</td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(d.amount)}</td>
                   <td data-label={t.documents.cols.status}>
-                    {d.paid ? <Badge tone="ok">{t.documents.paid}</Badge> : (
+                    {d.kind === "PK" ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
                       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                        <Badge tone="warn">{t.documents.unpaid}</Badge>
-                        <Button variant="line" onClick={async () => { await pay(d.id); setToast(t.toast.paid); }}>{t.documents.pay}</Button>
+                        <Badge tone="warn">{d.kind === "FS" ? t.documents.toReceive : t.documents.unpaid}</Badge>
+                        <Button variant="line" onClick={async () => { await pay(d.id); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
                       </span>
                     )}
                   </td>
@@ -94,7 +157,8 @@ export function DocumentsPage() {
           </table>
         </div>
       )}
-      {adding && <NewInvoice onClose={(saved) => { setAdding(false); if (saved) setToast(t.toast.added); }} />}
+      {adding && adding !== "PK" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
+      {adding === "PK" && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
       <div className="toast" role="status" hidden={!toast}>{toast}</div>
     </>
   );

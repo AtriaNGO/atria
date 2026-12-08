@@ -71,3 +71,6 @@ html[data-motion="off"] *{transition:none!important;animation:none!important}
 .muted { color: var(--ink-2); }
 .big { font-size: 2rem; margin: 0.25rem 0 0.75rem; }
 ul.plain { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+
+fieldset.at-group { border: 1px solid var(--line, currentColor); border-radius: 12px; padding: 1rem; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
+fieldset.at-group legend { padding: 0 0.5rem; font-weight: 600; }
