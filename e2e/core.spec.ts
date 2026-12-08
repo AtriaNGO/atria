@@ -128,3 +128,38 @@ test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(page.getByText("Jan Cofnij").first()).toBeVisible();
 });
+
+test("migracja: baza w wersji 1 przechodzi do bieżącej bez utraty dokumentów", async ({ page }) => {
+  await page.evaluate(async () => {
+    await new Promise<void>((res) => { const d = indexedDB.deleteDatabase("atria"); d.onsuccess = () => res(); d.onerror = () => res(); d.onblocked = () => res(); });
+    await new Promise<void>((res, rej) => {
+      const open = indexedDB.open("atria", 10);
+      open.onupgradeneeded = () => {
+        const s = open.result.createObjectStore("documents", { keyPath: "id" });
+        s.createIndex("organizationId", "organizationId");
+        s.createIndex("[organizationId+date]", ["organizationId", "date"]);
+      };
+      open.onsuccess = () => {
+        const tx = open.result.transaction("documents", "readwrite");
+        tx.objectStore("documents").put({ id: "stary", organizationId: "o1", kind: "FZ", number: "1/2024", date: "2024-01-10", counterparty: "Stary", description: "", amount: 100, paid: false, entries: [] });
+        tx.oncomplete = () => { open.result.close(); res(); };
+        tx.onerror = () => rej(tx.error);
+      };
+      open.onerror = () => rej(open.error);
+    });
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Zacznijmy/ })).toBeVisible();
+  const info = await page.evaluate(() => new Promise<{ version: number; stores: string[]; docs: number }>((res) => {
+    const open = indexedDB.open("atria");
+    open.onsuccess = () => {
+      const db = open.result;
+      const stores = [...db.objectStoreNames];
+      const req = db.transaction("documents").objectStore("documents").count();
+      req.onsuccess = () => { const out = { version: db.version, stores, docs: req.result }; db.close(); res(out); };
+    };
+  }));
+  expect(info.version).toBe(70);
+  expect(info.docs).toBe(1);
+  for (const s of ["organizations", "projects", "applications", "people", "letters", "equipment"]) expect(info.stores).toContain(s);
+});
