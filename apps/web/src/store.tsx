@@ -214,11 +214,15 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async removeProject(id) {
       if (!org) return;
+      const project = projects.find((x) => x.id === id);
+      const oldDocs = (await r.documents.list(org.id)).filter((d) => d.projectId === id);
+      const oldApps = (await r.applications.list(org.id)).filter((a) => a.projectId === id);
       // Dokumenty i wnioski zostają, ale tracą powiązanie z usuniętym projektem.
-      for (const d of await r.documents.list(org.id)) if (d.projectId === id) await r.documents.save({ ...d, projectId: undefined, lineId: undefined });
-      for (const a of await r.applications.list(org.id)) if (a.projectId === id) await r.applications.save({ ...a, projectId: undefined });
+      for (const d of oldDocs) await r.documents.save({ ...d, projectId: undefined, lineId: undefined });
+      for (const a of oldApps) await r.applications.save({ ...a, projectId: undefined });
       await r.projects.remove(org.id, id);
       await reloadDocs(org.id);
+      if (project) setUndo({ text: t.toast.removedItem(project.name), run: async () => { await r.projects.save(project); for (const d of oldDocs) await r.documents.save(d); for (const a of oldApps) await r.applications.save(a); await reloadDocs(org.id); } });
     },
     async createOrg(o, withSample) {
       const created: Organization = { ...o, id: crypto.randomUUID(), example: false };

@@ -163,3 +163,23 @@ test("migracja: baza w wersji 1 przechodzi do bieżącej bez utraty dokumentów"
   expect(info.docs).toBe(1);
   for (const s of ["organizations", "projects", "applications", "people", "letters", "equipment"]) expect(info.stores).toContain(s);
 });
+
+test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/projekty");
+  await page.getByRole("button", { name: "Dodaj projekt" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel(/Nazwa projektu/).fill("Projekt do usunięcia");
+  await form.getByLabel(/Kwota dotacji/).fill("500,00");
+  await form.getByLabel("Pozycja 1").fill("Wszystko");
+  await form.getByLabel("Plan").first().fill("500,00");
+  await form.getByRole("button", { name: "Zapisz projekt" }).click();
+  await expect(form).toBeHidden();
+  const card = page.locator("section", { hasText: "Projekt do usunięcia" });
+  await card.getByText("Więcej", { exact: true }).click();
+  await card.getByRole("button", { name: "Usuń projekt", exact: true }).click();
+  await card.getByRole("button", { name: /^Usuń projekt „/ }).click();
+  await expect(page.getByText("Usunięto: Projekt do usunięcia.")).toBeVisible();
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect(page.getByRole("heading", { name: "Projekt do usunięcia" })).toBeVisible();
+});
