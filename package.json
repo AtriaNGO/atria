@@ -1,0 +1,19 @@
+{
+  "name": "atria",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm --filter @atria/web dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check:boundaries": "node tools/check-boundaries.mjs",
+    "verify": "pnpm check:boundaries && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

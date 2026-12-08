@@ -2,7 +2,7 @@
 
 Atria – księgowość i rozliczanie dotacji dla NGO.
 
-Stack technologiczny jest jeszcze nieustalony.
+Stack i decyzje: [docs/DECISIONS.md](docs/DECISIONS.md) (Vite + React + TS, monorepo pnpm + Turborepo, Tauri i Capacitor później).
 
 ## Zawartość
 
