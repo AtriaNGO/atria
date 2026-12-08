@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
 import { DocumentsPage } from "./pages/Documents";
 import { TrialPage } from "./pages/Trial";
 import { DashboardPage } from "./pages/Dashboard";
+import { OnboardingPage } from "./pages/Onboarding";
+import { SettingsPage } from "./pages/Settings";
 
 const GROUPS = [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }] },
+  { title: t.nav.groups.org, items: [{ to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
     { to: "/zois", label: t.nav.trial, icon: Scale },
@@ -20,7 +23,7 @@ function Shell() {
   const [open, setOpen] = useState(false);
   const a11y = useA11y();
   const [panel, setPanel] = useState(false);
-  const { orgName } = useStore();
+  const { org, orgs, switchOrg, loading } = useStore();
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -36,7 +39,11 @@ function Shell() {
         <button className="iconbtn" aria-label={t.nav.menu} aria-expanded={open} onClick={() => setOpen(true)}><Menu /></button>
         <Link className="brand" to="/">atria</Link>
         <div className="right">
-          <span className="org">{orgName}</span>
+          {org && (
+            <select className="org" aria-label="Organizacja" value={org.id} onChange={(e) => switchOrg(e.target.value)} style={{ border: 0, background: "none" }}>
+              {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+          )}
           <button className="iconbtn" aria-label="Dostępność" onClick={() => setPanel(true)}><Accessibility /></button>
         </div>
       </header>
@@ -54,11 +61,13 @@ function Shell() {
         ))}
       </nav>
       <main id="tresc" tabIndex={-1}>
+        {loading ? <p role="status">Ładowanie…</p> : !org ? <OnboardingPage /> : (
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dokumenty" element={<DocumentsPage />} />
           <Route path="/zois" element={<TrialPage />} />
-        </Routes>
+          <Route path="/ustawienia" element={<SettingsPage />} />
+        </Routes>)}
       </main>
     </>
   );

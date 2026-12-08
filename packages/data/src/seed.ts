@@ -1,4 +1,4 @@
-import { postPayment, postPurchaseInvoice, type Document } from "@atria/domain";
+import { postPayment, postPurchaseInvoice, type Document, type Organization } from "@atria/domain";
 
 export function seedDocuments(org: string): Document[] {
   const mk = (id: string, number: string, date: string, counterparty: string, description: string, amount: number, paid: boolean): Document => ({
@@ -10,3 +10,7 @@ export function seedDocuments(org: string): Document[] {
     mk("seed-2", "FZ/02/2026", "2026-02-03", "Sala Wiejska sp. z o.o.", "Wynajem sali na warsztaty", 80000, false),
   ];
 }
+
+export const SAMPLE_ORG: Organization = {
+  id: "org-przykladowa", name: "Fundacja Przykładowa", nip: "5260250274", krs: "0000123456", regime: "full", fiscalYear: 2026, example: true,
+};

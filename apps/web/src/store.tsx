@@ -1,45 +1,89 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { createDexieRepository, AuthService, SAMPLE_ORG, seedDocuments, type DocumentRepository } from "@atria/data";
-import { postPayment, postPurchaseInvoice, type Document } from "@atria/domain";
+import { AuthService, createDexieRepositories, SAMPLE_ORG, seedDocuments, type Repositories } from "@atria/data";
+import { postPayment, postPurchaseInvoice, type Document, type Organization } from "@atria/domain";
 
 interface Store {
-  docs: Document[]; loading: boolean; orgName: string;
+  loading: boolean;
+  orgs: Organization[];
+  org: Organization | null;
+  docs: Document[];
+  createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
+  loadSample(): Promise<void>;
+  switchOrg(id: string | null): Promise<void>;
+  removeOrg(id: string): Promise<void>;
+  updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { counterparty: string; number: string; date: string; amount: number }): Promise<void>;
   pay(id: string): Promise<void>;
 }
 const Ctx = createContext<Store | null>(null);
-export const useStore = () => { const s = useContext(Ctx); if (!s) throw new Error("brak StoreProvider"); return s; };
+export const useStore = () => {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("brak StoreProvider");
+  return s;
+};
 
-export function StoreProvider({ children, repo }: { children: ReactNode; repo?: DocumentRepository }) {
-  const repository = useMemo(() => repo ?? createDexieRepository(), [repo]);
-  const org = AuthService.current().organizationId;
+export function StoreProvider({ children, repos }: { children: ReactNode; repos?: Repositories }) {
+  const r = useMemo(() => repos ?? createDexieRepositories(), [repos]);
+  const [orgs, setOrgs] = useState<Organization[]>([]);
+  const [orgId, setOrgId] = useState<string | null>(() => AuthService.current().organizationId);
   const [docs, setDocs] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(async () => setDocs(await repository.list(org)), [repository, org]);
+  const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
+  const reloadDocs = useCallback(async (id: string | null) => setDocs(id ? await r.documents.list(id) : []), [r]);
 
   useEffect(() => {
     (async () => {
-      if ((await repository.list(org)).length === 0) for (const d of seedDocuments(org)) await repository.save(d);
-      await reload();
+      await reloadOrgs();
+      await reloadDocs(orgId);
       setLoading(false);
     })();
-  }, [repository, org, reload]);
+  }, [reloadOrgs, reloadDocs, orgId]);
+
+  const org = orgs.find((o) => o.id === orgId) ?? null;
+  const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const value: Store = {
-    docs, loading, orgName: SAMPLE_ORG.name,
+    loading, orgs, org, docs,
+    async createOrg(o, withSample) {
+      const created: Organization = { ...o, id: crypto.randomUUID(), example: false };
+      await r.organizations.save(created);
+      if (withSample) for (const d of seedDocuments(created.id)) await r.documents.save({ ...d, id: crypto.randomUUID() });
+      await reloadOrgs();
+      await switchOrg(created.id);
+    },
+    async loadSample() {
+      if (!orgs.some((o) => o.id === SAMPLE_ORG.id)) {
+        await r.organizations.save(SAMPLE_ORG);
+        for (const d of seedDocuments(SAMPLE_ORG.id)) await r.documents.save(d);
+        await reloadOrgs();
+      }
+      await switchOrg(SAMPLE_ORG.id);
+    },
+    switchOrg,
+    async removeOrg(id) {
+      await r.organizations.remove(id);
+      await reloadOrgs();
+      if (id === orgId) await switchOrg(null);
+    },
+    async updateOrg(patch) {
+      if (!org) return;
+      await r.organizations.save({ ...org, ...patch });
+      await reloadOrgs();
+    },
     async addInvoice(i) {
-      await repository.save({
-        id: crypto.randomUUID(), organizationId: org, kind: "FZ", number: i.number, date: i.date,
+      if (!org) return;
+      await r.documents.save({
+        id: crypto.randomUUID(), organizationId: org.id, kind: "FZ", number: i.number, date: i.date,
         counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: postPurchaseInvoice(i.amount),
       });
-      await reload();
+      await reloadDocs(org.id);
     },
     async pay(id) {
       const d = docs.find((x) => x.id === id);
-      if (!d || d.paid) return;
-      await repository.save({ ...d, paid: true, entries: [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
-      await reload();
+      if (!org || !d || d.paid) return;
+      await r.documents.save({ ...d, paid: true, entries: [...postPurchaseInvoice(d.amount), ...postPayment(d.amount)] });
+      await reloadDocs(org.id);
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

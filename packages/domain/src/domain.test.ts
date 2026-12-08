@@ -92,3 +92,12 @@ describe("raporty", () => {
     expect(after.find((x) => x.account === "860")!.balanceCredit).toBe(600000);
   });
 });
+
+import { isValidNip } from "./index";
+describe("NIP", () => {
+  it("sprawdza sumę kontrolną", () => {
+    expect(isValidNip("526-025-02-74")).toBe(true);
+    expect(isValidNip("5260250275")).toBe(false);
+    expect(isValidNip("123")).toBe(false);
+  });
+});

@@ -3,9 +3,9 @@ import { formatMoney } from "@atria/domain";
 export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
-    groups: { start: "Start", books: "Księgowość", grants: "Dotacje" },
+    groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje" },
     dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)",
-    menu: "Menu", close: "Zamknij menu", theme: "Zmień motyw",
+    menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
     title: "Dokumenty księgowe", lead: "Faktury i wyciągi tej organizacji.", add: "Dodaj fakturę",
@@ -22,6 +22,22 @@ export const pl = {
     title: "Obroty i salda (ZOiS)", lead: "Stany kont wynikające z zaksięgowanych dokumentów.",
     cols: { account: "Konto", name: "Nazwa", debit: "Obroty Wn", credit: "Obroty Ma", balance: "Saldo" },
     emptyTitle: "Brak zapisów", emptyText: "Konta pojawią się, gdy zaksięgujesz pierwszy dokument.",
+  },
+  onboarding: {
+    title: "Zacznijmy od twojej organizacji", lead: "To zajmie dwie minuty. Wszystko możesz zmienić później w ustawieniach.",
+    progress: "Postęp konfiguracji", steps: { org: "Organizacja", books: "Księgowość", start: "Start" },
+    sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową fundację z kilkoma dokumentami.", sampleCta: "Otwórz przykład",
+    name: "Nazwa organizacji", nip: "NIP", nipHint: "10 cyfr, z myślnikami lub bez. Możesz uzupełnić później.", krs: "KRS", optional: "Opcjonalnie.",
+    errNip: "Ten NIP nie wygląda poprawnie. Sprawdź cyfry.", regime: "Jak prowadzisz księgi?", full: "Pełna księgowość",
+    fullHint: "Dekrety i konta (Wn/Ma), Obroty i salda, bilans. Wybierz, jeśli masz księgową.",
+    uepik: "Uproszczona ewidencja przychodów i kosztów", uepikHint: "Bez podwójnego zapisu. Wybierz, jeśli tak zdecydował zarząd.", year: "Rok obrotowy",
+    startWith: "Od czego zaczynasz?", empty: "Od zera", emptyHint: "Pusta organizacja.", withSample: "Z przykładowymi dokumentami", withSampleHint: "Dwie faktury, żeby zobaczyć, jak to działa.",
+    next: "Dalej", back: "Wstecz", finish: "Utwórz organizację",
+  },
+  settings: {
+    title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", addOrg: "Dodaj organizację",
+    danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
+    deleteConfirm: (n: string) => `Usuń „${n}” na stałe`,
   },
   toast: { added: "Faktura zaksięgowana.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;

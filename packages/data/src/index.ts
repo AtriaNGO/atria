@@ -1,48 +1,78 @@
 import Dexie, { type Table } from "dexie";
-import type { Document, OrganizationId } from "@atria/domain";
+import type { Document, Organization, OrganizationId } from "@atria/domain";
 
-/** Kontrakt repozytorium. Każde zapytanie jest ograniczone do organizacji (SaaS-ready). */
+/** Kontrakty repozytoriów. Każde zapytanie o dane jest ograniczone do organizacji (SaaS-ready). */
 export interface DocumentRepository {
   list(org: OrganizationId): Promise<Document[]>;
   save(doc: Document): Promise<void>;
   clear(org: OrganizationId): Promise<void>;
 }
+export interface OrganizationRepository {
+  list(): Promise<Organization[]>;
+  save(org: Organization): Promise<void>;
+  remove(id: OrganizationId): Promise<void>;
+}
+export interface Repositories { documents: DocumentRepository; organizations: OrganizationRepository }
 
-export interface Organization { id: OrganizationId; name: string; example: boolean }
+export interface Session { organizationId: OrganizationId | null; userId: string }
 
-export interface Session { organizationId: OrganizationId; userId: string }
-
-/** Wymienialne: w SaaS zastąpi je prawdziwe logowanie. */
+const SESSION_KEY = "atria-session";
+/** Sesja lokalna. W SaaS zastąpi ją prawdziwe logowanie (ten sam interfejs). */
 export const AuthService = {
-  current(): Session { return { organizationId: SAMPLE_ORG.id, userId: "local" }; },
+  current(): Session {
+    return { organizationId: localStorage.getItem(SESSION_KEY), userId: "local" };
+  },
+  switchOrganization(id: OrganizationId | null) {
+    if (id) localStorage.setItem(SESSION_KEY, id); else localStorage.removeItem(SESSION_KEY);
+  },
 };
-
-export const SAMPLE_ORG: Organization = { id: "org-przykladowa", name: "Fundacja Przykładowa", example: true };
 
 class AtriaDb extends Dexie {
   documents!: Table<Document, string>;
+  organizations!: Table<Organization, string>;
   constructor() {
     super("atria");
     this.version(1).stores({ documents: "id, organizationId, [organizationId+date]" });
+    this.version(2).stores({ organizations: "id" });
   }
 }
 
-export function createDexieRepository(): DocumentRepository {
+export function createDexieRepositories(): Repositories {
   const db = new AtriaDb();
   return {
-    list: (org) => db.documents.where("organizationId").equals(org).sortBy("date"),
-    save: async (doc) => { await db.documents.put(doc); },
-    clear: async (org) => { await db.documents.where("organizationId").equals(org).delete(); },
+    documents: {
+      list: (org) => db.documents.where("organizationId").equals(org).sortBy("date"),
+      save: async (doc) => { await db.documents.put(doc); },
+      clear: async (org) => { await db.documents.where("organizationId").equals(org).delete(); },
+    },
+    organizations: {
+      list: () => db.organizations.toArray(),
+      save: async (o) => { await db.organizations.put(o); },
+      remove: async (id) => {
+        await db.transaction("rw", db.documents, db.organizations, async () => {
+          await db.documents.where("organizationId").equals(id).delete();
+          await db.organizations.delete(id);
+        });
+      },
+    },
   };
 }
 
-export function createMemoryRepository(): DocumentRepository {
-  const rows = new Map<string, Document>();
+export function createMemoryRepositories(): Repositories {
+  const docs = new Map<string, Document>();
+  const orgs = new Map<string, Organization>();
   return {
-    list: async (org) => [...rows.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
-    save: async (doc) => { rows.set(doc.id, doc); },
-    clear: async (org) => { for (const [k, d] of rows) if (d.organizationId === org) rows.delete(k); },
+    documents: {
+      list: async (org) => [...docs.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
+      save: async (d) => { docs.set(d.id, d); },
+      clear: async (org) => { for (const [k, d] of docs) if (d.organizationId === org) docs.delete(k); },
+    },
+    organizations: {
+      list: async () => [...orgs.values()],
+      save: async (o) => { orgs.set(o.id, o); },
+      remove: async (id) => { orgs.delete(id); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
+    },
   };
 }
 
-export { seedDocuments } from "./seed";
+export { seedDocuments, SAMPLE_ORG } from "./seed";

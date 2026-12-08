@@ -34,3 +34,22 @@ export interface Document {
   entries: Entry[];
   projectId?: string;
 }
+
+export interface Organization {
+  id: OrganizationId;
+  name: string;
+  nip: string;
+  krs: string;
+  regime: Regime;
+  fiscalYear: number;
+  example: boolean;
+}
+
+/** Walidacja NIP: 10 cyfr, wagi 6,5,7,2,3,4,5,6,7, suma mod 11 = cyfra kontrolna. */
+export function isValidNip(nip: string): boolean {
+  const d = nip.replace(/[\s-]/g, "");
+  if (!/^\d{10}$/.test(d)) return false;
+  const w = [6, 5, 7, 2, 3, 4, 5, 6, 7];
+  const sum = w.reduce((s, x, i) => s + x * Number(d[i]), 0) % 11;
+  return sum !== 10 && sum === Number(d[9]);
+}

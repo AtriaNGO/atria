@@ -1,0 +1,82 @@
+import { useState } from "react";
+import { isValidNip, type Regime } from "@atria/domain";
+import { Button, Card, Field } from "@atria/ui";
+import { t } from "@atria/i18n";
+import { useStore } from "../store";
+
+const STEPS = [t.onboarding.steps.org, t.onboarding.steps.books, t.onboarding.steps.start] as const;
+
+export function OnboardingPage() {
+  const { createOrg, loadSample, orgs, switchOrg } = useStore();
+  const [step, setStep] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const [v, setV] = useState({ name: "", nip: "", krs: "", regime: "full" as Regime, fiscalYear: new Date().getFullYear(), sample: false });
+  const errs = {
+    name: v.name.trim() ? null : t.form.errRequired,
+    nip: !v.nip.trim() || isValidNip(v.nip) ? null : t.onboarding.errNip,
+  };
+  const stepOk = step !== 0 || (!errs.name && !errs.nip);
+  const next = () => { if (!stepOk) return setTouched(true); setStep(step + 1); };
+  const finish = () => createOrg({ name: v.name.trim(), nip: v.nip.replace(/\D/g, ""), krs: v.krs.trim(), regime: v.regime, fiscalYear: v.fiscalYear }, v.sample);
+
+  return (
+    <div style={{ maxWidth: 560, margin: "0 auto" }}>
+      <h1>{t.onboarding.title}</h1>
+      <p className="lead" style={{ color: "var(--ink-2)" }}>{t.onboarding.lead}</p>
+
+      {step === 0 && orgs.length === 0 && (
+        <Card>
+          <h3>{t.onboarding.sampleTitle}</h3>
+          <p>{t.onboarding.sampleText}</p>
+          <Button variant="line" onClick={loadSample}>{t.onboarding.sampleCta}</Button>
+        </Card>
+      )}
+
+      <ol aria-label={t.onboarding.progress} style={{ display: "flex", gap: 8, listStyle: "none", padding: 0, margin: "24px 0" }}>
+        {STEPS.map((s, i) => (
+          <li key={s} aria-current={i === step ? "step" : undefined} style={{ flex: 1 }}>
+            <div className="at-bar"><span style={{ width: i <= step ? "100%" : "0" }} /></div>
+            <div className="at-meta"><span>{i + 1}. {s}</span></div>
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <>
+          <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched ? errs.name : null} />
+          <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched ? errs.nip : null} />
+          <Field label={t.onboarding.krs} hint={t.onboarding.optional} inputMode="numeric" value={v.krs} onChange={(e) => setV({ ...v, krs: e.target.value })} />
+        </>
+      )}
+      {step === 1 && (
+        <fieldset style={{ border: 0, padding: 0 }}>
+          <legend style={{ font: "600 14px var(--font-sans)", marginBottom: 8 }}>{t.onboarding.regime}</legend>
+          {([["full", t.onboarding.full, t.onboarding.fullHint], ["uepik", t.onboarding.uepik, t.onboarding.uepikHint]] as const).map(([id, label, hint]) => (
+            <label key={id} className="at-card" style={{ display: "flex", gap: 12, marginBottom: 12, cursor: "pointer" }}>
+              <input type="radio" name="regime" checked={v.regime === id} onChange={() => setV({ ...v, regime: id })} />
+              <span><strong>{label}</strong><br /><span style={{ color: "var(--ink-2)" }}>{hint}</span></span>
+            </label>
+          ))}
+          <Field label={t.onboarding.year} type="number" mono value={v.fiscalYear} onChange={(e) => setV({ ...v, fiscalYear: Number(e.target.value) })} />
+        </fieldset>
+      )}
+      {step === 2 && (
+        <fieldset style={{ border: 0, padding: 0 }}>
+          <legend style={{ font: "600 14px var(--font-sans)", marginBottom: 8 }}>{t.onboarding.startWith}</legend>
+          {([[false, t.onboarding.empty, t.onboarding.emptyHint], [true, t.onboarding.withSample, t.onboarding.withSampleHint]] as const).map(([val, label, hint]) => (
+            <label key={String(val)} className="at-card" style={{ display: "flex", gap: 12, marginBottom: 12, cursor: "pointer" }}>
+              <input type="radio" name="sample" checked={v.sample === val} onChange={() => setV({ ...v, sample: val })} />
+              <span><strong>{label}</strong><br /><span style={{ color: "var(--ink-2)" }}>{hint}</span></span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      <div className="actions">
+        {step < 2 ? <Button variant="accent" onClick={next}>{t.onboarding.next}</Button> : <Button variant="accent" onClick={finish}>{t.onboarding.finish}</Button>}
+        {step > 0 && <Button variant="line" onClick={() => setStep(step - 1)}>{t.onboarding.back}</Button>}
+        {orgs.length > 0 && step === 0 && <Button variant="line" onClick={() => switchOrg(orgs[0].id)}>{t.form.cancel}</Button>}
+      </div>
+    </div>
+  );
+}
