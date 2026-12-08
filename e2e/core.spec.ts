@@ -203,3 +203,17 @@ test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(page.getByRole("heading", { name: "Projekt do usunięcia" })).toBeVisible();
 });
+
+test("okno dodawania: Escape przy wpisanych danych pyta o odrzucenie, a fokus trafia na „Wróć do formularza”", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/dokumenty");
+  await page.getByRole("button", { name: "Dodaj dokument" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/Kontrahent/).fill("Test");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Wróć do formularza" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await expect(dialog).toBeVisible();
+});

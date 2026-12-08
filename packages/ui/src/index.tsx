@@ -108,7 +108,9 @@ export function Sheet({ title, titleId, onClose, children, variant = "modal" }: 
   const ref = useRef<HTMLDivElement>(null);
   const dirty = useRef(false);
   const [asking, setAsking] = useState(false);
-  const requestClose = () => { if (dirty.current) setAsking(true); else onClose(); };
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const requestClose = () => { if (asking) setAsking(false); else if (dirty.current) setAsking(true); else onClose(); };
+  useEffect(() => { if (asking) keepRef.current?.focus(); else if (dirty.current) ref.current?.querySelector<HTMLElement>(".sheet-close")?.focus(); }, [asking]);
   // Efekt z `inert` musi być przed pułapką fokusu: przy zamknięciu najpierw zdejmujemy `inert`, potem fokus wraca do wyzwalacza.
   useEffect(() => {
     const root = document.getElementById("root");
@@ -127,7 +129,7 @@ export function Sheet({ title, titleId, onClose, children, variant = "modal" }: 
             <p>{sheetTexts.discardText}</p>
             <div className="actions">
               <Button variant="dark" onClick={onClose}>{sheetTexts.discard}</Button>
-              <Button variant="line" onClick={() => setAsking(false)}>{sheetTexts.keep}</Button>
+              <button type="button" ref={keepRef} className="at-btn at-btn-line" onClick={() => setAsking(false)}>{sheetTexts.keep}</button>
             </div>
           </div>
         )}
