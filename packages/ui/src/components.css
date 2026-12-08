@@ -564,3 +564,9 @@ ul.dash-proj{gap:10px}
 .ob-sample p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-2);max-width:46ch}
 .ob-sample .actions{margin:0}
 @media(max-width:560px){.ob-panel{padding:var(--space-4)}.ob-step-label{font-size:13px}.ob-step-label b{display:none}}
+@media (min-width:900px){
+  .doc-table .c-num{width:132px}.doc-table .c-date{width:100px}.doc-table .c-who{width:20%}.doc-table .c-amt{width:126px}.doc-table .c-stat{width:136px}.doc-table .c-act{width:164px}
+}
+.doc-table th,.doc-table td{padding-top:10px;padding-bottom:10px}
+.doc-table th.mono,.doc-table td.mono{font-size:14px}
+.doc-table th[scope="row"]{font:400 14px var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
