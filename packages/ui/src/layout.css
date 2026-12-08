@@ -225,3 +225,22 @@ main a.at-btn-line,main a.at-btn-line:visited,a.at-btn-line:visited{color:var(--
 .sheet{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2),var(--shadow-float)}
 [data-theme="dark"] .scrim{background:color-mix(in srgb,#000 65%,transparent)}
 .wiz-actions{background:var(--surface)}
+/* Menu boczne na komputerze: wszystkie zakładki widoczne naraz (także z rozwiniętymi Raportami).
+   Myszka: wiersze 32 px (WCAG 2.2 wymaga 24 px); dotyk zostaje przy 44 px. Stopka w jednym wierszu. */
+@media (min-width:1100px) and (pointer:fine){
+  .drawer{padding:var(--space-2) var(--space-3) var(--space-2)}
+  .drawer a{min-height:32px;font-size:14px;gap:10px}
+  .drawer svg{width:16px;height:16px}
+  .drawer h2,.drawer summary{margin:var(--space-3) 0 2px;min-height:24px;font-size:11px}
+  .drawer h2:first-child{margin-top:var(--space-1)}
+  .navfoot{flex-wrap:nowrap;gap:2px;padding-top:var(--space-2)}
+  .navfoot .org-switch{flex:1 1 auto;min-width:0}
+  .navfoot .iconbtn,.drawer .navfoot a.iconbtn{width:36px;height:36px;min-height:36px}
+  .navfoot a.iconbtn{margin-left:0}
+}
+@media (min-width:1100px) and (pointer:fine){
+  .drawer h2,.drawer summary{margin-top:10px}
+  .navfoot .org-trigger{min-height:44px;padding:4px 8px;gap:8px}
+  .navfoot .org-av{width:30px;height:30px;font-size:12px}
+  .navscroll{padding-bottom:0}
+}

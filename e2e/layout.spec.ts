@@ -17,6 +17,11 @@ test("1440×900: każdy ekran przykładowej fundacji bez przewijania strony, prz
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(h, `/${r}`).toBeLessThanOrEqual(900);
   }
+  // Menu boczne: wszystkie zakładki widoczne bez przewijania, także z rozwiniętą grupą Raporty
+  await page.goto("/#/");
+  await page.locator(".drawer details").evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  const nav = await page.locator(".navscroll").evaluate((el) => [el.scrollHeight, el.clientHeight]);
+  expect(nav[0], "menu boczne").toBeLessThanOrEqual(nav[1]! + 1);
   for (const theme of ["light", "dark"]) {
     await page.goto("/#/");
     await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
