@@ -87,3 +87,4 @@ pre.resolution { white-space: pre-wrap; font: 400 16px/1.6 var(--font-sans); bac
   .print-only { display: block; }
   body { background: #fff; color: #000; }
 }
+main p a, main li a{display:inline-flex;align-items:center;min-height:44px}
