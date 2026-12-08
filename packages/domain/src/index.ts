@@ -16,3 +16,4 @@ export * from "./payroll";
 export * from "./delegation";
 export * from "./annual";
 export * from "./letters";
+export * from "./templates";

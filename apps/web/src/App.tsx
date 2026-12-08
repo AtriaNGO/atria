@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -20,6 +20,7 @@ import { UepikEntriesPage } from "./pages/UepikEntries";
 import { UepikStatementPage } from "./pages/UepikStatement";
 import { PeoplePage } from "./pages/People";
 import { LettersPage } from "./pages/Letters";
+import { TemplatesPage } from "./pages/Templates";
 import { DelegationsPage } from "./pages/Delegations";
 import { AnnualPage } from "./pages/Annual";
 import { ApplicationsPage } from "./pages/Applications";
@@ -30,7 +31,7 @@ const groupsFor = (uepik: boolean) => [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
   { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, ...(uepik ? [] : [{ to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }])] },
   { title: t.nav.groups.people, items: uepik ? [] : [{ to: "/kadry", label: t.nav.people, icon: UserRound }, { to: "/delegacje", label: t.nav.delegations, icon: Plane }] },
-  { title: t.nav.groups.org, items: [{ to: "/pisma", label: t.nav.letters, icon: Mail }, { to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
+  { title: t.nav.groups.org, items: [{ to: "/pisma", label: t.nav.letters, icon: Mail }, { to: "/wzory", label: t.nav.templates, icon: FileType }, { to: "/ustawienia", label: t.nav.settings, icon: Settings }] },
   { title: t.nav.groups.books, items: uepik ? [
     { to: "/dokumenty", label: t.nav.uepikEntries, icon: FileText },
     { to: "/zestawienie", label: t.nav.uepikStatement, icon: Scale },
@@ -94,6 +95,7 @@ function Shell() {
           <Route path="/wyciag" element={<StatementPage />} />
           <Route path="/dziennik" element={<JournalPage />} />
           <Route path="/delegacje" element={<DelegationsPage />} />
+          <Route path="/wzory" element={<TemplatesPage />} />
           <Route path="/pisma" element={<LettersPage />} />
           <Route path="/kadry" element={<PeoplePage />} />
           <Route path="/zestawienie" element={<UepikStatementPage />} />

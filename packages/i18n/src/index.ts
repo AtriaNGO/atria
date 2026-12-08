@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -53,6 +53,23 @@ export const pl = {
       done: "Kopia wczytana.",
       errors: { json: "Ten plik nie jest poprawnym plikiem kopii (nie da się go odczytać).", format: "To nie jest plik kopii z Atrii.", version: "Ta kopia pochodzi z nowszej wersji aplikacji i nie da się jej wczytać.", content: "W pliku brakuje danych albo są niespójne." },
     },
+  },
+  templates: {
+    title: "Wzory dokumentów", lead: "Wybierz wzór, uzupełnij i wydrukuj albo pobierz. Znaczniki w nawiasach {{ }} uzupełniamy za ciebie.",
+    pick: "Wzór", names: { blank: "Pusty dokument", letter: "Pismo", statement: "Oświadczenie", certificate: "Zaświadczenie", note: "Notatka służbowa", protocol: "Protokół", resolution: "Uchwała" },
+    bodies: {
+      blank: "{{tresc}}",
+      letter: "{{organizacja}}\nNIP {{nip}}, KRS {{krs}}\n\n{{miejscowosc}}, {{data}}\n\n{{adresat}}\n\nDotyczy: {{temat}}\n\nSzanowni Państwo,\n\n{{tresc}}\n\nZ poważaniem\n{{podpis}}",
+      statement: "OŚWIADCZENIE\n\n{{miejscowosc}}, {{data}}\n\nJa, {{osoba}}, oświadczam, że {{tresc}}\n\n{{podpis}}",
+      certificate: "ZAŚWIADCZENIE\n\n{{organizacja}} (NIP {{nip}}, KRS {{krs}}) zaświadcza, że {{osoba}} {{tresc}}\n\n{{miejscowosc}}, {{data}}\n\n{{podpis}}",
+      note: "NOTATKA SŁUŻBOWA\n\nData: {{data}}\nTemat: {{temat}}\nSporządził(a): {{podpis}}\n\n{{tresc}}",
+      protocol: "PROTOKÓŁ\n\n{{organizacja}}\n{{miejscowosc}}, {{data}}\n\nTemat: {{temat}}\n\nUczestnicy: {{osoba}}\n\nUstalenia:\n{{tresc}}\n\n{{podpis}}",
+      resolution: "UCHWAŁA nr {{numer}}\n{{organizacja}}\nz dnia {{data}}\n\nw sprawie: {{temat}}\n\n§ 1. {{tresc}}\n\n§ 2. Uchwała wchodzi w życie z dniem podjęcia.\n\n{{podpis}}",
+    } as Record<string, string>,
+    vars: { miejscowosc: "Miejscowość", data: "Data", adresat: "Adresat", temat: "Temat", osoba: "Osoba", numer: "Numer", podpis: "Podpis" },
+    text: "Treść dokumentu", textHint: "Możesz poprawić każde słowo. Zmiany w tej treści nie zmieniają samego wzoru.", fill: "Uzupełnij dane", reset: "Wróć do wzoru",
+    print: "Drukuj lub zapisz jako PDF", word: "Pobierz dla Worda", register: "Dodaj do rejestru pism",
+    unfilled: (list: string) => `Do uzupełnienia: ${list}`, allFilled: "Wszystkie znaczniki uzupełnione.", registered: "Dodano do rejestru pism.",
   },
   letters: {
     title: "Pisma", lead: "Rejestr korespondencji wychodzącej i przychodzącej.", add: "Dodaj pismo",

@@ -345,3 +345,18 @@ describe("pisma na liście do zrobienia", () => {
     expect(items.some((x) => x.code === "letterOverdue" && x.to === "/pisma")).toBe(true);
   });
 });
+
+import { escapeHtml, fillTemplate, toWordHtml, unfilledMarkers } from "./templates";
+describe("wzory dokumentów", () => {
+  it("podstawia znaczniki, a brakujące zostawia widoczne", () => {
+    const out = fillTemplate("Dnia {{data}} {{organizacja}} {{temat}}", { data: "2026-03-01", organizacja: "Fundacja" });
+    expect(out).toBe("Dnia 2026-03-01 Fundacja {{temat}}");
+    expect(unfilledMarkers(out)).toEqual(["temat"]);
+  });
+  it("tekst użytkownika nie przechodzi jako HTML", () => {
+    expect(escapeHtml(`<img src=x onerror="a()">&'`)).toBe("&lt;img src=x onerror=&quot;a()&quot;&gt;&amp;&#39;");
+    const html = toWordHtml("<b>", "a<script>x</script>\n\nb");
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("<p>b</p>");
+  });
+});
