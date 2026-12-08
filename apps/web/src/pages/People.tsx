@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ageOn, belowMinHourly, birthDateFromPesel, calcPayroll, parseMoney, type ContractType, type Person, type ZusMode } from "@atria/domain";
+import { ageOn, belowMinHourly, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
@@ -82,9 +82,40 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
   );
 }
 
+function PersonDocs({ person, onClose }: { person: Person; onClose: () => void }) {
+  const { org } = useStore();
+  const [kind, setKind] = useState<HrDocKind>("zlecenie");
+  const [f, setF] = useState({ number: "", subject: "", amount: "", from: "", to: "", guardian: "" });
+  const minor = ageOn(person.birthDate, today()) < 18;
+  const kinds = HR_DOC_KINDS.filter((k) => minor || !MINOR_ONLY.includes(k));
+  const doc = buildHrDocument(kind, { org: { name: org?.name ?? "", nip: org?.nip }, person, date: formatDate(today()), ...f });
+  const missing = unfilledMarkers(doc.text);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([toWordHtml(doc.title, doc.text)], { type: "application/msword" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `${hrTitle(kind).toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, "-")}.doc`;
+    a.click(); URL.revokeObjectURL(url);
+  };
+  return (
+    <Sheet title={`${t.hr.docs.title}: ${person.firstName} ${person.lastName}`} titleId="pd" onClose={onClose}>
+      {minor && <p role="note"><Badge tone="warn">{t.hr.docs.minorNote}</Badge></p>}
+      <p className="muted">{t.hr.docs.draftNote}</p>
+      <div className="at-field"><label htmlFor="hk">{t.hr.docs.pick}</label>
+        <select id="hk" value={kind} onChange={(e) => setKind(e.target.value as HrDocKind)}>{kinds.map((k) => <option key={k} value={k}>{hrTitle(k)}</option>)}</select></div>
+      <fieldset className="at-group"><legend>{t.hr.docs.fill}</legend>
+        {(Object.keys(f) as (keyof typeof f)[]).filter((k) => minor || k !== "guardian").map((k) => <Field key={k} label={t.hr.docs.fields[k]} autoComplete="off" mono={k === "amount"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />)}
+      </fieldset>
+      <pre className="resolution" tabIndex={0} aria-label={doc.title}>{doc.text}</pre>
+      <p role="status">{missing.length ? <Badge tone="warn">{t.hr.docs.unfilled(missing.map((m) => `{{${m}}}`).join(", "))}</Badge> : <Badge tone="ok">{t.hr.docs.allFilled}</Badge>}</p>
+      <div className="actions"><Button variant="accent" onClick={() => window.print()}>{t.hr.docs.print}</Button><Button variant="line" onClick={download}>{t.hr.docs.word}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+    </Sheet>
+  );
+}
+
 export function PeoplePage() {
   const { people, docs, removePerson } = useStore();
   const [sheet, setSheet] = useState<"person" | "bill" | null>(null);
+  const [docsFor, setDocsFor] = useState<Person | null>(null);
   const bills = docs.filter((d) => d.payroll);
   const byMonth = useMemo(() => {
     const m = new Map<string, { gross: number; emp: number; payer: number; pit: number }>();
@@ -106,6 +137,7 @@ export function PeoplePage() {
             {people.map((p) => (
               <li key={p.id}>
                 <strong>{p.firstName} {p.lastName}</strong> · <span className="mono">{t.hr.born} {formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
+                <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
                 <Button variant="line" onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button>
               </li>
             ))}
@@ -124,6 +156,7 @@ export function PeoplePage() {
           </table>
         </div>
       )}
+      {docsFor && <PersonDocs person={docsFor} onClose={() => setDocsFor(null)} />}
       {sheet === "person" && <NewPerson onClose={() => setSheet(null)} />}
       {sheet === "bill" && <NewBill people={people} onClose={() => setSheet(null)} />}
     </>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_CHART, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
+  DEFAULT_CHART, HR_DOC_KINDS, buildHrDocument, budgetReport, closingEntries, findNumberIssues, formatMoney, isBalanced, lineState, nextNumber, parseMoney, postContract, postOperation,
   postPayment, postPurchaseInvoice, postSalesInvoice, postSplitPurchase, rzis, shiftRange, trialBalance, validateDocument, validateShifts,
 } from "./index";
 
@@ -384,5 +384,16 @@ describe("wyposażenie", () => {
   });
   it("sumy pomijają wycofane pozycje", () => {
     expect(equipmentTotals([{ kind: "W", value: 100 }, { kind: "W", value: 50, writtenOff: "2026-01-01" }, { kind: "ST", value: 400000 }])).toEqual({ W: 100, ST: 400000, WNiP: 0 });
+  });
+});
+
+describe("dokumenty kadrowe", () => {
+  const ctx = { org: { name: "Fundacja X", nip: "1234563218" }, person: { firstName: "Jan", lastName: "Nowak", pesel: "02070803628", birthDate: "2002-07-08" }, date: "2026-03-01" };
+  it("uzupełnia dane osoby i organizacji, braki zostawia jako znaczniki", () => {
+    const d = buildHrDocument("zlecenie", ctx).text;
+    expect(d).toContain("Jan Nowak");
+    expect(d).toContain("Fundacja X");
+    expect(unfilledMarkers(d)).toContain("przedmiot");
+    expect(HR_DOC_KINDS).toHaveLength(12);
   });
 });

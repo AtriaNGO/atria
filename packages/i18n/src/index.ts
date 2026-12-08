@@ -165,6 +165,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
 § 3. Uchwała wchodzi w życie z dniem podjęcia.`,
   },
   hr: {
+    docs: { button: "Dokumenty", title: "Dokumenty osoby", pick: "Dokument", fill: "Uzupełnij dane", print: "Drukuj", word: "Pobierz do Worda", minorNote: "Osoba jest niepełnoletnia. Dokumenty podpisuje także rodzic lub opiekun.", draftNote: "To wzór roboczy. Przed użyciem zleć jego sprawdzenie księgowej lub prawnikowi.", fields: { number: "Numer", subject: "Przedmiot", amount: "Kwota brutto", from: "Od", to: "Do", guardian: "Rodzic lub opiekun" }, unfilled: (l: string) => `Do uzupełnienia w tekście: ${l}`, allFilled: "Wszystkie dane uzupełnione" },
     title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",
     people: "Osoby", addPerson: "Dodaj osobę", emptyTitle: "Nie dodano jeszcze osób", emptyText: "Dodaj osobę, z którą zawierasz umowę, a policzymy rachunek.",
     firstName: "Imię", lastName: "Nazwisko", pesel: "PESEL", peselHint: "11 cyfr. Z numeru odczytamy datę urodzenia.", errPesel: "Nieprawidłowy PESEL. Sprawdź cyfry.",
