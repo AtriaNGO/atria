@@ -27,7 +27,7 @@ export function OnboardingPage() {
       <h1>{t.onboarding.title}</h1>
       <p className="lead" style={{ color: "var(--ink-2)" }}>{t.onboarding.lead}</p>
 
-      {step === 0 && orgs.length === 0 && (
+      {step === 0 && (
         <Card>
           <h2 className="h3">{t.onboarding.sampleTitle}</h2>
           <p>{t.onboarding.sampleText}</p>

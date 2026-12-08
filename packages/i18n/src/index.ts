@@ -35,7 +35,7 @@ export const pl = {
   onboarding: {
     title: "Zacznijmy od twojej organizacji", lead: "To zajmie dwie minuty. Wszystko możesz zmienić później w ustawieniach.",
     progress: "Postęp konfiguracji", steps: { org: "Organizacja", books: "Księgowość", start: "Start" },
-    sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową fundację z kilkoma dokumentami.", sampleCta: "Otwórz przykład: pełna księgowość", sampleUepikCta: "Otwórz przykład: uproszczona ewidencja",
+    sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową organizację z danymi we wszystkich modułach: dokumentami, projektem, wnioskami, kadrami i terminami.", sampleCta: "Otwórz przykład: pełna księgowość", sampleUepikCta: "Otwórz przykład: uproszczona ewidencja",
     name: "Nazwa organizacji", nip: "NIP", nipHint: "10 cyfr, z myślnikami lub bez. Możesz uzupełnić później.", krs: "KRS", optional: "Opcjonalnie.",
     errNip: "Ten NIP nie wygląda poprawnie. Sprawdź cyfry.", errYear: "Wpisz rok z czterech cyfr, np. 2026.", regime: "Jak prowadzisz księgi?", full: "Pełna księgowość",
     fullHint: "Każdy dokument jest zapisywany na kontach (dekret), z zestawieniem sald i bilansem. Wybierz, jeśli współpracujesz z księgową.",
@@ -220,9 +220,10 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     kinds: { financial: "Finansowy", personal: "Osobowy (praca)", inkind: "Rzeczowy" }, total: "Razem wkład własny", remove: "Usuń",
   },
   deadlines: {
-    title: "Terminy", lead: "Co i kiedy trzeba złożyć.", what: "Co", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
+    title: "Terminy", lead: "Co i kiedy trzeba złożyć.", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
     status: { overdue: "Po terminie", soon: "Wkrótce", later: "Później" },
     months: ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"],
+    monthsGen: ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"], todayWord: "dziś", legend: "Oznaczenia",
     weekdays: ["pon", "wt", "śr", "czw", "pt", "sob", "nd"],
     prev: "Poprzedni miesiąc", next: "Następny miesiąc", todayBtn: "Dziś", dayEmpty: "Brak terminów tego dnia.", monthList: "Terminy w tym miesiącu", monthEmpty: "W tym miesiącu nie ma terminów.",
   },
