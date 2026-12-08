@@ -10,12 +10,15 @@ export function OnboardingPage() {
   const { createOrg, loadSample, orgs, switchOrg } = useStore();
   const [step, setStep] = useState(0);
   const [touched, setTouched] = useState(false);
+  const [blurred, setBlurred] = useState<Record<string, boolean>>({});
+  const blur = (k: string) => () => setBlurred((b) => ({ ...b, [k]: true }));
   const [v, setV] = useState({ name: "", nip: "", krs: "", regime: "full" as Regime, fiscalYear: new Date().getFullYear(), sample: false });
   const errs = {
     name: v.name.trim() ? null : t.form.errRequired,
     nip: !v.nip.trim() || isValidNip(v.nip) ? null : t.onboarding.errNip,
+    year: Number.isInteger(v.fiscalYear) && v.fiscalYear >= 2000 && v.fiscalYear <= 2100 ? null : t.onboarding.errYear,
   };
-  const stepOk = step !== 0 || (!errs.name && !errs.nip);
+  const stepOk = step === 0 ? !errs.name && !errs.nip : step === 1 ? !errs.year : true;
   const next = () => { if (!stepOk) return setTouched(true); setStep(step + 1); };
   const finish = () => createOrg({ name: v.name.trim(), nip: v.nip.replace(/\D/g, ""), krs: v.krs.trim(), regime: v.regime, fiscalYear: v.fiscalYear }, v.sample);
 
@@ -43,8 +46,8 @@ export function OnboardingPage() {
 
       {step === 0 && (
         <>
-          <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched ? errs.name : null} />
-          <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched ? errs.nip : null} />
+          <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched || blurred.name ? errs.name : null} onBlur={blur("name")} />
+          <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched || blurred.nip ? errs.nip : null} onBlur={blur("nip")} />
           <Field label={t.onboarding.krs} hint={t.onboarding.optional} inputMode="numeric" value={v.krs} onChange={(e) => setV({ ...v, krs: e.target.value })} />
         </>
       )}
@@ -57,7 +60,7 @@ export function OnboardingPage() {
               <span><strong>{label}</strong><br /><span style={{ color: "var(--ink-2)" }}>{hint}</span></span>
             </label>
           ))}
-          <Field label={t.onboarding.year} type="number" mono value={v.fiscalYear} onChange={(e) => setV({ ...v, fiscalYear: Number(e.target.value) })} />
+          <Field label={t.onboarding.year} type="number" mono value={v.fiscalYear} onChange={(e) => setV({ ...v, fiscalYear: Number(e.target.value) })} error={touched || blurred.year ? errs.year : null} onBlur={blur("year")} />
         </fieldset>
       )}
       {step === 2 && (
