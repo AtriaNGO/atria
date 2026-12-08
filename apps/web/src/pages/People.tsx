@@ -43,12 +43,12 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
   const person = people.find((p) => p.id === v.personId);
   const gross = parseMoney(v.gross) ?? 0;
   const hours = Number(v.hours.replace(",", ".")) || 0;
-  const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, copyright: v.copyright, sickness: v.sickness } : null;
+  const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, copyright: v.type === "dzielo" && v.copyright, sickness: v.type === "zlecenie" && v.sickness } : null;
   const calc = input && gross > 0 ? calcPayroll(input) : null;
   const err = {
     number: v.number.trim() ? null : t.form.errRequired,
     gross: gross > 0 ? null : t.form.errAmount,
-    hours: v.type === "zlecenie" && belowMinHourly(gross, hours) ? t.hr.errMin : null,
+    hours: v.type === "zlecenie" ? (hours <= 0 ? t.hr.errHours : belowMinHourly(gross, hours) ? t.hr.errMin : null) : null,
   };
   const row = (label: string, g: number, strong = false) => <tr><th scope="row">{label}</th><td className="num">{strong ? <strong>{formatMoney(g)}</strong> : formatMoney(g)}</td></tr>;
   return (
@@ -66,7 +66,7 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
         <Field label={t.hr.number} value={v.number} error={touched ? err.number : null} onChange={(e) => setV({ ...v, number: e.target.value })} />
         <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value, number: nextBillNumber(e.target.value, docs.filter((d) => d.kind === "UZ").map((d) => d.number)) })} />
         <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={touched ? err.gross : null} onChange={(e) => setV({ ...v, gross: e.target.value })} />
-        {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={err.hours} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
+        {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={touched || hours > 0 ? err.hours : null} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
         {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
         {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
         {person && v.type !== "volunteer" && ageOn(person.birthDate, v.date) < 16 && <p role="note"><Badge tone="warn">{t.hr.minorBillWarn}</Badge></p>}

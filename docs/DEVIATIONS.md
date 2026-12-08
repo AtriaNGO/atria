@@ -26,3 +26,7 @@ Naprawione: rozliczenie delegacji jest teraz „Do zapłaty” i po wypłacie ks
 - Brak amortyzacji, VAT i kontroli salda wyciągu i kasy.
 - Próg środka trwałego 3 500 zł (podatkowo od 2018 obowiązuje 10 000 zł, do potwierdzenia) i stawki 2026 pochodzą ze szkicu.
 - Ulga dla młodych liczona od pojedynczego rachunku, a limit jest roczny; KUP 50% bez limitu rocznego.
+
+## Przegląd kadrowej (po poprawkach)
+Naprawione: flaga praw autorskich i chorobowa tylko dla właściwego typu umowy; zwolnienie studenta tylko do 26 lat; godziny wymagane przy zleceniu (kontrola stawki minimalnej); PESEL z przyszłości odrzucany; delegacja ignoruje wartości ujemne.
+Otwarte (do decyzji księgowej/kadrowej): narastający roczny limit ulgi dla młodych; wybór stawek po dacie (validFrom); przypomnienie o RUD przy dziele; klauzule i trzeci podpis dla małoletnich; lista 10 wymaganych dokumentów; numeracja delegacji wg maksimum i KM/; strefa czasowa domyślnych dat delegacji; roczny limit podstawy składek.

@@ -180,7 +180,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     savePerson: "Zapisz osobę", remove: "Usuń", born: "Ur.", age: (n: number) => `${n} lat`,
     newBill: "Nowy rachunek", billTitle: "Nowy rachunek do umowy", person: "Osoba", type: "Rodzaj umowy", types: { zlecenie: "Umowa zlecenia", dzielo: "Umowa o dzieło", volunteer: "Porozumienie wolontariackie" },
     number: "Numer rachunku", date: "Data", gross: "Kwota brutto", hours: "Liczba godzin (opcjonalnie)", hoursHint: "Sprawdzimy, czy stawka godzinowa nie jest niższa od minimalnej.",
-    copyright: "Prawa autorskie (koszty 50%)", sickness: "Dobrowolna składka chorobowa", errMin: "Stawka godzinowa jest niższa od minimalnej. Zwiększ kwotę lub zmniejsz liczbę godzin.", errNoPerson: "Najpierw dodaj osobę.",
+    copyright: "Prawa autorskie (koszty 50%)", sickness: "Dobrowolna składka chorobowa", errHours: "Wpisz liczbę godzin, żeby sprawdzić stawkę minimalną.", errMin: "Stawka godzinowa jest niższa od minimalnej. Zwiększ kwotę lub zmniejsz liczbę godzin.", errNoPerson: "Najpierw dodaj osobę.",
     preview: "Wyliczenie", net: "Do wypłaty", social: "Składki społeczne pracownika", health: "Składka zdrowotna", pit: "Zaliczka PIT", employer: "Składki płatnika (koszt organizacji)", saveBill: "Zaksięguj rachunek",
     summary: "Zestawienie ZUS i PIT", summaryEmpty: "Rachunki pojawią się tutaj po zaksięgowaniu.", month: "Miesiąc", gross2: "Brutto", zusEmp: "ZUS pracownika", zusPayer: "ZUS płatnika", pitCol: "PIT",
     ratesNote: "Stawki (2026) pochodzą ze szkicu i wymagają potwierdzenia przez księgową.",

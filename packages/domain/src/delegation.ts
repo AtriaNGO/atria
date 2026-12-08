@@ -33,6 +33,8 @@ export function allowanceFor(hours: number, daily: Grosze): Grosze {
 
 export function calcDelegation(i: DelegationInput): DelegationResult {
   const r = i.rates ?? DELEGATION_RATES_2026;
+  const nn = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
+  i = { ...i, km: nn(i.km), tickets: nn(i.tickets), lodging: nn(i.lodging), other: nn(i.other), hours: nn(i.hours), meals: { breakfast: Math.floor(nn(i.meals.breakfast)), lunch: Math.floor(nn(i.meals.lunch)), dinner: Math.floor(nn(i.meals.dinner)) } };
   const allowanceGross = allowanceFor(i.hours, r.dailyAllowance);
   const cut = (i.meals.breakfast * r.mealCut.breakfast + i.meals.lunch * r.mealCut.lunch + i.meals.dinner * r.mealCut.dinner) / 100 * r.dailyAllowance;
   const mealDeduction = Math.min(allowanceGross, Math.round(cut));

@@ -38,7 +38,8 @@ export function calcPayroll(i: PayrollInput): PayrollResult {
   const r = i.rates ?? RATES_2026;
   const empty = { social: 0, health: 0, taxBase: 0, pit: 0, employeeZus: 0, employerZus: 0, employerBreakdown: {} as Record<string, Grosze> };
   if (i.type === "volunteer") return { ...empty, gross: i.gross, net: i.gross };
-  const mode: ZusMode = i.type === "dzielo" ? "exempt" : i.zus;
+  // Zwolnienie ze składek dotyczy studenta do 26. roku życia: po 26. urodzinach składki naliczamy jak dla pełnego zlecenia.
+  const mode: ZusMode = i.type === "dzielo" ? "exempt" : i.zus === "exempt" && !i.under26 ? "full" : i.zus;
   let social = 0, health = 0, employer = 0;
   const breakdown: Record<string, Grosze> = {};
   if (mode === "full") {
@@ -56,7 +57,7 @@ export function calcPayroll(i: PayrollInput): PayrollResult {
   if (i.under26 && i.gross <= r.youthRelief) { /* ulga dla młodych: PIT 0 */ }
   else if (i.gross <= r.flatRateLimit) { taxBase = toZl(i.gross); pit = toZl(pct(taxBase, r.pitRate)); }
   else {
-    const kup = pct(i.gross - employeeSocial, i.copyright ? r.copyrightCostRate : r.costRate);
+    const kup = pct(i.gross - employeeSocial, i.copyright && i.type === "dzielo" ? r.copyrightCostRate : r.costRate);
     taxBase = toZl(Math.max(0, i.gross - employeeSocial - kup));
     pit = toZl(pct(taxBase, r.pitRate));
   }
@@ -85,6 +86,7 @@ export function birthDateFromPesel(p: string): string | null {
   mm = mm % 20;
   const iso = `${century + yy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
   const d = new Date(iso + "T00:00:00Z");
+  if (d.getTime() > Date.now()) return null;
   return d.getUTCMonth() + 1 === mm && d.getUTCDate() === dd ? iso : null;
 }
 

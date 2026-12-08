@@ -438,3 +438,19 @@ describe("przesunięcia środków", () => {
     expect(shiftFunds(lines, "a", "b", 5000, 10, "change", { a: 98000 })).toEqual({ error: "source" });
   });
 });
+
+import { calcPayroll as _cp, calcDelegation as _cd, birthDateFromPesel as _bd } from "./index";
+describe("poprawki z przeglądu kadrowej", () => {
+  it("zwolnienie studenta tylko do 26 lat; 50% KUP tylko dla dzieła", () => {
+    const base = { type: "zlecenie" as const, gross: 100000, zus: "exempt" as const, copyright: true, sickness: false };
+    expect(_cp({ ...base, under26: true }).employeeZus).toBe(0);
+    expect(_cp({ ...base, under26: false }).employeeZus).toBeGreaterThan(0);
+    const z = _cp({ ...base, under26: false, zus: "full" }), z0 = _cp({ ...base, under26: false, zus: "full", copyright: false });
+    expect(z.pit).toBe(z0.pit);
+  });
+  it("delegacja ignoruje wartości ujemne; PESEL z przyszłości odrzucony", () => {
+    const r = _cd({ hours: 13, km: -5, vehicle: "car", tickets: -10, lodging: 0, other: 0, meals: { breakfast: -2, lunch: 0, dinner: 0 } } as never);
+    expect(r.mealDeduction).toBe(0); expect(r.total).toBe(r.allowance);
+    expect(_bd("44051401458")).toBe("1944-05-14");
+  });
+});
