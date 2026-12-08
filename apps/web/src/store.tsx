@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { t } from "@atria/i18n";
-import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
+import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
 import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
@@ -95,6 +95,14 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const org = orgs.find((o) => o.id === orgId) ?? null;
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
+  const saveBundle = async (b: SeedBundle) => {
+    for (const d of b.documents) await r.documents.save(d);
+    for (const x of b.projects) await r.projects.save(x);
+    for (const x of b.applications) await r.applications.save(x);
+    for (const x of b.people) await r.people.save(x);
+    for (const x of b.letters) await r.letters.save(x);
+    for (const x of b.equipment) await r.equipment.save(x);
+  };
   const value: Store = {
     undo,
     clearUndo: () => setUndo(null),
@@ -229,15 +237,19 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async createOrg(o, withSample) {
       const created: Organization = { ...o, id: crypto.randomUUID(), example: false };
       await r.organizations.save(created);
-      if (withSample) for (const d of (created.regime === "uepik" ? seedUepikDocuments : seedDocuments)(created.id)) await r.documents.save({ ...d, id: crypto.randomUUID() });
+      if (withSample) await saveBundle((created.regime === "uepik" ? seedUepikBundle : seedBundle)(created.id, crypto.randomUUID().slice(0, 8)));
       await reloadOrgs();
       await switchOrg(created.id);
     },
     async loadSample(regime = "full") {
       const sample = regime === "uepik" ? SAMPLE_UEPIK_ORG : SAMPLE_ORG;
+      if (orgs.some((o) => o.id === sample.id) && (await r.projects.list(sample.id)).length === 0) {
+        // Starsze dane demo bez projektów i kadr: uzupełnij (te same identyfikatory, bez duplikatów).
+        await saveBundle((regime === "uepik" ? seedUepikBundle : seedBundle)(sample.id));
+      }
       if (!orgs.some((o) => o.id === sample.id)) {
         await r.organizations.save(sample);
-        for (const d of (regime === "uepik" ? seedUepikDocuments : seedDocuments)(sample.id)) await r.documents.save(d);
+        await saveBundle((regime === "uepik" ? seedUepikBundle : seedBundle)(sample.id));
         await reloadOrgs();
       }
       await switchOrg(sample.id);

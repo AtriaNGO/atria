@@ -174,5 +174,5 @@ export function createMemoryRepositories(): Repositories {
   };
 }
 
-export { seedDocuments, seedUepikDocuments, SAMPLE_ORG, SAMPLE_UEPIK_ORG } from "./seed";
+export { seedBundle, seedUepikBundle, type SeedBundle, seedDocuments, seedUepikDocuments, SAMPLE_ORG, SAMPLE_UEPIK_ORG } from "./seed";
 export * from "./backup";

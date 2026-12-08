@@ -18,7 +18,7 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
   await page.goto("/#/zois");
   const row = page.getByRole("row", { name: /^202/ });
   await expect(row).toBeVisible();
-  await expect(row).toContainText("800,00 zł Ma");
+  await expect(row).toContainText("4 490,00 zł Ma");
 });
 
 test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", async ({ page }) => {
@@ -103,7 +103,7 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   await form.getByLabel("Plan").nth(1).fill("1000,00");
   await form.getByRole("button", { name: "Zapisz projekt" }).click();
   await expect(form).toBeHidden();
-  await page.getByRole("button", { name: "Przesuń środki" }).last().click();
+  await page.getByRole("region", { name: "Projekt E2E" }).getByRole("button", { name: "Przesuń środki" }).click();
   const shift = page.getByRole("dialog");
   await shift.getByLabel("Kwota").fill("500,00");
   await shift.getByRole("button", { name: "Przesuń", exact: true }).click();

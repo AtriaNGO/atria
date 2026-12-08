@@ -222,6 +222,9 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
   deadlines: {
     title: "Terminy", lead: "Co i kiedy trzeba złożyć.", what: "Co", note: "Daty ustawowe są orientacyjne. Potwierdź je z księgową.",
     status: { overdue: "Po terminie", soon: "Wkrótce", later: "Później" },
+    months: ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"],
+    weekdays: ["pon", "wt", "śr", "czw", "pt", "sob", "nd"],
+    prev: "Poprzedni miesiąc", next: "Następny miesiąc", todayBtn: "Dziś", dayEmpty: "Brak terminów tego dnia.", monthList: "Terminy w tym miesiącu", monthEmpty: "W tym miesiącu nie ma terminów.",
   },
   settlements: { title: "Rozrachunki", lead: "Kto jest ci winien i komu jesteś winien.", payable: "Do zapłaty", receivable: "Do otrzymania", emptyTitle: "Wszystko rozliczone", emptyText: "Nie ma nieopłaconych faktur." },
   chart: { title: "Plan kont", lead: "Konta, na które księgujemy dokumenty." },

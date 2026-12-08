@@ -1,33 +1,79 @@
+import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { autoDeadlines, deadlineStatus } from "@atria/domain";
 import { Badge, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 const TONE = { overdue: "bad", soon: "warn", later: "info" } as const;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export function DeadlinesPage() {
   const { org, projects } = useStore();
   const today = new Date().toISOString().slice(0, 10);
-  const items = autoDeadlines(org?.fiscalYear ?? new Date().getFullYear(), projects);
+  const year = org?.fiscalYear ?? new Date().getFullYear();
+  const items = useMemo(() => autoDeadlines(year, projects), [year, projects]);
+  const [ym, setYm] = useState(() => {
+    // Start: bieżący miesiąc, a gdy nie ma w nim terminów, miesiąc najbliższego terminu.
+    const cur = today.slice(0, 7);
+    const target = items.some((d) => d.date.startsWith(cur)) ? cur : (items.find((d) => d.date >= today)?.date ?? today).slice(0, 7);
+    return { y: Number(target.slice(0, 4)), m: Number(target.slice(5, 7)) - 1 };
+  });
+  const [picked, setPicked] = useState<string | null>(null);
+
+  const first = new Date(Date.UTC(ym.y, ym.m, 1));
+  const lead = (first.getUTCDay() + 6) % 7; // poniedziałek = 0
+  const days = new Date(Date.UTC(ym.y, ym.m + 1, 0)).getUTCDate();
+  const cells = Array.from({ length: Math.ceil((lead + days) / 7) * 7 }, (_, i) => i - lead + 1);
+  const iso = (d: number) => `${ym.y}-${pad(ym.m + 1)}-${pad(d)}`;
+  const byDate = new Map<string, typeof items>();
+  for (const d of items) byDate.set(d.date, [...(byDate.get(d.date) ?? []), d]);
+  const monthItems = items.filter((d) => d.date.startsWith(`${ym.y}-${pad(ym.m + 1)}`));
+  const shown = picked ? (byDate.get(picked) ?? []) : monthItems;
+  const go = (delta: number) => { const d = new Date(Date.UTC(ym.y, ym.m + delta, 1)); setYm({ y: d.getUTCFullYear(), m: d.getUTCMonth() }); setPicked(null); };
+
   return (
     <>
       <PageHead title={t.deadlines.title} lead={t.deadlines.lead} />
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={t.deadlines.title}>
-        <table className="at-table stack">
-          <caption className="sr-only">{t.deadlines.title}</caption>
-          <thead><tr><th>{t.documents.cols.date}</th><th>{t.deadlines.what}</th><th>{t.documents.cols.status}</th></tr></thead>
-          <tbody>{items.map((d) => {
-            const s = deadlineStatus(d.date, today);
-            return (
-              <tr key={d.id}>
-                <th scope="row" data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</th>
-                <td data-label={t.deadlines.what}>{d.label}</td>
-                <td data-label={t.documents.cols.status}><Badge tone={TONE[s]}>{t.deadlines.status[s]}</Badge></td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
-      </div>
+      <section className="cal" aria-label={t.deadlines.title}>
+        <div className="cal-head">
+          <h2 className="cal-title" aria-live="polite">{t.deadlines.months[ym.m]} {ym.y}</h2>
+          <div className="cal-nav">
+            <button type="button" className="at-btn at-btn-line cal-btn" onClick={() => go(-1)} aria-label={t.deadlines.prev}><ChevronLeft size={18} aria-hidden /></button>
+            <button type="button" className="at-btn at-btn-line cal-btn cal-today" onClick={() => { setYm({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }); setPicked(null); }}>{t.deadlines.todayBtn}</button>
+            <button type="button" className="at-btn at-btn-line cal-btn" onClick={() => go(1)} aria-label={t.deadlines.next}><ChevronRight size={18} aria-hidden /></button>
+          </div>
+        </div>
+        <div className="cal-grid" role="grid" aria-label={`${t.deadlines.months[ym.m]} ${ym.y}`}>
+          <div role="row" className="cal-row">{t.deadlines.weekdays.map((w) => <div key={w} role="columnheader" className="cal-wd">{w}</div>)}</div>
+          {Array.from({ length: cells.length / 7 }, (_, r) => (
+            <div role="row" className="cal-row" key={r}>
+              {cells.slice(r * 7, r * 7 + 7).map((d, c) => {
+                if (d < 1 || d > days) return <div role="gridcell" className="cal-day cal-out" key={c} aria-hidden />;
+                const key = iso(d); const ev = byDate.get(key) ?? [];
+                return (
+                  <div role="gridcell" key={c} className={`cal-day${key === today ? " cal-now" : ""}${picked === key ? " cal-sel" : ""}`}>
+                    <button type="button" className="cal-cell" onClick={() => setPicked(picked === key ? null : key)} aria-pressed={picked === key}
+                      aria-label={`${d} ${t.deadlines.months[ym.m]}${ev.length ? `, ${ev.map((e) => e.label).join("; ")}` : ""}`}>
+                      <span className="cal-num">{d}</span>
+                      {ev.slice(0, 2).map((e) => <span key={e.id} className={`cal-chip cal-chip-${deadlineStatus(e.date, today)}`} aria-hidden>{e.label}</span>)}
+                      {ev.length > 2 && <span className="cal-more" aria-hidden>+{ev.length - 2}</span>}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </section>
+      <h2 className="cal-list-h">{picked ? formatDate(picked) : t.deadlines.monthList}</h2>
+      {shown.length === 0 ? <p className="hint">{picked ? t.deadlines.dayEmpty : t.deadlines.monthEmpty}</p> : (
+        <ul className="cal-list">
+          {shown.map((d) => { const s = deadlineStatus(d.date, today); return (
+            <li key={d.id}><span className="mono">{formatDate(d.date)}</span><span>{d.label}</span><Badge tone={TONE[s]}>{t.deadlines.status[s]}</Badge></li>
+          ); })}
+        </ul>
+      )}
       <p className="hint" style={{ marginTop: 16 }}>{t.deadlines.note}</p>
     </>
   );
