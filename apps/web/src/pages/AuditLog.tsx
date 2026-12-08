@@ -23,7 +23,7 @@ export function AuditLogPage() {
       <PageHead title={t.audit.title} lead={t.audit.lead} />
       {log.length === 0 ? <EmptyState title={t.audit.title} text={t.audit.empty} /> : (
         <>
-          <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} count={shown.length} total={log.length} onClear={() => { f.clear(); setEntity(""); }} texts={{ ...t.filters, search: t.audit.searchPh }}
+          <FilterBar extraActive={[f.kind, entity].filter(Boolean).length} search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} count={shown.length} total={log.length} onClear={() => { f.clear(); setEntity(""); }} texts={{ ...t.filters, search: t.audit.searchPh }}
             extra={<>
               <FilterSelect label={t.audit.cols.what} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.audit.actions).map(([value, label]) => ({ value, label }))]} />
               <FilterSelect label={t.audit.cols.item} value={entity} onChange={setEntity} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.audit.entities).map(([value, label]) => ({ value, label }))]} />

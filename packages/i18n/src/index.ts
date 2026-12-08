@@ -19,6 +19,7 @@ export const pl = {
     empty: "Brak wpisów w historii.", searchPh: "Szukaj (pozycja, pole, wartość)",
   },
   filters: { docKinds: { FZ: "Faktury kosztowe", FS: "Faktury sprzedaży", WB: "Wyciągi bankowe", RK: "Raporty kasowe", UZ: "Rachunki do umów", PK: "Polecenia księgowania i delegacje", BO: "Bilans otwarcia" } as Record<string, string>, statuses: { paid: "Rozliczone", open: "Do zapłaty lub otrzymania", overdue: "Po terminie" } as Record<string, string>,
+    more: "Filtry", date: "Data", amount: "Kwota",
     search: "Szukaj (kontrahent, opis, numer)", searchJournal: "Szukaj (numer dowodu, konto)", searchEquipment: "Szukaj (nazwa, numer, osoba, miejsce)", searchLetters: "Szukaj (temat, nadawca, numer)", searchCounterparty: "Szukaj kontrahenta", person: "Osoba", searchSimple: "Szukaj", from: "Data od", to: "Data do", amountMin: "Kwota od", amountMax: "Kwota do", clear: "Wyczyść filtry", kind: "Rodzaj", status: "Stan", all: "Wszystkie", project: "Projekt", direction: "Kierunek", results: (n: number, all: number) => (n === all ? `${all} pozycji` : `${n} z ${all}`) },
   period: { label: "Okres", month: "Miesiąc", range: "Zakres", year: "Cały rok", hintRange: "Kliknij miesiąc początkowy i końcowy.", months: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"] as const },
   account: { switchTitle: "Twoje organizacje", addOrg: "Dodaj organizację", regime: { full: "Pełne księgi", uepik: "Uproszczona (UEPiK)" }, example: "Przykład", samplesTitle: "Przykłady z danymi z całego roku", sampleFull: "Pełna księgowość (wszystkie moduły)", sampleUepik: "Uproszczona ewidencja", year: (n: number) => `rok ${n}`, current: "Wybrana", settings: "Ustawienia", a11y: "Dostępność" },
@@ -56,7 +57,8 @@ export const pl = {
     emptyTitle: "Brak zapisów", emptyText: "Konta pojawią się, gdy zaksięgujesz pierwszy dokument.",
   },
   onboarding: {
-    title: "Zacznijmy od twojej organizacji", lead: "To zajmie dwie minuty. Wszystko możesz zmienić później w ustawieniach.",
+    title: "Zacznijmy. Jak prowadzisz księgi?", lead: "Jedno kliknięcie i gotowe. Nazwę, NIP i resztę uzupełnisz później w ustawieniach.",
+    pickFull: "Pełna księgowość", pickFullHint: "Księgi, konta i bilans. Dla organizacji, które współpracują z księgową.", pickUepik: "Uproszczona ewidencja", pickUepikHint: "Przychody i koszty bez kont. Dla małych organizacji, gdzie tak zdecydował zarząd.", pickGo: "Wybieram", pickBusy: "Tworzę organizację…", defaultName: "Moja organizacja", sampleLead: "Wolisz najpierw się rozejrzeć?",
     progress: "Postęp konfiguracji", steps: { org: "Organizacja", books: "Księgowość", start: "Start" },
     sampleTitle: "Chcesz tylko się rozejrzeć?", sampleText: "Wczytamy przykładową organizację z danymi we wszystkich modułach: dokumentami, projektem, wnioskami, kadrami i terminami.", sampleCta: "Otwórz przykład: pełna księgowość", sampleUepikCta: "Otwórz przykład: uproszczona ewidencja",
     name: "Nazwa organizacji", nip: "NIP", nipHint: "10 cyfr, z myślnikami lub bez. Możesz uzupełnić później.", krs: "KRS", optional: "Opcjonalnie.",

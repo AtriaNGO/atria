@@ -1,97 +1,84 @@
-import { useState } from "react";
-import { isValidNip, type Regime } from "@atria/domain";
-import { Button, Field } from "@atria/ui";
+import { useRef, useState } from "react";
+import type { Regime } from "@atria/domain";
+import { Button } from "@atria/ui";
 import { t } from "@atria/i18n";
+import { ArrowRight, Check } from "lucide-react";
 import { useStore } from "../store";
 
-const STEPS = [t.onboarding.steps.org, t.onboarding.steps.books, t.onboarding.steps.start] as const;
+const noMotion = () => typeof matchMedia === "function" && (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "off");
+
+function FullArt() {
+  return (
+    <div className="ob-art ob-art-full" aria-hidden="true">
+      <div className="ob-led-head"><span>Wn</span><span>Ma</span></div>
+      {[["401", "201"], ["202", "700"], ["130", "240"]].map(([a, b], i) => (
+        <div className="ob-led-row" key={a} style={{ "--i": i } as React.CSSProperties}>
+          <span className="ob-chip">{a}</span><i className="ob-led-bar" /><i className="ob-led-bar r" /><span className="ob-chip">{b}</span>
+        </div>
+      ))}
+      <div className="ob-led-sum"><span>Σ</span><i /><b><Check size={14} strokeWidth={3} /></b><i /><span>Σ</span></div>
+    </div>
+  );
+}
+
+function SimpleArt() {
+  return (
+    <div className="ob-art ob-art-simple" aria-hidden="true">
+      {[["+", "in", 86], ["−", "out", 54], ["−", "out", 32]].map(([sign, kind, w], i) => (
+        <div className={`ob-flow ${kind}`} key={i} style={{ "--i": i, "--w": `${w}%` } as React.CSSProperties}>
+          <b>{sign}</b><i />
+        </div>
+      ))}
+      <div className="ob-flow total" style={{ "--i": 3, "--w": "62%" } as React.CSSProperties}><b>=</b><i /></div>
+    </div>
+  );
+}
 
 export function OnboardingPage() {
   const { createOrg, loadSample, orgs, switchOrg } = useStore();
-  const [step, setStep] = useState(0);
-  const [touched, setTouched] = useState(false);
-  const [blurred, setBlurred] = useState<Record<string, boolean>>({});
-  const blur = (k: string) => () => setBlurred((b) => ({ ...b, [k]: true }));
-  const [v, setV] = useState({ name: "", nip: "", krs: "", regime: "full" as Regime, fiscalYear: new Date().getFullYear(), sample: false });
-  const errs = {
-    name: v.name.trim() ? null : t.form.errRequired,
-    nip: !v.nip.trim() || isValidNip(v.nip) ? null : t.onboarding.errNip,
-    year: Number.isInteger(v.fiscalYear) && v.fiscalYear >= 2000 && v.fiscalYear <= 2100 ? null : t.onboarding.errYear,
-  };
-  const stepOk = step === 0 ? !errs.name && !errs.nip : step === 1 ? !errs.year : true;
-  const next = () => {
-    if (!stepOk) { setTouched(true); setTimeout(() => document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 0); return; }
-    setStep(step + 1);
-  };
-  const finish = () => createOrg({ name: v.name.trim(), nip: v.nip.replace(/\D/g, ""), krs: v.krs.trim(), regime: v.regime, fiscalYear: v.fiscalYear }, v.sample);
+  const [picked, setPicked] = useState<Regime | null>(null);
+  const busy = useRef(false);
 
-  const choice = (name: string, checked: boolean, onChange: () => void, label: string, hint: string) => (
-    <label className="ob-choice" data-checked={checked || undefined}>
-      <input type="radio" name={name} checked={checked} onChange={onChange} />
-      <span className="ob-radio" aria-hidden="true" />
-      <span className="ob-choice-text"><strong>{label}</strong><span>{hint}</span></span>
-    </label>
-  );
+  const pick = (regime: Regime) => {
+    if (busy.current) return;
+    busy.current = true;
+    setPicked(regime);
+    const go = () => void createOrg({ name: t.onboarding.defaultName, nip: "", krs: "", regime, fiscalYear: new Date().getFullYear() }, false);
+    if (noMotion()) go(); else setTimeout(go, 900);
+  };
+
+  const cards = [
+    { id: "full" as const, title: t.onboarding.pickFull, hint: t.onboarding.pickFullHint, art: <FullArt /> },
+    { id: "uepik" as const, title: t.onboarding.pickUepik, hint: t.onboarding.pickUepikHint, art: <SimpleArt /> },
+  ];
 
   return (
-    <div className="ob">
+    <div className="ob" data-picked={picked ?? undefined}>
       <header className="ob-head">
-        <p className="ob-eyebrow">{step + 1} / {STEPS.length} · {STEPS[step]}</p>
         <h1>{t.onboarding.title}</h1>
         <p className="ob-lead">{t.onboarding.lead}</p>
       </header>
 
-      <ol className="ob-steps" aria-label={t.onboarding.progress}>
-        {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} data-state={i < step ? "done" : i === step ? "now" : "todo"}>
-            <div className="at-bar" role="progressbar" aria-label={`${t.onboarding.progress}: ${i + 1}`} aria-valuemin={0} aria-valuemax={1} aria-valuenow={i <= step ? 1 : 0}><span style={{ width: i <= step ? "100%" : "0" }} /></div>
-            <span className="ob-step-label"><b>{i + 1}</b>{s}</span>
-          </li>
+      <div className="ob-cards">
+        {cards.map((c, i) => (
+          <button key={c.id} type="button" className="ob-card" data-kind={c.id} data-state={picked === c.id ? "picked" : picked ? "dim" : undefined} style={{ "--d": `${0.12 + i * 0.14}s` } as React.CSSProperties} aria-label={`${c.title}. ${c.hint}`} onClick={() => pick(c.id)} disabled={!!picked && picked !== c.id}>
+            {c.art}
+            <span className="ob-card-title">{c.title}</span>
+            <span className="ob-card-hint">{c.hint}</span>
+            <span className="ob-card-go">{picked === c.id ? t.onboarding.pickBusy : <>{t.onboarding.pickGo}<ArrowRight size={18} aria-hidden="true" /></>}</span>
+            {picked === c.id && <span className="ob-done" aria-hidden="true"><Check size={34} strokeWidth={3} /></span>}
+          </button>
         ))}
-      </ol>
-
-      <div className="ob-panel">
-        {step === 0 && (
-          <>
-            <Field label={t.onboarding.name} autoComplete="organization" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched || blurred.name ? errs.name : null} forceShow={touched} onBlur={blur("name")} />
-            <div className="ob-row">
-              <Field label={t.onboarding.nip} hint={t.onboarding.nipHint} inputMode="numeric" value={v.nip} onChange={(e) => setV({ ...v, nip: e.target.value })} error={touched || blurred.nip ? errs.nip : null} forceShow={touched} onBlur={blur("nip")} />
-              <Field label={t.onboarding.krs} hint={t.onboarding.optional} inputMode="numeric" value={v.krs} onChange={(e) => setV({ ...v, krs: e.target.value })} />
-            </div>
-          </>
-        )}
-        {step === 1 && (
-          <fieldset className="ob-fieldset">
-            <legend>{t.onboarding.regime}</legend>
-            {choice("regime", v.regime === "full", () => setV({ ...v, regime: "full" }), t.onboarding.full, t.onboarding.fullHint)}
-            {choice("regime", v.regime === "uepik", () => setV({ ...v, regime: "uepik" }), t.onboarding.uepik, t.onboarding.uepikHint)}
-            <Field label={t.onboarding.year} type="number" mono value={v.fiscalYear} onChange={(e) => setV({ ...v, fiscalYear: Number(e.target.value) })} error={touched || blurred.year ? errs.year : null} onBlur={blur("year")} />
-          </fieldset>
-        )}
-        {step === 2 && (
-          <fieldset className="ob-fieldset">
-            <legend>{t.onboarding.startWith}</legend>
-            {choice("sample", !v.sample, () => setV({ ...v, sample: false }), t.onboarding.empty, t.onboarding.emptyHint)}
-            {choice("sample", v.sample, () => setV({ ...v, sample: true }), t.onboarding.withSample, t.onboarding.withSampleHint)}
-          </fieldset>
-        )}
-
-        <div className="actions ob-actions">
-          {step < 2 ? <Button variant="accent" onClick={next}>{t.onboarding.next}</Button> : <Button variant="accent" onClick={finish}>{t.onboarding.finish}</Button>}
-          {step > 0 && <Button variant="line" onClick={() => setStep(step - 1)}>{t.onboarding.back}</Button>}
-          {orgs.length > 0 && step === 0 && <Button variant="line" onClick={() => switchOrg(orgs[0].id)}>{t.form.cancel}</Button>}
-        </div>
       </div>
 
-      {step === 0 && (
-        <aside className="ob-sample" aria-labelledby="ob-sample-h">
-          <div>
-            <h2 id="ob-sample-h">{t.onboarding.sampleTitle}</h2>
-            <p>{t.onboarding.sampleText}</p>
-          </div>
-          <div className="actions"><Button variant="line" onClick={() => void loadSample("full")}>{t.onboarding.sampleCta}</Button><Button variant="line" onClick={() => void loadSample("uepik")}>{t.onboarding.sampleUepikCta}</Button></div>
-        </aside>
-      )}
+      <div className="ob-sample" role="group" aria-label={t.onboarding.sampleTitle}>
+        <span>{t.onboarding.sampleLead}</span>
+        <div className="actions">
+          <Button variant="line" onClick={() => void loadSample("full")}>{t.onboarding.sampleCta}</Button>
+          <Button variant="line" onClick={() => void loadSample("uepik")}>{t.onboarding.sampleUepikCta}</Button>
+          {orgs.length > 0 && <Button variant="line" onClick={() => switchOrg(orgs[0].id)}>{t.form.cancel}</Button>}
+        </div>
+      </div>
     </div>
   );
 }

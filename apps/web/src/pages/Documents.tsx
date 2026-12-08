@@ -170,7 +170,7 @@ export function DocumentsPage() {
       ) : (
         <>
         <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts}
-          count={shown.length} total={base.length} onClear={() => { f.clear(); setStatus(""); setProj(""); }} texts={t.filters}
+          extraActive={[f.kind, status, proj].filter(Boolean).length} count={shown.length} total={base.length} onClear={() => { f.clear(); setStatus(""); setProj(""); }} texts={t.filters}
           extra={<>
             <FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.filters.docKinds).map(([value, label]) => ({ value, label }))]} />
             <FilterSelect label={t.filters.status} value={status} onChange={setStatus} options={[{ value: "", label: t.filters.all }, ...Object.entries(t.filters.statuses).map(([value, label]) => ({ value, label }))]} />

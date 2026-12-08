@@ -82,7 +82,7 @@ export function UepikEntriesPage() {
       <PageHead title={t.uepik.title} lead={t.uepik.lead} actions={list.length ? add : undefined} />
       {list.length === 0 ? <EmptyState title={t.uepik.emptyTitle} text={t.uepik.emptyText} action={add} /> : (
         <>
-        <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={list.length} onClear={f.clear} texts={t.filters} extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={kindOpts} />} />
+        <FilterBar extraActive={f.kind ? 1 : 0} search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={list.length} onClear={f.clear} texts={t.filters} extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={kindOpts} />} />
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.uepik.title}</caption>
             <thead><tr><th>{t.uepik.doc}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th><th className="num">{t.uepik.amount}</th><th /><th><span className="sr-only">{t.edit.title}</span></th></tr></thead>

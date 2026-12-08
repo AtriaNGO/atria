@@ -160,17 +160,16 @@ export function PeoplePage() {
   const add = <Button variant="accent" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>;
   return (
     <>
-      <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button> : undefined} />
+      <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <><Button variant="line" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button><Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button></> : undefined} />
       <div className="at-seg proj-tabs" role="group" aria-label={t.hr.title}>
         <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>{t.hr.people} ({people.length})</button>
         <button type="button" aria-pressed={tab === "zus"} onClick={() => setTab("zus")}>{t.hr.summary}</button>
       </div>
       {tab === "people" && (people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
         <>
-          <FilterBar search={f.search} onSearch={f.setSearch} count={shownPeople.length} total={people.length} onClear={f.clear} texts={{ ...t.filters, search: t.hr.searchPeople }}
+          <FilterBar extraActive={f.kind ? 1 : 0} search={f.search} onSearch={f.setSearch} count={shownPeople.length} total={people.length} onClear={f.clear} texts={{ ...t.filters, search: t.hr.searchPeople }}
             extra={<>
               <FilterSelect label={t.hr.zusCol} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...(["full", "healthOnly", "exempt"] as const).map((k) => ({ value: k, label: t.hr.zusOptions[k].split(" (")[0]! }))]} />
-              <Button variant="line" className="at-btn-sm fb-add" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>
             </>} />
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.people} style={{ ["--table-offset" as string]: "400px" }}>
             <table className="at-table stack"><caption className="sr-only">{t.hr.people}</caption>

@@ -72,7 +72,7 @@ export function EquipmentPage() {
           <div className="cards kpi">
             {KINDS.map((k) => <Card key={k}><div className="kpi-h">{t.equipment.kinds[k]} · {t.equipment.inUseLower}</div><div className="stat">{formatMoney(totals[k])}</div></Card>)}
           </div>
-          <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={rows.length} onClear={f.clear} texts={{ ...t.filters, search: t.filters.searchEquipment }}
+          <FilterBar extraActive={f.kind ? 1 : 0} search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={rows.length} onClear={f.clear} texts={{ ...t.filters, search: t.filters.searchEquipment }}
             extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={[{ value: "", label: t.filters.all }, ...KINDS.map((k) => ({ value: k, label: t.equipment.kinds[k] }))]} />} />
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t.equipment.title} style={{ ["--table-offset" as string]: "520px" }}>
             <table className="at-table stack">

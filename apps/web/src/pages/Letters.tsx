@@ -72,7 +72,7 @@ export function LettersPage() {
         <EmptyState title={t.letters.emptyTitle} text={t.letters.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.letters.add}</Button>} />
       ) : (
         <>
-          <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} count={rows.length} total={letters.length} onClear={() => { f.clear(); setFilter("all"); }} texts={{ ...t.filters, search: t.filters.searchLetters }}
+          <FilterBar extraActive={filter !== "all" ? 1 : 0} search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} count={rows.length} total={letters.length} onClear={() => { f.clear(); setFilter("all"); }} texts={{ ...t.filters, search: t.filters.searchLetters }}
             extra={<div className="at-seg fb-seg" role="group" aria-label={t.letters.direction}>
               {(["all", "out", "in"] as const).map((k) => (
                 <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}>{k === "all" ? t.letters.filterAll : t.letters[k]}</button>

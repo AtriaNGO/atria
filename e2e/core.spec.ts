@@ -45,21 +45,17 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("link", { name: "Sprawozdanie roczne" })).toBeVisible();
 });
 
-test("onboarding: Dalej na pustej nazwie pokazuje błąd i przenosi fokus", async ({ page }) => {
-  await page.getByRole("button", { name: "Dalej" }).click();
-  await expect(page.getByRole("alert").first()).toBeVisible();
-  await expect(page.getByLabel("Nazwa organizacji")).toBeFocused();
+test("onboarding: jedno kliknięcie w kartę tworzy pustą organizację", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: /Zacznijmy/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Uproszczona ewidencja/ }).click();
+  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
 });
 
-test("onboarding od zera: walidacja nazwy i utworzenie organizacji", async ({ page }) => {
-  await page.getByLabel("Nazwa organizacji").focus();
-  await page.getByLabel("NIP").focus();
-  await expect(page.getByText(/wymagane|Uzupełnij/i).first()).toBeVisible();
-  await page.getByLabel("Nazwa organizacji").fill("Stowarzyszenie E2E");
-  await page.getByRole("button", { name: "Dalej" }).click();
-  await page.getByRole("button", { name: "Dalej" }).click();
-  await page.getByRole("button", { name: "Utwórz organizację" }).click();
+test("onboarding: pełna księgowość jednym kliknięciem", async ({ page }) => {
+  await page.getByRole("button", { name: /^Pełna księgowość/ }).click();
   await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Organizacja: Moja organizacja/ })).toBeVisible();
 });
 
 test("nieistniejąca strona pokazuje komunikat z powrotem na pulpit", async ({ page }) => {
@@ -271,4 +267,21 @@ test("ustawienia: ukrycie pozycji menu bocznego działa od razu i trafia do hist
   await page.getByRole("button", { name: "Menu boczne" }).click();
   await page.getByRole("button", { name: "Przywróć wszystkie" }).click();
   await expect(menu.getByRole("link", { name: "Raport kasowy" })).toBeVisible();
+});
+
+test("filtry dokumentów: jedna linia, panel po kliknięciu „Filtry”, licznik aktywnych filtrów", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  await page.goto("/#/dokumenty");
+  const bar = page.getByRole("search");
+  await expect(bar.getByLabel("Data od")).toHaveCount(0); // daty schowane do czasu otwarcia panelu
+  const all = Number((await bar.locator(".fb-count").innerText()).match(/\d+/)![0]);
+  await bar.getByRole("button", { name: /^Filtry/ }).click();
+  await bar.getByLabel("Kwota od").fill("5000");
+  await page.keyboard.press("Escape");
+  await expect(bar.getByLabel("Kwota od")).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: /^Filtry.*1/ })).toBeVisible();
+  await expect(bar.locator(".fb-count")).toContainText(` z ${all}`);
+  await bar.getByRole("button", { name: "Wyczyść filtry" }).click();
+  await expect(bar.locator(".fb-count")).toHaveText(`${all} pozycji`);
 });
