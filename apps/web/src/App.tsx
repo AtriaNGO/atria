@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -20,6 +20,7 @@ import { UepikEntriesPage } from "./pages/UepikEntries";
 import { UepikStatementPage } from "./pages/UepikStatement";
 import { PeoplePage } from "./pages/People";
 import { DelegationsPage } from "./pages/Delegations";
+import { AnnualPage } from "./pages/Annual";
 import { ApplicationsPage } from "./pages/Applications";
 import { ResultPage } from "./pages/Result";
 import { SettingsPage } from "./pages/Settings";
@@ -39,6 +40,7 @@ const groupsFor = (uepik: boolean) => [
     { to: "/rozrachunki", label: t.nav.settlements, icon: Users },
     { to: "/zois", label: t.nav.trial, icon: Scale },
     { to: "/wynik", label: t.nav.result, icon: TrendingUp },
+    { to: "/sprawozdanie", label: t.nav.annual, icon: ScrollText },
     { to: "/plan-kont", label: t.nav.chart, icon: ListTree },
   ] },
 ];
@@ -94,6 +96,7 @@ function Shell() {
           <Route path="/kadry" element={<PeoplePage />} />
           <Route path="/zestawienie" element={<UepikStatementPage />} />
           <Route path="/wnioski" element={<ApplicationsPage />} />
+          <Route path="/sprawozdanie" element={<AnnualPage />} />
           <Route path="/wynik" element={<ResultPage />} />
           <Route path="/zois" element={<TrialPage />} />
           <Route path="/projekty" element={<ProjectsPage />} />

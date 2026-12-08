@@ -14,3 +14,4 @@ export * from "./indicators";
 export * from "./uepik";
 export * from "./payroll";
 export * from "./delegation";
+export * from "./annual";

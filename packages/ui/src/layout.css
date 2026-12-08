@@ -77,3 +77,13 @@ fieldset.at-group legend { padding: 0 0.5rem; font-weight: 600; }
 
 .at-check { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; margin-bottom: 0.5rem; }
 .at-check input { width: 24px; height: 24px; }
+
+.at-field textarea { width: 100%; font: 400 16px/1.5 var(--font-sans); color: var(--ink); background: var(--surface); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--radius-md); padding: 12px; resize: vertical; }
+.at-field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+pre.resolution { white-space: pre-wrap; font: 400 16px/1.6 var(--font-sans); background: var(--surface-2); padding: 16px; border-radius: var(--radius-md); }
+.print-only { display: none; }
+@media print {
+  .topbar, .drawer, .demo-banner, .skip, .no-print, .toast, .actions, button { display: none !important; }
+  .print-only { display: block; }
+  body { background: #fff; color: #000; }
+}

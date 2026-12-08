@@ -53,6 +53,8 @@ export interface Organization {
   regime: Regime;
   fiscalYear: number;
   example: boolean;
+  /** Informacja dodatkowa do sprawozdania rocznego (wolny tekst). */
+  reportNotes?: string;
 }
 
 /** Walidacja NIP: 10 cyfr, wagi 6,5,7,2,3,4,5,6,7, suma mod 11 = cyfra kontrolna. */

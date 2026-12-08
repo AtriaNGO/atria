@@ -17,8 +17,8 @@ export function Badge({ tone = "info", children }: { tone?: "info" | "ok" | "war
   return <span className={`at-badge at-badge-${tone}`}>{children}</span>;
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <div className="at-card">{children}</div>;
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`at-card ${className}`.trim()}>{children}</div>;
 }
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; hint?: string; error?: string | null; mono?: boolean }

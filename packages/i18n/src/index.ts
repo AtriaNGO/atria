@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -86,6 +86,26 @@ export const pl = {
     statuses: { draft: "W przygotowaniu", submitted: "Złożony", awarded: "Przyznany", rejected: "Odrzucony" },
     createProject: "Utwórz projekt", openProject: "Otwórz projekty", remove: "Usuń", summary: (n: number) => `Wniosków: ${n}`,
     hasProject: "Projekt utworzony", changeStatus: "Zmień stan wniosku",
+  },
+  annual: {
+    title: "Sprawozdanie roczne", lead: "Bilans, wynik finansowy, informacja dodatkowa i projekt uchwały. Sprawdź kompletność przed zatwierdzeniem.",
+    checks: "Czy sprawozdanie jest gotowe?", ready: "Nie widzimy braków. Pokaż sprawozdanie księgowej do ostatecznego sprawdzenia.",
+    issues: {
+      empty: "Brak zapisów w księgach.", notBalanced: "Bilans się nie zgadza. Sprawdź zapisy ręczne i bilans otwarcia.",
+      yearOpen: "Rok nie jest zamknięty. Wynik jest pokazany jako bieżący, bez przeniesienia na konto 860.", technicalAccount: "Konto techniczne bilansu otwarcia ma saldo. Dokończ bilans otwarcia.",
+      noKrs: "Brakuje numeru KRS w ustawieniach organizacji.", noNotes: "Informacja dodatkowa jest pusta.",
+    },
+    balance: "Bilans", assets: "Aktywa", passives: "Pasywa", total: "Razem", item: "Pozycja", amount: "Kwota", resultTitle: "Rachunek zysków i strat",
+    notes: "Informacja dodatkowa", notesHint: "Opisz działalność w roku, zasady rachunkowości i ważne zdarzenia. Zapisujemy to automatycznie.",
+    resolution: "Projekt uchwały o zatwierdzeniu", print: "Drukuj lub zapisz jako PDF", deadlineNote: "Terminy: sporządzenie do 31 marca, zatwierdzenie do 30 czerwca, złożenie do 10 lipca. Daty potwierdź z księgową.",
+    resolutionText: (name: string, year: number, assets: string, result: string, surplus: boolean) =>
+      `UCHWAŁA nr ___ z dnia ___
+${name}
+w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
+
+§ 1. Zatwierdza się sprawozdanie finansowe za rok ${year}, w którym suma bilansowa wynosi ${assets}, a wynik finansowy to ${surplus ? "nadwyżka" : "niedobór"} w kwocie ${result}.
+§ 2. ${surplus ? "Nadwyżkę przeznacza się na działalność statutową." : "Niedobór pokrywa się z funduszy własnych."}
+§ 3. Uchwała wchodzi w życie z dniem podjęcia.`,
   },
   hr: {
     title: "Kadry i umowy", lead: "Osoby, rachunki do umów i zestawienie składek oraz podatku.", demoWarn: "To wersja demo. Wpisuj tylko przykładowe dane osobowe.",

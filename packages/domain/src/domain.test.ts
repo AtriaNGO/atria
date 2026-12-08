@@ -295,3 +295,25 @@ describe("delegacje i kilometrówka", () => {
     expect(postDelegation(0)).toEqual([]);
   });
 });
+
+import { balanceSheet, reportIssues, DEFAULT_CHART as CH, postPurchaseInvoice as ppi, postPayment as ppay, closingEntries as ce } from "./index";
+describe("sprawozdanie roczne: bilans", () => {
+  it("bilansuje się przed i po zamknięciu roku", () => {
+    const e = [...ppi(123000), ...ppay(123000), { debit: "130", credit: "740", amount: 500000 }];
+    const before = balanceSheet(e, CH);
+    expect(before.balanced).toBe(true);
+    expect(before.openResult).toBe(500000 - 123000);
+    expect(before.totalAssets).toBe(500000 - 123000);
+    const after = balanceSheet([...e, ...ce(e, CH)], CH);
+    expect(after.balanced).toBe(true);
+    expect(after.openResult).toBe(0);
+    expect(after.passives.find((l) => l.code === "A.I")!.amount).toBe(500000 - 123000);
+  });
+  it("zobowiązanie wobec dostawcy i kontrole kompletności", () => {
+    const sheet = balanceSheet(ppi(1000), CH);
+    expect(sheet.passives.find((l) => l.code === "B.I")!.amount).toBe(1000);
+    const codes = reportIssues({ sheet, closed: false, hasEntries: true, krs: "", notes: "" }).map((x) => x.code);
+    expect(codes).toEqual(["yearOpen", "noKrs", "noNotes"]);
+    expect(reportIssues({ sheet, closed: true, hasEntries: true, krs: "1", notes: "x" })).toEqual([]);
+  });
+});
