@@ -13,7 +13,7 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
   await dialog.getByLabel("Kwota brutto").fill("123,00");
   await dialog.getByRole("button", { name: /^Zaksięguj/ }).click();
   await expect(page.getByText("FV/E2E/1")).toBeVisible();
-  await page.getByRole("row", { name: /FV\/E2E\/1/ }).getByRole("button", { name: "Zapłać" }).click();
+  await page.getByRole("row", { name: /FV\/E2E\/1/ }).getByRole("button", { name: /^Oznacz jako zapłaconą/ }).click();
   await expect(page.getByText("Zapłacona").first()).toBeVisible();
   await page.goto("/#/zois");
   await expect(page.getByText("202").first()).toBeVisible();

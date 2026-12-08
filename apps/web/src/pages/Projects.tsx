@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { budgetReport, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
+import { budgetReport, shiftRange, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
@@ -53,7 +53,9 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
 
 /** Przesunięcie środków między pozycjami z kontrolą dozwolonego zakresu (kwota z umowy ± procent). */
 function ShiftSheet({ project, onClose }: { project: Project; onClose: () => void }) {
-  const { shiftProjectFunds } = useStore();
+  const { shiftProjectFunds, docs } = useStore();
+  const spentOf = (id: string) => docs.filter((d) => d.projectId === project.id && d.lineId === id && isProjectCost(d)).reduce((s, d) => s + d.amount, 0);
+  const lineBy = (id: string) => project.lines.find((l) => l.id === id);
   const [v, setV] = useState({ from: project.lines[0]?.id ?? "", to: project.lines[1]?.id ?? "", amount: "" });
   const [error, setError] = useState<string | null>(null);
   return (
@@ -66,9 +68,12 @@ function ShiftSheet({ project, onClose }: { project: Project; onClose: () => voi
         onClose();
       }}>
         <div className="at-field"><label htmlFor="shf">{t.projects.shiftFrom}</label>
-          <select id="shf" value={v.from} onChange={(e) => setV({ ...v, from: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatMoney(l.plan)})</option>)}</select></div>
+          <select id="shf" value={v.from} onChange={(e) => setV({ ...v, from: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatMoney(l.plan)})</option>)}</select>
+          {lineBy(v.from) && <span className="hint">{t.projects.shiftTake(formatMoney(Math.max(0, lineBy(v.from)!.plan - Math.max(shiftRange(lineBy(v.from)!.base ?? lineBy(v.from)!.plan, project.shiftPercent, project.shiftMode).min, spentOf(v.from)))))}</span>}</div>
         <div className="at-field"><label htmlFor="sht">{t.projects.shiftTo}</label>
-          <select id="sht" value={v.to} onChange={(e) => setV({ ...v, to: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatMoney(l.plan)})</option>)}</select></div>
+          <select id="sht" value={v.to} onChange={(e) => setV({ ...v, to: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id} disabled={l.id === v.from}>{l.name} ({formatMoney(l.plan)})</option>)}</select>
+          {lineBy(v.to) && <span className="hint">{t.projects.shiftAdd(formatMoney(Math.max(0, shiftRange(lineBy(v.to)!.base ?? lineBy(v.to)!.plan, project.shiftPercent, project.shiftMode).max - lineBy(v.to)!.plan)))}</span>}</div>
+        <p className="muted">{t.projects.shiftHelp}</p>
         <Field label={t.projects.shiftAmount} mono inputMode="decimal" value={v.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} error={error} />
         <div className="actions"><Button variant="accent" type="submit">{t.projects.shiftDo}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
       </form>

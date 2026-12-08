@@ -6,7 +6,7 @@ import { useStore } from "../store";
 
 export function DashboardPage() {
   const { docs, projects, org, letters } = useStore();
-  const unpaid = docs.filter((d) => !d.paid);
+  const unpaid = docs.filter((d) => !d.paid && d.kind !== "FS");
   const sum = unpaid.reduce((s, d) => s + d.amount, 0);
   const today = new Date().toISOString().slice(0, 10);
   const items = org ? attentionItems({ docs, projects, letters, fiscalYear: org.fiscalYear, today }) : [];

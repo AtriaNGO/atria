@@ -11,7 +11,7 @@ export const pl = {
     title: "Dokumenty księgowe", lead: "Faktury, wyciągi i zapisy ręczne tej organizacji.", add: "Dodaj dokument",
     emptyTitle: "Nie ma jeszcze dokumentów", emptyText: "Dodaj pierwszy dokument, a zaksięgujemy go za ciebie.",
     cols: { number: "Numer", date: "Data", counterparty: "Kontrahent", amount: "Kwota", status: "Stan" },
-    remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
+    remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Oznacz jako zapłaconą", overdue: (d: string) => `Po terminie od ${d}`, filtered: (n: number) => `Pokazuję tylko faktury do zapłaty: ${n}.`, clearFilter: "Pokaż wszystkie", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
   form: {
     dueDate: "Termin płatności", dueDateHint: "Zostaw puste, jeśli nie znasz terminu.",
@@ -130,8 +130,8 @@ export const pl = {
   },
   projects: {
     warnings: "Do sprawdzenia w projekcie", attention: "Sprawdź", warn: { overGrant: (_n: number, spent: string, grant: string) => `Wydatki (${spent}) są wyższe niż dotacja (${grant}). Nadwyżka będzie kosztem własnym organizacji.`, outsidePeriod: (n: number) => `Dokumentów z datą poza okresem realizacji projektu: ${n}. Takie koszty zwykle nie są kwalifikowalne.`, unassignedLine: (n: number) => `Dokumentów projektu bez pozycji budżetu: ${n}. Przypisz je, żeby trafiły do rozliczenia.` },
-    shiftBtn: "Przesuń środki", shiftTitle: "Przesuń środki między pozycjami", shiftFrom: "Z pozycji", shiftTo: "Do pozycji", shiftAmount: "Kwota", shiftDo: "Przesuń",
-    shiftErr: { same: "Wybierz dwie różne pozycje.", amount: "Wpisz kwotę większą od zera.", source: "Pozycja źródłowa nie może spaść poniżej dozwolonego zakresu ani poniżej już wydanej kwoty.", target: "Pozycja docelowa przekroczyłaby dozwolony zakres przesunięć. Do większej zmiany potrzebny jest aneks." },
+    shiftBtn: "Przesuń środki", shiftTake: (x: string) => `Możesz zabrać z tej pozycji najwyżej ${x}.`, shiftAdd: (x: string) => `Możesz dodać do tej pozycji najwyżej ${x}.`, shiftTitle: "Przesuń środki między pozycjami", shiftFrom: "Z pozycji", shiftTo: "Do pozycji", shiftAmount: "Kwota", shiftDo: "Przesuń",
+    shiftHelp: "Ile wolno przesunąć, wynika z procentu w umowie liczonego od pierwotnej kwoty pozycji. Większa zmiana wymaga aneksu.", shiftErr: { same: "Wybierz dwie różne pozycje.", amount: "Wpisz kwotę większą od zera.", source: "Pozycja źródłowa nie może spaść poniżej dozwolonego zakresu ani poniżej już wydanej kwoty.", target: "Pozycja docelowa przekroczyłaby dozwolony zakres przesunięć. Do większej zmiany potrzebny jest aneks." },
     shiftedBadge: "Po przesunięciu", shiftRangeNote: (min: string, max: string) => `Dozwolony zakres: ${min} – ${max}`,
     edit: "Edytuj projekt", editTitle: "Edytuj projekt", errPct: "Wpisz procent od 0 do 100.", shiftMode: "Rodzaj przesunięć", shiftModeHint: "Jak umowa liczy dozwolone przesunięcia między pozycjami.", modeChange: "Zmiana: pozycja może wzrosnąć lub zmaleć o ten procent", modeIncrease: "Zwiększenie: pozycja może tylko wzrosnąć o ten procent", removeLine: (n: number) => `Usuń pozycję ${n}`,
     removeConfirm: (n: string) => `Usuń projekt „${n}”`, removeBlocked: (n: number) => `Do projektu przypisano ${n} dokumentów. Po usunięciu zostaną bez projektu i pozycji budżetu.`, removeKeep: "Zostaw projekt",

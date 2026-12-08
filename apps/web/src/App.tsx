@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
 import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop, Wallet } from "lucide-react";
@@ -6,29 +6,29 @@ import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
 import { ErrorBoundary, NotFound } from "./ErrorBoundary";
-import { DocumentsPage } from "./pages/Documents";
-import { TrialPage } from "./pages/Trial";
+const DocumentsPage = lazy(() => import("./pages/Documents").then((m) => ({ default: m.DocumentsPage })));
+const TrialPage = lazy(() => import("./pages/Trial").then((m) => ({ default: m.TrialPage })));
 import { DashboardPage } from "./pages/Dashboard";
 import { OnboardingPage } from "./pages/Onboarding";
-import { JournalPage } from "./pages/Journal";
-import { StatementPage } from "./pages/Statement";
-import { ProjectsPage } from "./pages/Projects";
-import { DeadlinesPage } from "./pages/Deadlines";
-import { SettlementsPage } from "./pages/Settlements";
-import { ChartPage } from "./pages/Chart";
-import { DonationsPage } from "./pages/Donations";
-import { UepikEntriesPage } from "./pages/UepikEntries";
-import { UepikStatementPage } from "./pages/UepikStatement";
-import { PeoplePage } from "./pages/People";
-import { LettersPage } from "./pages/Letters";
-import { DocumentCardPage } from "./pages/DocumentCard";
-import { EquipmentPage } from "./pages/Equipment";
-import { TemplatesPage } from "./pages/Templates";
-import { DelegationsPage } from "./pages/Delegations";
-import { AnnualPage } from "./pages/Annual";
-import { ApplicationsPage } from "./pages/Applications";
-import { ResultPage } from "./pages/Result";
-import { SettingsPage } from "./pages/Settings";
+const JournalPage = lazy(() => import("./pages/Journal").then((m) => ({ default: m.JournalPage })));
+const StatementPage = lazy(() => import("./pages/Statement").then((m) => ({ default: m.StatementPage })));
+const ProjectsPage = lazy(() => import("./pages/Projects").then((m) => ({ default: m.ProjectsPage })));
+const DeadlinesPage = lazy(() => import("./pages/Deadlines").then((m) => ({ default: m.DeadlinesPage })));
+const SettlementsPage = lazy(() => import("./pages/Settlements").then((m) => ({ default: m.SettlementsPage })));
+const ChartPage = lazy(() => import("./pages/Chart").then((m) => ({ default: m.ChartPage })));
+const DonationsPage = lazy(() => import("./pages/Donations").then((m) => ({ default: m.DonationsPage })));
+const UepikEntriesPage = lazy(() => import("./pages/UepikEntries").then((m) => ({ default: m.UepikEntriesPage })));
+const UepikStatementPage = lazy(() => import("./pages/UepikStatement").then((m) => ({ default: m.UepikStatementPage })));
+const PeoplePage = lazy(() => import("./pages/People").then((m) => ({ default: m.PeoplePage })));
+const LettersPage = lazy(() => import("./pages/Letters").then((m) => ({ default: m.LettersPage })));
+const DocumentCardPage = lazy(() => import("./pages/DocumentCard").then((m) => ({ default: m.DocumentCardPage })));
+const EquipmentPage = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentPage })));
+const TemplatesPage = lazy(() => import("./pages/Templates").then((m) => ({ default: m.TemplatesPage })));
+const DelegationsPage = lazy(() => import("./pages/Delegations").then((m) => ({ default: m.DelegationsPage })));
+const AnnualPage = lazy(() => import("./pages/Annual").then((m) => ({ default: m.AnnualPage })));
+const ApplicationsPage = lazy(() => import("./pages/Applications").then((m) => ({ default: m.ApplicationsPage })));
+const ResultPage = lazy(() => import("./pages/Result").then((m) => ({ default: m.ResultPage })));
+const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
 
 const groupsFor = (uepik: boolean) => [
   { title: t.nav.groups.start, items: [{ to: "/", label: t.nav.dashboard, icon: LayoutDashboard }, { to: "/terminy", label: t.nav.deadlines, icon: CalendarClock }] },
@@ -103,7 +103,7 @@ function Shell() {
       </nav>
       <main id="tresc" tabIndex={-1} ref={mainRef} inert={open}>
         {loading ? <p role="status">{t.errors.loading}</p> : !org ? <OnboardingPage /> : (
-        <ErrorBoundary resetKey={loc.pathname}><Routes>
+        <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<p role="status">{t.errors.loading}</p>}><Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dokumenty" element={org?.regime === "uepik" ? <UepikEntriesPage /> : <DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
@@ -127,7 +127,7 @@ function Shell() {
           <Route path="/darowizny" element={<DonationsPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
-        </Routes></ErrorBoundary>)}
+        </Routes></Suspense></ErrorBoundary>)}
       </main>
     </>
   );

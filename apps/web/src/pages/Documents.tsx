@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, parseMoney, type Entry } from "@atria/domain";
 import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -126,6 +126,10 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
 export function DocumentsPage() {
   const { docs, loading, pay, unpay, removeDocument, restoreDocument } = useStore();
   const [adding, setAdding] = useState<NewKind | null>(null);
+  const [params, setParams] = useSearchParams();
+  const filter = params.get("filtr");
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const shown = [...docs].reverse().filter((d) => !filter || (!d.paid && d.kind !== "FS" && (filter !== "po-terminie" || (!!d.dueDate && d.dueDate < todayIso))));
   const [toast, setToast] = useState("");
   const [undo, setUndo] = useState<(() => Promise<void>) | null>(null);
   useEffect(() => { if (toast) { const id = setTimeout(() => { setToast(""); setUndo(null); }, 20000); return () => clearTimeout(id); } }, [toast]);
@@ -133,6 +137,7 @@ export function DocumentsPage() {
   return (
     <>
       <PageHead title={t.documents.title} lead={t.documents.lead} actions={docs.length ? add : undefined} />
+      {filter && <p role="status">{t.documents.filtered(shown.length)} <Button variant="line" onClick={() => setParams({})}>{t.documents.clearFilter}</Button></p>}
       {loading ? <p role="status">Ładowanie…</p> : docs.length === 0 ? (
         <EmptyState title={t.documents.emptyTitle} text={t.documents.emptyText} action={add} />
       ) : (
@@ -140,7 +145,7 @@ export function DocumentsPage() {
           <table className="at-table stack"><caption className="sr-only">{t.documents.title}</caption>
             <thead><tr><th>{t.documents.cols.number}</th><th>{t.documents.cols.date}</th><th>{t.documents.cols.counterparty}</th><th className="num">{t.documents.cols.amount}</th><th>{t.documents.cols.status}</th><th><span className="sr-only">{t.docCard.title}</span></th></tr></thead>
             <tbody>
-              {[...docs].reverse().map((d) => (
+              {shown.map((d) => (
                 <tr key={d.id}>
                   <th scope="row" data-label={t.documents.cols.number} className="mono">{d.number}</th>
                   <td data-label={t.documents.cols.date} className="mono">{formatDate(d.date)}</td>
@@ -149,8 +154,8 @@ export function DocumentsPage() {
                   <td data-label={t.documents.cols.status}>
                     {!d.delegation && (d.kind === "PK" || d.kind === "BO" || d.kind === "WB" || d.kind === "RK") ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
                       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                        <Badge tone="warn">{d.kind === "FS" ? t.documents.toReceive : t.documents.unpaid}</Badge>
-                        <Button variant="line" onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
+                        <Badge tone={d.dueDate && d.dueDate < todayIso && d.kind !== "FS" ? "bad" : "warn"}>{d.kind === "FS" ? t.documents.toReceive : d.dueDate && d.dueDate < todayIso ? t.documents.overdue(formatDate(d.dueDate)) : t.documents.unpaid}</Badge>
+                        <Button variant="line" aria-label={`${d.kind === "FS" ? t.documents.receive : t.documents.pay} ${d.number}`} onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
                       </span>
                     )}
                   </td>
