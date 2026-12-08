@@ -44,6 +44,15 @@ export const pl = {
     title: "Ustawienia", lead: "Dane organizacji i zarządzanie nimi.", org: "Organizacja", orgs: "Twoje organizacje", current: "obecna", addOrg: "Dodaj organizację",
     danger: "Usuwanie", deleteText: "Usunięcie organizacji kasuje wszystkie jej dokumenty z tego urządzenia. Nie da się tego cofnąć.", delete: "Usuń organizację",
     deleteConfirm: (n: string) => `Usuń „${n}” na stałe`,
+    backup: {
+      title: "Kopia zapasowa", text: "Dane są tylko na tym urządzeniu. Pobierz plik z kopią i trzymaj go w bezpiecznym miejscu. Plik zawiera dane osobowe, więc nie wysyłaj go przez zwykły e-mail.",
+      download: "Pobierz kopię organizacji", restore: "Wczytaj kopię z pliku", chosen: "Wybrany plik", confirm: "Wczytaj jako nową organizację", cancel: "Nie wczytuj",
+      summary: (p: { name: string; documents: number; projects: number; applications: number; people: number; exportedAt: string }) => `${p.name}: ${p.documents} dokumentów, ${p.projects} projektów, ${p.applications} wniosków, ${p.people} osób. Kopia z ${p.exportedAt.slice(0, 10)}.`,
+      existsNote: "Taka organizacja jest już na tym urządzeniu. Kopia zostanie dodana jako osobna organizacja z dopiskiem „(kopia)”. Nic nie zostanie nadpisane.",
+      newNote: "Kopia zostanie dodana jako nowa organizacja. Nic nie zostanie nadpisane.",
+      done: "Kopia wczytana.",
+      errors: { json: "Ten plik nie jest poprawnym plikiem kopii (nie da się go odczytać).", format: "To nie jest plik kopii z Atrii.", version: "Ta kopia pochodzi z nowszej wersji aplikacji i nie da się jej wczytać.", content: "W pliku brakuje danych albo są niespójne." },
+    },
   },
   dashboard: {
     lead: "Co jest do zrobienia teraz.", thisYear: "Dokumenty w tym roku",

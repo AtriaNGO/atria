@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { AuthService, createDexieRepositories, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
+import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
 import { canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
@@ -25,6 +25,9 @@ interface Store {
   loadSample(regime?: "full" | "uepik"): Promise<void>;
   switchOrg(id: string | null): Promise<void>;
   removeOrg(id: string): Promise<void>;
+  exportBackup(): Promise<Backup>;
+  previewBackup(b: Backup): Promise<BackupSummary>;
+  restoreBackup(b: Backup): Promise<void>;
   updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
   addUepikEntry(i: { number: string; date: string; counterparty: string; description: string; amount: number; uepik: UepikData }): Promise<void>;
@@ -164,6 +167,16 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await r.organizations.remove(id);
       await reloadOrgs();
       if (id === orgId) await switchOrg(null);
+    },
+    async exportBackup() {
+      if (!org) throw new Error("no-org");
+      return exportOrganization(r, org.id);
+    },
+    previewBackup: (b) => summarizeBackup(r, b),
+    async restoreBackup(b) {
+      const created = await importBackup(r, b);
+      await reloadOrgs();
+      await switchOrg(created.id);
     },
     async updateOrg(patch) {
       if (!org) return;

@@ -38,3 +38,4 @@
   backdrop-filter:blur(var(--blur-glass));-webkit-backdrop-filter:blur(var(--blur-glass))}
 .at-stage{position:relative;display:grid;place-items:center;min-height:150px;border-radius:var(--radius-xl);overflow:hidden;
   background:radial-gradient(circle at 18% 85%,var(--glow-cyan) 0,transparent 55%),radial-gradient(circle at 55% 40%,var(--glow-blue) 0,transparent 60%),radial-gradient(circle at 95% 5%,var(--glow-violet) 0,transparent 45%),var(--night)}
+.at-file{position:relative}.at-file:focus-within{outline:2px solid var(--accent);outline-offset:3px}

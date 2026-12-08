@@ -137,3 +137,4 @@ export function createMemoryRepositories(): Repositories {
 }
 
 export { seedDocuments, seedUepikDocuments, SAMPLE_ORG, SAMPLE_UEPIK_ORG } from "./seed";
+export * from "./backup";
