@@ -44,9 +44,9 @@ function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: New
     <Sheet title={t.form.titlePk} titleId="nf" onClose={() => onClose()}>
       <form onSubmit={submit} noValidate>
         <KindSelect kind={kind} onKind={onKind} />
-        <Field label={t.form.numberPk} error={touched ? errors.number : null} value={v.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
+        <Field label={t.form.numberPk} error={errors.number} value={v.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
         <Field label={t.form.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
-        <Field label={t.form.descriptionPk} error={touched ? errors.description : null} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
+        <Field label={t.form.descriptionPk} error={errors.description} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
         {rows.map((r, i) => (
           <fieldset key={i} className="at-group">
             <legend>{t.form.entryN(i + 1)}</legend>

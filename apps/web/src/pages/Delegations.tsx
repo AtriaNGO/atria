@@ -39,13 +39,13 @@ function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => v
       }}>
         <div className="at-field"><label htmlFor="dp">{t.delegations.person}</label>
           <select id="dp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
-        <Field label={t.delegations.purpose} value={v.purpose} error={touched ? err.purpose : null} onChange={(e) => setV({ ...v, purpose: e.target.value })} />
+        <Field label={t.delegations.purpose} value={v.purpose} error={err.purpose} onChange={(e) => setV({ ...v, purpose: e.target.value })} />
         <Field label={t.delegations.start} type="datetime-local" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
         <Field label={t.delegations.end} type="datetime-local" value={v.end} error={touched || v.end <= v.start ? err.end : null} onChange={(e) => setV({ ...v, end: e.target.value })} />
         <div className="at-field"><label htmlFor="dv">{t.delegations.vehicle}</label>
           <select id="dv" value={v.vehicle} onChange={(e) => setV({ ...v, vehicle: e.target.value as "" | Vehicle })}>
             <option value="">{t.delegations.noVehicle}</option>{(Object.keys(t.delegations.vehicles) as Vehicle[]).map((k) => <option key={k} value={k}>{t.delegations.vehicles[k]}</option>)}</select></div>
-        {v.vehicle && <Field label={t.delegations.km} mono inputMode="decimal" value={v.km} error={touched ? err.km : null} onChange={(e) => setV({ ...v, km: e.target.value })} />}
+        {v.vehicle && <Field label={t.delegations.km} mono inputMode="decimal" value={v.km} error={err.km} onChange={(e) => setV({ ...v, km: e.target.value })} />}
         <Button variant="line" aria-expanded={more} onClick={() => setMore(!more)}>{t.delegations.more}</Button>
         {more && <div style={{ marginTop: 16 }}>{num("b", t.delegations.breakfast)}{num("l", t.delegations.lunch)}{num("d", t.delegations.dinner)}{money("tickets", t.delegations.tickets)}{money("lodging", t.delegations.lodging)}{money("other", t.delegations.other)}</div>}
         <Card>

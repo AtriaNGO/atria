@@ -13,7 +13,7 @@ function NewLetter({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState(today());
   const [numberEdit, setNumberEdit] = useState<string | null>(null);
   const [v, setV] = useState({ party: "", subject: "", replyDue: "", note: "" });
-  const [touched, setTouched] = useState(false);
+  const [, setTouched] = useState(false);
   const number = numberEdit ?? nextLetterNumber(dir, date, letters);
   const err = {
     number: !number.trim() ? t.form.errRequired : letters.some((l) => l.number === number.trim()) ? t.letters.errNumberUsed : null,
@@ -34,9 +34,9 @@ function NewLetter({ onClose }: { onClose: () => void }) {
           ))}
         </fieldset>
         <Field label={t.letters.date} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNumberEdit(null); }} />
-        <Field label={t.letters.number} hint={t.letters.numberHint} mono value={number} error={touched ? err.number : null} onChange={(e) => setNumberEdit(e.target.value)} />
-        <Field label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={touched ? err.party : null} onChange={(e) => setV({ ...v, party: e.target.value })} />
-        <Field label={t.letters.subject} autoComplete="off" value={v.subject} error={touched ? err.subject : null} onChange={(e) => setV({ ...v, subject: e.target.value })} />
+        <Field label={t.letters.number} hint={t.letters.numberHint} mono value={number} error={err.number} onChange={(e) => setNumberEdit(e.target.value)} />
+        <Field label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={err.party} onChange={(e) => setV({ ...v, party: e.target.value })} />
+        <Field label={t.letters.subject} autoComplete="off" value={v.subject} error={err.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />
         {dir === "in" && <Field label={t.letters.replyDue} hint={t.letters.replyDueHint} type="date" value={v.replyDue} onChange={(e) => setV({ ...v, replyDue: e.target.value })} />}
         <div className="actions"><Button variant="accent" type="submit">{t.letters.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
       </form>

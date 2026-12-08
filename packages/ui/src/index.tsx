@@ -22,14 +22,25 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 }
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; hint?: string; error?: string | null; mono?: boolean }
-export function Field({ label, hint, error, mono, id, ...p }: FieldProps) {
+export function Field({ label, hint, error: rawError, mono, id, onBlur, ...p }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
+  const [seen, setSeen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // Błąd pokazujemy po opuszczeniu pola albo po próbie zapisu formularza (zasada 5.2), nie w trakcie pierwszego wpisywania.
+  useEffect(() => {
+    const form = box.current?.closest("form");
+    if (!form) return;
+    const on = () => setSeen(true);
+    form.addEventListener("submit", on, true);
+    return () => form.removeEventListener("submit", on, true);
+  }, []);
+  const error = seen ? rawError : null;
   return (
-    <div className="at-field" data-invalid={error ? "true" : undefined}>
+    <div className="at-field" data-invalid={error ? "true" : undefined} ref={box}>
       <label htmlFor={fid}>{label}</label>
       {hint && <span className="hint" id={`${fid}-h`}>{hint}</span>}
-      <input id={fid} className={mono ? "mono" : undefined} aria-invalid={!!error} aria-describedby={[hint ? `${fid}-h` : "", error ? `${fid}-e` : ""].join(" ").trim() || undefined} {...p} />
+      <input id={fid} className={mono ? "mono" : undefined} aria-invalid={!!error} aria-describedby={[hint ? `${fid}-h` : "", error ? `${fid}-e` : ""].join(" ").trim() || undefined} onBlur={(e) => { setSeen(true); onBlur?.(e); }} {...p} />
       {error && <span className="err" role="alert" id={`${fid}-e`}>{error}</span>}
     </div>
   );

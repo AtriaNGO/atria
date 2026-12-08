@@ -11,7 +11,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function AddIndicator({ project, onClose }: { project: Project; onClose: () => void }) {
   const { updateProject } = useStore();
   const [v, setV] = useState({ name: "", target: "", threshold: "80" });
-  const [touched, setTouched] = useState(false);
+  const [, setTouched] = useState(false);
   const target = Number(v.target.replace(",", "."));
   const err = { name: v.name.trim() ? null : t.form.errRequired, target: target > 0 ? null : t.extras.errTarget };
   return (
@@ -22,8 +22,8 @@ function AddIndicator({ project, onClose }: { project: Project; onClose: () => v
         await updateProject(project.id, { indicators: [...(project.indicators ?? []), { id: crypto.randomUUID(), name: v.name.trim(), target, achieved: 0, threshold: Number(v.threshold) || 80 }] });
         onClose();
       }}>
-        <Field label={t.extras.indName} value={v.name} error={touched ? err.name : null} onChange={(e) => setV({ ...v, name: e.target.value })} />
-        <Field label={t.extras.target} mono inputMode="decimal" value={v.target} error={touched ? err.target : null} onChange={(e) => setV({ ...v, target: e.target.value })} />
+        <Field label={t.extras.indName} value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+        <Field label={t.extras.target} mono inputMode="decimal" value={v.target} error={err.target} onChange={(e) => setV({ ...v, target: e.target.value })} />
         <Field label={t.extras.threshold} hint={t.extras.thresholdHint} mono inputMode="numeric" value={v.threshold} onChange={(e) => setV({ ...v, threshold: e.target.value })} />
         <div className="actions"><Button variant="accent" type="submit">{t.extras.saveIndicator}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
       </form>
@@ -34,7 +34,7 @@ function AddIndicator({ project, onClose }: { project: Project; onClose: () => v
 function AddContribution({ project, onClose }: { project: Project; onClose: () => void }) {
   const { updateProject } = useStore();
   const [v, setV] = useState({ kind: "financial" as ContributionKind, description: "", amount: "", date: today() });
-  const [touched, setTouched] = useState(false);
+  const [, setTouched] = useState(false);
   const amount = parseMoney(v.amount) ?? 0;
   const err = { description: v.description.trim() ? null : t.form.errRequired, amount: amount > 0 ? null : t.form.errAmount };
   return (
@@ -47,8 +47,8 @@ function AddContribution({ project, onClose }: { project: Project; onClose: () =
       }}>
         <div className="at-field"><label htmlFor="ck">{t.extras.cKind}</label>
           <select id="ck" value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as ContributionKind })}>{KINDS.map((k) => <option key={k} value={k}>{t.extras.kinds[k]}</option>)}</select></div>
-        <Field label={t.extras.cDesc} value={v.description} error={touched ? err.description : null} onChange={(e) => setV({ ...v, description: e.target.value })} />
-        <Field label={t.extras.cAmount} mono inputMode="decimal" value={v.amount} error={touched ? err.amount : null} onChange={(e) => setV({ ...v, amount: e.target.value })} />
+        <Field label={t.extras.cDesc} value={v.description} error={err.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
+        <Field label={t.extras.cAmount} mono inputMode="decimal" value={v.amount} error={err.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} />
         <Field label={t.extras.cDate} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
         <div className="actions"><Button variant="accent" type="submit">{t.extras.saveContribution}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
       </form>

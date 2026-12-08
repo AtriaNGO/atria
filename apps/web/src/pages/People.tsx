@@ -10,7 +10,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function NewPerson({ onClose }: { onClose: () => void }) {
   const { addPerson } = useStore();
   const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", guardian: "", zus: "full" as ZusMode });
-  const [touched, setTouched] = useState(false);
+  const [, setTouched] = useState(false);
   const birth = birthDateFromPesel(v.pesel.trim());
   const isMinor = !!birth && ageOn(birth, today()) < 18;
   const err = { guardian: !isMinor || v.guardian.trim() ? null : t.hr.errGuardian, firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
@@ -23,10 +23,10 @@ function NewPerson({ onClose }: { onClose: () => void }) {
         onClose();
       }}>
         <p role="note" className="muted">{t.hr.demoWarn}</p>
-        <Field label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
-        <Field label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
-        <Field label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
-        {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={touched ? err.guardian : null} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
+        <Field label={t.hr.firstName} autoComplete="off" value={v.firstName} error={err.firstName} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
+        <Field label={t.hr.lastName} autoComplete="off" value={v.lastName} error={err.lastName} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
+        <Field label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={err.pesel} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
+        {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={err.guardian} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
         <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
           <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
             {(Object.keys(t.hr.zusOptions) as ZusMode[]).map((k) => <option key={k} value={k}>{t.hr.zusOptions[k]}</option>)}
@@ -64,9 +64,9 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
           <select id="bp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
         <div className="at-field"><label htmlFor="bt">{t.hr.type}</label>
           <select id="bt" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ContractType })}>{(Object.keys(t.hr.types) as ContractType[]).map((k) => <option key={k} value={k}>{t.hr.types[k]}</option>)}</select></div>
-        <Field label={t.hr.number} value={v.number} error={touched ? err.number : null} onChange={(e) => setV({ ...v, number: e.target.value })} />
+        <Field label={t.hr.number} value={v.number} error={err.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
         <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value, number: nextBillNumber(e.target.value, docs.filter((d) => d.kind === "UZ").map((d) => d.number)) })} />
-        <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={touched ? err.gross : null} onChange={(e) => setV({ ...v, gross: e.target.value })} />
+        <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={err.gross} onChange={(e) => setV({ ...v, gross: e.target.value })} />
         {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={touched || hours > 0 ? err.hours : null} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
         {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
         {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
