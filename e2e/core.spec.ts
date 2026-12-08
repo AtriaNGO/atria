@@ -45,3 +45,24 @@ test("nieistniejąca strona pokazuje komunikat z powrotem na pulpit", async ({ p
   await page.goto("/#/nie-ma-takiej");
   await expect(page.getByRole("heading", { name: "Nie ma takiej strony" })).toBeVisible();
 });
+
+test("zamknięcie roku: podgląd, zamknięcie i ponowne otwarcie", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/wynik");
+  await expect(page.getByRole("heading", { name: "Wynik i zamknięcie roku" })).toBeVisible();
+  await page.getByRole("button", { name: "Zamknij rok" }).click();
+  await expect(page.getByText("Rok jest zamknięty")).toBeVisible();
+  await page.getByRole("button", { name: "Otwórz rok ponownie" }).click();
+  await expect(page.getByRole("button", { name: "Zamknij rok" })).toBeVisible();
+});
+
+test("kopia zapasowa: pobranie i wczytanie jako nowa organizacja", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await page.goto("/#/ustawienia");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Pobierz kopię organizacji" }).click()]);
+  const path = await download.path();
+  await page.locator('input[type="file"]').setInputFiles(path);
+  await expect(page.getByText(/dokumentów, .* projektów/)).toBeVisible();
+  await page.getByRole("button", { name: "Wczytaj jako nową organizację" }).click();
+  await expect(page.getByText("Kopia wczytana.")).toBeVisible();
+});
