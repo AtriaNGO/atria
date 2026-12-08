@@ -1,15 +1,31 @@
 import { Link } from "react-router-dom";
-import { Card, PageHead } from "@atria/ui";
+import { attentionItems } from "@atria/domain";
+import { Badge, Card, PageHead } from "@atria/ui";
 import { formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 export function DashboardPage() {
-  const { docs } = useStore();
+  const { docs, projects, org } = useStore();
   const unpaid = docs.filter((d) => !d.paid);
   const sum = unpaid.reduce((s, d) => s + d.amount, 0);
+  const today = new Date().toISOString().slice(0, 10);
+  const items = org ? attentionItems({ docs, projects, fiscalYear: org.fiscalYear, today }) : [];
   return (
     <>
       <PageHead title={t.nav.dashboard} lead={t.dashboard.lead} />
+      <Card>
+        <h2>{t.dashboard.todoTitle}</h2>
+        {items.length === 0 ? <p>{t.dashboard.todoEmpty}</p> : (
+          <ul className="plain">
+            {items.map((a, i) => (
+              <li key={`${a.code}-${i}`}>
+                <Badge tone={a.severity}>{a.severity === "bad" ? "Pilne" : a.severity === "warn" ? "Sprawdź" : "Info"}</Badge>{" "}
+                {t.dashboard.attention[a.code](a.params)} <Link to={a.to}>{t.dashboard.open}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
       <div className="cards">
         <Card><div>{t.documents.unpaid}</div><div className="stat">{formatMoney(sum)}</div><p><Link to="/dokumenty">{t.dashboard.waiting(unpaid.length)}</Link></p></Card>
         <Card><div>{t.dashboard.thisYear}</div><div className="stat">{docs.length}</div></Card>

@@ -162,3 +162,19 @@ describe("terminy i rozrachunki", () => {
     expect(r).toEqual([{ counterparty: "A", receivable: 0, payable: 150 }, { counterparty: "C", receivable: 30, payable: 0 }]);
   });
 });
+
+import { attentionItems, type Document, type Project } from "./index";
+describe("do sprawdzenia", () => {
+  const doc = (o: Partial<Document>): Document => ({ id: "x", organizationId: "o", kind: "FZ", number: "1/01/2026", date: "2026-01-10", counterparty: "A", description: "", amount: 100, paid: true, entries: [], ...o });
+  const proj: Project = { id: "p", organizationId: "o", name: "Warsztaty", funder: "F", grant: 1000, start: "2026-01-01", end: "2026-12-31", shiftPercent: 10, shiftMode: "change", lines: [{ id: "l", name: "Sala", plan: 500 }] };
+  it("wykrywa niezgodną sumę pozycji, dokument projektu bez pozycji i przekroczenie", () => {
+    const r = attentionItems({ docs: [doc({ projectId: "p" }), doc({ id: "y", number: "2/01/2026", projectId: "p", lineId: "l", amount: 900 })], projects: [proj], fiscalYear: 2026, today: "2026-06-01" });
+    const codes = r.map((x) => x.code);
+    expect(codes).toEqual(expect.arrayContaining(["projectGrantMismatch", "projectDocNoLine", "projectOverLimit"]));
+    expect(r[0].severity).toBe("bad");
+  });
+  it("zaległy termin i brak uwag dla poprawnych danych", () => {
+    expect(attentionItems({ docs: [], projects: [], fiscalYear: 2025, today: "2026-04-01" }).some((x) => x.code === "overdueDeadline")).toBe(true);
+    expect(attentionItems({ docs: [doc({})], projects: [], fiscalYear: 2026, today: "2026-06-01" })).toEqual([]);
+  });
+});

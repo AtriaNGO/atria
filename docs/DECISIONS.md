@@ -55,7 +55,7 @@ Marka: `brand/BRAND.md`. Kod: małe formularze, UX uporządkowany, tokeny zamias
 
 ## Postęp (8 grudnia 2026)
 - M0 plaster, M1 silnik ksiąg, M2 organizacje i onboarding: zrobione i zacommitowane.
-- UI: wynik i zamknięcie roku (podgląd PK, cofnięcie), pulpit, terminy, dokumenty (faktura kosztowa), wyciąg (14 operacji), dziennik, rozrachunki, ZOiS, plan kont, projekty (budżet), darowizny, ustawienia, panel dostępności.
+- UI: pulpit „do zrobienia teraz” (10 kontroli w domain/checks.ts), wynik i zamknięcie roku (podgląd PK, cofnięcie), pulpit, terminy, dokumenty (faktura kosztowa), wyciąg (14 operacji), dziennik, rozrachunki, ZOiS, plan kont, projekty (budżet), darowizny, ustawienia, panel dostępności.
 - Przeglądy agentów (marka, a11y, księgowa): poprawki naniesione. Otwarte uwagi księgowe „do potwierdzenia”: zwrot dotacji, rozliczanie dotacji w czasie, układ RZiS wg załącznika 6, progi 1 500/3 500 zł.
 - Dług UX: formularz projektu ma ponad 7 pól (do podziału na kroki); toast i komunikaty ładowania do dopracowania.
 - Brak: formularze UZ/FS/RK/PK/BO, wnioski, wkład własny, kadry, delegacje, wyposażenie, pisma, edytor, sprawozdanie roczne, UEPiK (M6), tools/parity, Playwright, logo SVG, CI deploy.
