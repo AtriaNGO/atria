@@ -5,13 +5,13 @@ import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
-type NewKind = "FZ" | "FS" | "PK";
+type NewKind = "FZ" | "FS" | "PK" | "BO";
 
 function KindSelect({ kind, onKind }: { kind: NewKind; onKind: (k: NewKind) => void }) {
   return (
     <div className="at-field"><label htmlFor="kind">{t.form.kind}</label>
       <select id="kind" value={kind} onChange={(e) => onKind(e.target.value as NewKind)}>
-        <option value="FZ">{t.form.kinds.FZ}</option><option value="FS">{t.form.kinds.FS}</option><option value="PK">{t.form.kinds.PK}</option>
+        <option value="FZ">{t.form.kinds.FZ}</option><option value="FS">{t.form.kinds.FS}</option><option value="PK">{t.form.kinds.PK}</option><option value="BO">{t.form.kinds.BO}</option>
       </select></div>
   );
 }
@@ -30,7 +30,7 @@ function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: New
     e.preventDefault();
     if (!valid) { setTouched(true); return; }
     const entries: Entry[] = parsed.map((r) => ({ debit: r.debit, credit: r.credit, amount: r.value! }));
-    await addManual({ number: v.number.trim(), date: v.date, description: v.description.trim(), entries });
+    await addManual({ number: v.number.trim(), date: v.date, description: v.description.trim(), entries, kind: kind === "BO" ? "BO" : "PK" });
     onClose(true);
   }
   const accounts = (id: string, label: string, value: string, on: (x: string) => void) => (
@@ -147,7 +147,7 @@ export function DocumentsPage() {
                   <td data-label={t.documents.cols.counterparty}>{d.counterparty}</td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(d.amount)}</td>
                   <td data-label={t.documents.cols.status}>
-                    {d.kind === "PK" ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
+                    {d.kind === "PK" || d.kind === "BO" || d.kind === "WB" || d.kind === "RK" ? <Badge tone="info">{t.documents.manual}</Badge> : d.paid ? <Badge tone="ok">{d.kind === "FS" ? t.documents.received : t.documents.paid}</Badge> : (
                       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                         <Badge tone="warn">{d.kind === "FS" ? t.documents.toReceive : t.documents.unpaid}</Badge>
                         <Button variant="line" onClick={async () => { await pay(d.id); setUndo(() => async () => { await unpay(d.id); }); setToast(d.kind === "FS" ? t.toast.received : t.toast.paid); }}>{d.kind === "FS" ? t.documents.receive : t.documents.pay}</Button>
@@ -162,8 +162,8 @@ export function DocumentsPage() {
           </table>
         </div>
       )}
-      {adding && adding !== "PK" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
-      {adding === "PK" && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
+      {adding && adding !== "PK" && adding !== "BO" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
+      {(adding === "PK" || adding === "BO") && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
       <div className="toast" role="status" hidden={!toast}>{toast}{undo && <> <Button variant="line" onClick={async () => { await undo(); setUndo(null); setToast(""); }}>{t.toast.undo}</Button></>}</div>
     </>
   );

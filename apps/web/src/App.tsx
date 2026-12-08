@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useFocusTrap } from "@atria/ui";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop, Wallet } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -41,6 +41,7 @@ const groupsFor = (uepik: boolean) => [
   ] : [
     { to: "/dokumenty", label: t.nav.documents, icon: FileText },
     { to: "/wyciag", label: t.nav.statement, icon: Landmark },
+    { to: "/kasa", label: t.nav.cash, icon: Wallet },
     { to: "/dziennik", label: t.nav.journal, icon: BookOpen },
     { to: "/rozrachunki", label: t.nav.settlements, icon: Users },
     { to: "/zois", label: t.nav.trial, icon: Scale },
@@ -106,6 +107,7 @@ function Shell() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/dokumenty" element={org?.regime === "uepik" ? <UepikEntriesPage /> : <DocumentsPage />} />
           <Route path="/wyciag" element={<StatementPage />} />
+          <Route path="/kasa" element={<StatementPage cash />} />
           <Route path="/dziennik" element={<JournalPage />} />
           <Route path="/delegacje" element={<DelegationsPage />} />
           <Route path="/dokumenty/:id/opis" element={<DocumentCardPage />} />

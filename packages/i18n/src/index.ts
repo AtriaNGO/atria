@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów", equipment: "Wyposażenie",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", cash: "Raport kasowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów", equipment: "Wyposażenie",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -15,7 +15,7 @@ export const pl = {
   },
   form: {
     dueDate: "Termin płatności", dueDateHint: "Zostaw puste, jeśli nie znasz terminu.",
-    kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)" },
+    kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)", BO: "Bilans otwarcia (stany kont na 1 stycznia)" },
     titleFs: "Nowa faktura sprzedaży", saveFs: "Zaksięguj fakturę sprzedaży", titlePk: "Nowy zapis ręczny", savePk: "Zaksięguj zapis",
     numberPk: "Numer zapisu", descriptionPk: "Opis zapisu", entryN: (n: number) => `Księgowanie ${n}`, debitAccount: "Konto Wn (obciążane)", creditAccount: "Konto Ma (uznawane)",
     chooseAccount: "Wybierz konto", addEntry: "Dodaj kolejne księgowanie", removeEntry: "Usuń to księgowanie",
@@ -119,6 +119,7 @@ export const pl = {
     waiting: (n: number) => (n === 1 ? "1 faktura czeka na zapłatę" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? `${n} faktury czekają na zapłatę` : `${n} faktur czeka na zapłatę`),
   },
   journal: { title: "Dziennik", lead: "Wszystkie zapisy w kolejności dat.", debit: "Wn", credit: "Ma" },
+  cashReport: { title: "Raport kasowy", lead: "Dodaj operacje z kasy. Dla każdej od razu widzisz, jak zostanie zaksięgowana.", save: "Zaksięguj raport kasowy" },
   statement: {
     title: "Wyciąg bankowy", lead: "Dodaj operacje z wyciągu. Dla każdej od razu widzisz, jak zostanie zaksięgowana.", operation: "Operacja", noEntry: "Wpisz kwotę, żeby zobaczyć księgowanie.",
     addRow: "Dodaj operację", remove: "Usuń operację", save: "Zaksięguj wyciąg",

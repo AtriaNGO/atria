@@ -5,10 +5,13 @@ import { formatMoney, t } from "@atria/i18n";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 
-const KINDS = Object.keys(t.statement.kinds) as OperationKind[];
+const ALL_KINDS = Object.keys(t.statement.kinds) as OperationKind[];
+const CASH_HIDDEN: OperationKind[] = ["doKasy", "doBanku", "oplata", "odsetki"];
 interface Row { kind: OperationKind; amount: string }
 
-export function StatementPage() {
+export function StatementPage({ cash = false }: { cash?: boolean }) {
+  const KINDS = cash ? ALL_KINDS.filter((k) => !CASH_HIDDEN.includes(k)) : ALL_KINDS;
+  const txt = cash ? t.cashReport : t.statement;
   const { addStatement } = useStore();
   const nav = useNavigate();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -21,7 +24,7 @@ export function StatementPage() {
 
   return (
     <>
-      <PageHead title={t.statement.title} lead={t.statement.lead} />
+      <PageHead title={txt.title} lead={txt.lead} />
       <Card>
         <Field label={t.documents.cols.number} value={number} onChange={(e) => setNumber(e.target.value)} error={touched && !number.trim() ? t.form.errRequired : null} />
         <Field label={t.form.date} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -37,13 +40,13 @@ export function StatementPage() {
           </div>
           <Field label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => set(i, { amount: e.target.value })}
             error={touched && !(parseMoney(r.amount) && parseMoney(r.amount)! > 0) ? t.form.errAmount : null} />
-          <p className="hint">{postOperation(ops[i]).map((e) => `Wn ${e.debit} / Ma ${e.credit}: ${formatMoney(e.amount)}`).join("; ") || t.statement.noEntry}</p>
+          <p className="hint">{postOperation(ops[i], cash).map((e) => `Wn ${e.debit} / Ma ${e.credit}: ${formatMoney(e.amount)}`).join("; ") || t.statement.noEntry}</p>
           {rows.length > 1 && <Button variant="line" onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t.statement.remove}</Button>}
         </Card>
       ))}
       <div className="actions">
         <Button variant="line" onClick={() => setRows([...rows, { kind: "oplata", amount: "" }])}>{t.statement.addRow}</Button>
-        <Button variant="accent" onClick={async () => { if (!valid) return setTouched(true); await addStatement({ date, number: number.trim(), ops }); nav("/dziennik"); }}>{t.statement.save}</Button>
+        <Button variant="accent" onClick={async () => { if (!valid) return setTouched(true); await addStatement({ date, number: number.trim(), ops, cash }); nav("/dziennik"); }}>{txt.save}</Button>
       </div>
     </>
   );

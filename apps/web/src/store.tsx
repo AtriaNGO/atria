@@ -39,7 +39,7 @@ interface Store {
   updateOrg(patch: Partial<Organization>): Promise<void>;
   addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; dueDate?: string; projectId?: string; lineId?: string }): Promise<void>;
   addUepikEntry(i: { number: string; date: string; counterparty: string; description: string; amount: number; uepik: UepikData }): Promise<void>;
-  addManual(i: { number: string; date: string; description: string; entries: Entry[] }): Promise<void>;
+  addManual(i: { number: string; date: string; description: string; entries: Entry[]; kind?: "PK" | "BO" }): Promise<void>;
   pay(id: string): Promise<void>;
   /** Cofa oznaczenie zapłaty (zostaje samo księgowanie faktury). */
   unpay(id: string): Promise<void>;
@@ -47,7 +47,7 @@ interface Store {
   restoreDocument(d: Document): Promise<void>;
   closeYear(entries: Document["entries"]): Promise<void>;
   reopenYear(): Promise<void>;
-  addStatement(i: { date: string; number: string; ops: Operation[] }): Promise<void>;
+  addStatement(i: { date: string; number: string; ops: Operation[]; cash?: boolean }): Promise<void>;
 }
 const Ctx = createContext<Store | null>(null);
 export const useStore = () => {
@@ -242,10 +242,10 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async addStatement(i) {
       if (!org) return;
-      const entries = i.ops.flatMap((o) => postOperation(o));
+      const entries = i.ops.flatMap((o) => postOperation(o, i.cash));
       await r.documents.save({
-        id: crypto.randomUUID(), organizationId: org.id, kind: "WB", number: i.number, date: i.date, counterparty: "Bank",
-        description: `Wyciąg: ${i.ops.length} operacji`, amount: entries.reduce((x, e) => x + e.amount, 0), paid: true, entries,
+        id: crypto.randomUUID(), organizationId: org.id, kind: i.cash ? "RK" : "WB", number: i.number, date: i.date, counterparty: i.cash ? "Kasa" : "Bank",
+        description: `${i.cash ? "Raport kasowy" : "Wyciąg"}: ${i.ops.length} operacji`, amount: entries.reduce((x, e) => x + e.amount, 0), paid: true, entries,
       });
       await reloadDocs(org.id);
     },
@@ -273,7 +273,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     async addManual(i) {
       if (!org) return;
       await r.documents.save({
-        id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number: i.number, date: i.date, counterparty: "",
+        id: crypto.randomUUID(), organizationId: org.id, kind: i.kind ?? "PK", number: i.number, date: i.date, counterparty: "",
         description: i.description, amount: i.entries.reduce((x, e) => x + e.amount, 0), paid: true, entries: i.entries,
       });
       await reloadDocs(org.id);
