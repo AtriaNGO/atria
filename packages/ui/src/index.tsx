@@ -22,6 +22,23 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`at-card ${className}`.trim()}>{children}</div>;
 }
 
+/** Numer nadawany automatycznie. Zmiana ręczna jest świadoma (przycisk), z możliwością powrotu do numeru automatycznego. */
+export function NumberField({ label, auto, value, onChange, error, texts }: { label: string; auto: string; value: string | null; onChange: (v: string | null) => void; error?: string | null; texts: { auto: string; change: string; back: string } }) {
+  const id = useId();
+  const editing = value !== null;
+  return (
+    <div className="at-field numfield" data-invalid={error ? "true" : undefined}>
+      <label htmlFor={id}>{label}</label>
+      <span className="hint" id={`${id}-h`}>{editing ? "" : texts.auto}</span>
+      <div className="numrow">
+        <input id={id} className="mono" readOnly={!editing} value={editing ? value : auto} aria-describedby={`${id}-h`} onChange={(e) => onChange(e.target.value)} />
+        <button type="button" className="at-btn at-btn-line" onClick={() => onChange(editing ? null : auto)}>{editing ? texts.back : texts.change}</button>
+      </div>
+      {error && <span className="err" role="alert">{error}</span>}
+    </div>
+  );
+}
+
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> { label: string; hint?: string; error?: string | null; mono?: boolean; /** Pokaż błąd od razu (formularze bez <form>, np. kroki onboardingu po próbie przejścia dalej). */ forceShow?: boolean }
 export function Field({ label, hint, error: rawError, mono, id, onBlur, forceShow, ...p }: FieldProps) {
   const auto = useId();
@@ -87,7 +104,7 @@ let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard:
 export function setSheetTexts(t: SheetTexts) { sheetTexts = t; }
 
 /** Modalna nakładka: portal do body, reszta aplikacji jest inert. Zamknięcie tłem lub Escape przy wpisanych danych pyta o odrzucenie. */
-export function Sheet({ title, titleId, onClose, children }: { title?: string; titleId: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ title, titleId, onClose, children, variant = "modal" }: { title?: string; titleId: string; onClose: () => void; children: React.ReactNode; variant?: "modal" | "side" }) {
   const ref = useRef<HTMLDivElement>(null);
   const dirty = useRef(false);
   const [asking, setAsking] = useState(false);
@@ -102,7 +119,7 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
   return createPortal(
     <>
       <div className="scrim" onClick={requestClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }} onSubmitCapture={() => { setTimeout(() => ref.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 60); }}>
+      <div className={variant === "modal" ? "sheet sheet-modal" : "sheet"} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }} onSubmitCapture={() => { setTimeout(() => ref.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 60); }}>
         <button type="button" className="sheet-close" aria-label={sheetTexts.close} onClick={requestClose}><X aria-hidden /></button>
         {title && <h2 id={titleId}>{title}</h2>}
         {asking && (
@@ -118,5 +135,50 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
       </div>
     </>,
     document.body,
+  );
+}
+
+export interface WizardStep { title: string; content: ReactNode; /** Czy krok jest poprawnie wypełniony (Dalej działa dopiero wtedy). */ valid: boolean }
+export interface WizardTexts { step: (i: number, n: number) => string; next: string; back: string; summary: string; summaryLead: string; saving: string }
+
+/** Okno na środku ekranu z krokami (po 3-4 pola), podsumowaniem na końcu i zapisem po potwierdzeniu. */
+export function Wizard({ title, titleId, steps, summary, saveLabel, onSave, onClose, onInvalid, texts }: {
+  title: string; titleId: string; steps: WizardStep[]; summary: { label: string; value: string }[]; saveLabel: string;
+  onSave: () => void | Promise<void>; onClose: () => void; onInvalid?: () => void; texts: WizardTexts;
+}) {
+  const [i, setI] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const n = steps.length + 1; // ostatni krok to podsumowanie
+  const last = i === steps.length;
+  const heading = last ? texts.summary : steps[i]!.title;
+  const focusFirst = (sel: string) => setTimeout(() => body.current?.querySelector<HTMLElement>(sel)?.focus(), 60);
+  const go = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (last) { setBusy(true); try { await onSave(); } finally { setBusy(false); } return; }
+    if (!steps[i]!.valid) { onInvalid?.(); focusFirst("[aria-invalid=true]"); return; }
+    setI(i + 1); focusFirst("input:not([type=hidden]),select,textarea");
+  };
+  return (
+    <Sheet title={title} titleId={titleId} onClose={onClose}>
+      <form onSubmit={go} noValidate>
+        <div className="wiz-head">
+          <p className="wiz-step" aria-live="polite"><span>{texts.step(i + 1, n)}</span> · <strong>{heading}</strong></p>
+          <div className="wiz-progress" role="progressbar" aria-valuemin={1} aria-valuemax={n} aria-valuenow={i + 1} aria-label={texts.step(i + 1, n)}><i style={{ width: `${((i + 1) / n) * 100}%` }} /></div>
+        </div>
+        <div className="wiz-body" ref={body}>
+          {last ? (
+            <>
+              <p className="hint">{texts.summaryLead}</p>
+              <dl className="wiz-sum">{summary.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value || "—"}</dd></div>)}</dl>
+            </>
+          ) : steps[i]!.content}
+        </div>
+        <div className="actions wiz-actions">
+          {i > 0 && <Button variant="line" onClick={() => setI(i - 1)}>{texts.back}</Button>}
+          <Button variant="accent" type="submit" disabled={busy}>{busy ? texts.saving : last ? saveLabel : texts.next}</Button>
+        </div>
+      </form>
+    </Sheet>
   );
 }

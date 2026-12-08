@@ -1,40 +1,73 @@
-import { useState } from "react";
-import { fillTemplate, nextLetterNumber, TEMPLATE_IDS, toWordHtml, unfilledMarkers, type TemplateId } from "@atria/domain";
-import { Badge, Button, Card, Field, PageHead } from "@atria/ui";
-import { t } from "@atria/i18n";
+import { useState, type ComponentType } from "react";
+import { ClipboardList, FilePlus, BadgeCheck, Mail, PenLine, Scale, StickyNote } from "lucide-react";
+import { fillTemplate, nextDraftNumber, nextLetterNumber, TEMPLATE_IDS, toWordHtml, unfilledMarkers, type TemplateId } from "@atria/domain";
+import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 const today = () => new Date().toISOString().slice(0, 10);
-const VAR_KEYS = ["miejscowosc", "data", "adresat", "temat", "osoba", "numer", "podpis"] as const;
+const VAR_KEYS = ["miejscowosc", "data", "adresat", "temat", "osoba", "podpis"] as const;
+const ICONS: Record<TemplateId, ComponentType<{ "aria-hidden"?: boolean }>> = {
+  blank: FilePlus, letter: Mail, statement: PenLine, certificate: BadgeCheck, note: StickyNote, protocol: ClipboardList, resolution: Scale,
+};
+const NUMBERED: TemplateId[] = ["letter", "resolution"];
 
 export function TemplatesPage() {
-  const { org, letters, addLetter } = useStore();
+  const { org, letters, addLetter, drafts, saveDraft, removeDraft, updateOrg } = useStore();
   const [id, setId] = useState<TemplateId>("letter");
   const [vars, setVars] = useState<Record<string, string>>({ data: today() });
   const [edited, setEdited] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [manualNo, setManualNo] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | undefined>();
+  const [draftName, setDraftName] = useState("");
+  const [head, setHead] = useState<{ header: string; footer: string } | null>(null);
+  const [msg, setMsg] = useState("");
   if (!org) return null;
-  const base = { organizacja: org.name, nip: org.nip, krs: org.krs, ...vars };
+  const date = vars.data || today();
+  const autoNo = nextDraftNumber(id, date, drafts.filter((d) => d.id !== draftId), letters);
+  const number = manualNo ?? autoNo;
+  const base = { organizacja: org.name, nip: org.nip, krs: org.krs, numer: number, ...vars };
   const generated = fillTemplate(t.templates.bodies[id], base);
   const text = edited ?? generated;
   const missing = unfilledMarkers(text);
   const name = t.templates.names[id];
+  const header = head?.header ?? org.letterhead ?? "";
+  const footer = head?.footer ?? org.letterFooter ?? "";
+  const full = [header, text, footer].filter((x) => x.trim()).join("\n\n");
+  const pick = (k: TemplateId) => { setId(k); setEdited(null); setManualNo(null); setDraftId(undefined); setDraftName(""); setMsg(""); };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([toWordHtml(name, text)], { type: "application/msword" }));
+    const url = URL.createObjectURL(new Blob([toWordHtml(name, full)], { type: "application/msword" }));
     const a = document.createElement("a");
     a.href = url; a.download = `${name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, "-")}.doc`;
     a.click(); URL.revokeObjectURL(url);
   };
+  const save = async () => {
+    const sid = await saveDraft({ id: draftId, template: id, name: draftName.trim() || `${name}, ${formatDate(date)}`, date, number, vars, body: text });
+    setDraftId(sid); setMsg(t.templates.draftSaved);
+  };
+  const open = (d: (typeof drafts)[number]) => {
+    setId(d.template as TemplateId); setVars(d.vars); setEdited(d.body); setManualNo(d.number); setDraftId(d.id); setDraftName(d.name); setMsg("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const sorted = [...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return (
     <>
       <PageHead title={t.templates.title} lead={t.templates.lead} />
       <div className="no-print">
+        <section aria-labelledby="tpl-h">
+          <h2 id="tpl-h" className="h-sec">{t.templates.pick}</h2>
+          <div className="tiles">
+            {TEMPLATE_IDS.map((k) => { const Icon = ICONS[k]; return (
+              <button key={k} type="button" className="tile" aria-pressed={k === id} onClick={() => pick(k)}>
+                <Icon aria-hidden /><strong>{t.templates.names[k]}</strong><span>{t.templates.descs[k]}</span>
+              </button>
+            ); })}
+          </div>
+        </section>
+        <div style={{ height: 16 }} />
         <Card>
-          <div className="at-field"><label htmlFor="tpl">{t.templates.pick}</label>
-            <select id="tpl" value={id} onChange={(e) => { setId(e.target.value as TemplateId); setEdited(null); setDone(false); }}>
-              {TEMPLATE_IDS.map((k) => <option key={k} value={k}>{t.templates.names[k]}</option>)}
-            </select></div>
           <fieldset className="at-group"><legend>{t.templates.fill}</legend>
+            {NUMBERED.includes(id) && <NumberField label={id === "letter" ? t.templates.numberLetter : t.templates.numberResolution} auto={autoNo} value={manualNo} onChange={(v) => { setManualNo(v); setEdited(null); }} texts={t.numbers} />}
             {VAR_KEYS.map((k) => <Field key={k} label={t.templates.vars[k]} type={k === "data" ? "date" : "text"} autoComplete="off" value={vars[k] ?? ""} onChange={(e) => { setVars({ ...vars, [k]: e.target.value }); setEdited(null); }} />)}
           </fieldset>
         </Card>
@@ -44,22 +77,52 @@ export function TemplatesPage() {
             <span className="hint">{t.templates.textHint}</span>
             <textarea id="tpl-text" rows={16} value={text} onChange={(e) => setEdited(e.target.value)} /></div>
           <p role="status">{missing.length ? <Badge tone="warn">{t.templates.unfilled(missing.map((m) => `{{${m}}}`).join(", "))}</Badge> : <Badge tone="ok">{t.templates.allFilled}</Badge>}</p>
+          <Field label={t.templates.draftName} hint={t.templates.draftNameHint} autoComplete="off" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
           <div className="actions">
-            <Button variant="accent" onClick={() => window.print()}>{t.templates.print}</Button>
-            <Button variant="line" onClick={download}>{t.templates.word}</Button>
+            <Button variant="accent" onClick={save}>{t.templates.saveDraft}</Button>
+            <Button variant="line" onClick={() => window.print()}>{t.templates.print}</Button>
             <details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>
-            <Button variant="line" onClick={async () => {
-              const date = vars.data || today();
-              await addLetter({ direction: "out", number: nextLetterNumber("out", date, letters), date, party: vars.adresat?.split("\n")[0] || "—", subject: vars.temat || name, replied: false });
-              setDone(true);
-            }}>{t.templates.register}</Button>
-            {edited !== null && <Button variant="line" onClick={() => setEdited(null)}>{t.templates.reset}</Button>}
+              <Button variant="line" onClick={download}>{t.templates.word}</Button>
+              <Button variant="line" onClick={async () => {
+                await addLetter({ direction: "out", number: id === "letter" ? number : nextLetterNumber("out", date, letters), date, party: vars.adresat?.split("\n")[0] || "—", subject: vars.temat || name, replied: false });
+                setMsg(t.templates.registered);
+              }}>{t.templates.register}</Button>
+              {edited !== null && <Button variant="line" onClick={() => setEdited(null)}>{t.templates.reset}</Button>}
             </details>
           </div>
-          {done && <p role="status">{t.templates.registered}</p>}
+          <p role="status">{msg}</p>
         </Card>
+        <div style={{ height: 16 }} />
+        <details className="card-details">
+          <summary><strong>{t.templates.letterhead}</strong><span className="hint">{t.templates.letterheadLead}</span></summary>
+          <Card>
+            <div className="at-field"><label htmlFor="lh">{t.templates.header}</label><span className="hint">{t.templates.headerHint}</span>
+              <textarea id="lh" rows={3} value={header} onChange={(e) => setHead({ header: e.target.value, footer })} /></div>
+            <div className="at-field"><label htmlFor="lf">{t.templates.footer}</label>
+              <textarea id="lf" rows={2} value={footer} onChange={(e) => setHead({ header, footer: e.target.value })} /></div>
+            <div className="actions"><Button variant="line" onClick={async () => { await updateOrg({ letterhead: header, letterFooter: footer }); setHead(null); setMsg(t.templates.letterheadSaved); }}>{t.templates.letterheadSave}</Button></div>
+          </Card>
+        </details>
+        <div style={{ height: 24 }} />
+        <section aria-labelledby="dr-h">
+          <h2 id="dr-h" className="h-sec">{t.templates.drafts}</h2>
+          {sorted.length === 0 ? <EmptyState title={t.templates.drafts} text={t.templates.draftsEmpty} /> : (
+            <ul className="draft-list">
+              {sorted.map((d) => (
+                <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
+                  <div><strong>{d.name}</strong>
+                    <span className="hint">{t.templates.names[d.template as TemplateId] ?? d.template} · <span className="mono">{d.number}</span> · {t.templates.draftUpdated} {formatDate(d.updatedAt.slice(0, 10))}</span></div>
+                  <div className="row-actions">
+                    <Button variant="line" aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{t.templates.draftOpen}</Button>
+                    <Button variant="line" aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}>{t.templates.draftRemove}</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
-      <pre className="resolution print-only">{text}</pre>
+      <pre className="resolution print-only">{full}</pre>
     </>
   );
 }

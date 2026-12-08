@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { t } from "@atria/i18n";
 import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
-import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
+import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type DocDraft, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   undo: { text: string; run: () => Promise<void> } | null;
@@ -16,6 +16,9 @@ interface Store {
   people: Person[];
   letters: Letter[];
   equipment: Equipment[];
+  drafts: DocDraft[];
+  saveDraft(d: Omit<DocDraft, "id" | "organizationId" | "updatedAt"> & { id?: string }): Promise<string>;
+  removeDraft(id: string): Promise<void>;
   addEquipment(e: Omit<Equipment, "id" | "organizationId">): Promise<void>;
   writeOffEquipment(id: string, date: string | undefined): Promise<void>;
   removeEquipment(id: string): Promise<void>;
@@ -72,6 +75,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const [undo, setUndo] = useState<{ text: string; run: () => Promise<void> } | null>(null);
   const [letters, setLetters] = useState<Letter[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
+  const [drafts, setDrafts] = useState<DocDraft[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reloadOrgs = useCallback(async () => setOrgs(await r.organizations.list()), [r]);
@@ -82,6 +86,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     setPeople(id ? await r.people.list(id) : []);
     setLetters(id ? await r.letters.list(id) : []);
     setEquipment(id ? await r.equipment.list(id) : []);
+    setDrafts(id ? await r.drafts.list(id) : []);
   }, [r]);
 
   useEffect(() => {
@@ -102,12 +107,27 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     for (const x of b.people) await r.people.save(x);
     for (const x of b.letters) await r.letters.save(x);
     for (const x of b.equipment) await r.equipment.save(x);
+    for (const x of b.drafts) await r.drafts.save(x);
   };
   const value: Store = {
     undo,
     clearUndo: () => setUndo(null),
     pushUndo: (text, run) => setUndo({ text, run }),
-    loading, orgs, org, docs, projects, applications, people, letters, equipment,
+    loading, orgs, org, docs, projects, applications, people, letters, equipment, drafts,
+    async saveDraft(d) {
+      if (!org) return "";
+      const id = d.id ?? crypto.randomUUID();
+      await r.drafts.save({ ...d, id, organizationId: org.id, updatedAt: new Date().toISOString() });
+      await reloadDocs(org.id);
+      return id;
+    },
+    async removeDraft(id) {
+      if (!org) return;
+      const gone = drafts.find((x) => x.id === id);
+      await r.drafts.remove(org.id, id);
+      await reloadDocs(org.id);
+      if (gone) setUndo({ text: t.toast.removedItem(gone.name), run: async () => { await r.drafts.save(gone); await reloadDocs(org.id); } });
+    },
     async addEquipment(e) {
       if (!org) return;
       await r.equipment.save({ ...e, id: crypto.randomUUID(), organizationId: org.id });

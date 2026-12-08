@@ -4,6 +4,7 @@ import { budgetReport, shiftRange, isProjectCost, parseMoney, projectWarnings, t
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { AppWizard } from "../Wizard";
 import { ProjectExtras } from "./ProjectExtras";
 
 const TONE: Record<LineState, "ok" | "warn" | "bad" | "info"> = { ok: "ok", afterShift: "info", withinShift: "warn", overLimit: "bad" };
@@ -23,33 +24,50 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
   const pctNum = Number(v.pct.replace(",", "."));
   const err = { pct: Number.isFinite(pctNum) && pctNum >= 0 && pctNum <= 100 ? null : t.projects.errPct, name: v.name.trim() ? null : t.form.errRequired, grant: grant > 0 ? null : t.form.errAmount, end: v.end && v.start && v.end < v.start ? t.projects.errDates : null };
   const ok = !err.name && !err.grant && !err.end && !err.pct && clean.length > 0;
+  const save = async () => {
+    if (!ok) return setTouched(true);
+    const data = { name: v.name.trim(), funder: v.funder.trim(), grant, start: v.start, end: v.end, shiftPercent: pctNum, shiftMode: v.mode, lines: clean };
+    if (project) await updateProject(project.id, data); else await addProject(data);
+    onClose();
+  };
   return (
-    <Sheet title={project ? t.projects.editTitle : t.projects.new} titleId="np" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => { e.preventDefault(); if (!ok) return setTouched(true); const data = { name: v.name.trim(), funder: v.funder.trim(), grant, start: v.start, end: v.end, shiftPercent: pctNum, shiftMode: v.mode, lines: clean }; if (project) await updateProject(project.id, data); else await addProject(data); onClose(); }}>
-        <Field required label={t.projects.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={err.name} />
-        <Field label={t.projects.funder} value={v.funder} onChange={(e) => setV({ ...v, funder: e.target.value })} />
-        <Field required label={t.projects.grant} mono inputMode="decimal" value={v.grant} onChange={(e) => setV({ ...v, grant: e.target.value })} error={err.grant} />
-        <details className="more-fields" open={!!project || !!err.end || !!err.pct || undefined}><summary>{t.form.more}</summary>
-        <Field label={t.projects.start} type="date" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
-        <Field label={t.projects.end} type="date" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} error={err.end} />
-        <Field label={t.projects.shift} hint={t.projects.shiftHint} mono inputMode="numeric" value={v.pct} onChange={(e) => setV({ ...v, pct: e.target.value })} error={err.pct} />
-        <div className="at-field"><label htmlFor="pm">{t.projects.shiftMode}</label><span className="hint">{t.projects.shiftModeHint}</span>
-          <select id="pm" value={v.mode} onChange={(e) => setV({ ...v, mode: e.target.value as "change" | "increase" })}><option value="change">{t.projects.modeChange}</option><option value="increase">{t.projects.modeIncrease}</option></select></div>
-        </details>
-        <h3 style={{ margin: "16px 0 8px" }}>{t.projects.budget}</h3>
-        {lines.map((l, i) => (
-          <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 130px", gap: 8 }}>
-            <Field required label={`${t.projects.lineName} ${i + 1}`} value={l.name} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-            <Field required label={t.projects.plan} mono inputMode="decimal" value={l.plan} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, plan: e.target.value } : x)))} />
-          </div>
-        ))}
-        {lines.length > 1 && lines.map((l, i) => !used(l.id) && <Button key={i} variant="line" onClick={() => setLines(lines.filter((_, j) => j !== i))}>{t.projects.removeLine(i + 1)}</Button>)}
-        <Button variant="line" onClick={() => setLines([...lines, { name: "", plan: "" }])}>{t.projects.addLine}</Button>
-        {sum !== grant && grant > 0 && sum > 0 && <p role="status" style={{ color: "var(--warn)" }}>{t.projects.sumWarn(formatMoney(sum), formatMoney(grant))}</p>}
-        {touched && clean.length === 0 && <p style={{ color: "var(--bad)" }}>{t.projects.errLines}</p>}
-        <div className="actions"><Button variant="accent" type="submit">{t.projects.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={project ? t.projects.editTitle : t.projects.new} titleId="np" onClose={onClose} saveLabel={t.projects.save} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.projects.name, value: v.name.trim() }, { label: t.projects.funder, value: v.funder.trim() }, { label: t.projects.grant, value: grant ? formatMoney(grant) : "" },
+        { label: t.projects.start, value: v.start ? formatDate(v.start) : "" }, { label: t.projects.end, value: v.end ? formatDate(v.end) : "" },
+        { label: t.projects.shift, value: `${v.pct}% (${v.mode === "change" ? t.projects.modeChange : t.projects.modeIncrease})` },
+        ...clean.map((l, i) => ({ label: `${t.projects.lineName} ${i + 1}`, value: `${l.name}: ${formatMoney(l.plan)}` })),
+        ...(sum !== grant && grant > 0 && sum > 0 ? [{ label: t.common.check, value: t.projects.sumWarn(formatMoney(sum), formatMoney(grant)) }] : []),
+      ]}
+      steps={[
+        { title: t.projects.stepBasics, valid: !err.name && !err.grant, content: (
+          <>
+            <Field required label={t.projects.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} error={touched ? err.name : null} />
+            <Field label={t.projects.funder} value={v.funder} onChange={(e) => setV({ ...v, funder: e.target.value })} />
+            <Field required label={t.projects.grant} mono inputMode="decimal" value={v.grant} onChange={(e) => setV({ ...v, grant: e.target.value })} error={touched ? err.grant : null} />
+          </>) },
+        { title: t.projects.stepRules, valid: !err.end && !err.pct, content: (
+          <>
+            <Field label={t.projects.start} type="date" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
+            <Field label={t.projects.end} type="date" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} error={err.end} />
+            <Field label={t.projects.shift} hint={t.projects.shiftHint} mono inputMode="numeric" value={v.pct} onChange={(e) => setV({ ...v, pct: e.target.value })} error={err.pct} />
+            <div className="at-field"><label htmlFor="pm">{t.projects.shiftMode}</label><span className="hint">{t.projects.shiftModeHint}</span>
+              <select id="pm" value={v.mode} onChange={(e) => setV({ ...v, mode: e.target.value as "change" | "increase" })}><option value="change">{t.projects.modeChange}</option><option value="increase">{t.projects.modeIncrease}</option></select></div>
+          </>) },
+        { title: t.projects.budget, valid: clean.length > 0, content: (
+          <>
+            {lines.map((l, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 130px", gap: 8 }}>
+                <Field required label={`${t.projects.lineName} ${i + 1}`} value={l.name} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                <Field required label={t.projects.plan} mono inputMode="decimal" value={l.plan} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, plan: e.target.value } : x)))} />
+              </div>
+            ))}
+            {lines.length > 1 && lines.map((l, i) => !used(l.id) && <Button key={i} variant="line" onClick={() => setLines(lines.filter((_, j) => j !== i))}>{t.projects.removeLine(i + 1)}</Button>)}
+            <Button variant="line" onClick={() => setLines([...lines, { name: "", plan: "" }])}>{t.projects.addLine}</Button>
+            {sum !== grant && grant > 0 && sum > 0 && <p role="status" style={{ color: "var(--warn)" }}>{t.projects.sumWarn(formatMoney(sum), formatMoney(grant))}</p>}
+            {touched && clean.length === 0 && <p style={{ color: "var(--bad)" }}>{t.projects.errLines}</p>}
+          </>) },
+      ]} />
   );
 }
 

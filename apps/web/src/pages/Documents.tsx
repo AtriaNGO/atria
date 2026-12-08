@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { DEFAULT_CHART, parseMoney, type Entry } from "@atria/domain";
-import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
+import { Badge, Button, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -17,20 +18,22 @@ function KindSelect({ kind, onKind }: { kind: NewKind; onKind: (k: NewKind) => v
 }
 
 function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: NewKind) => void; onClose: (saved?: boolean) => void }) {
-  const { addManual } = useStore();
+  const { addManual, docs } = useStore();
+  const [manual, setManual] = useState<string | null>(null);
   const [v, setV] = useState({ number: "", date: new Date().toISOString().slice(0, 10), description: "" });
   const [rows, setRows] = useState([{ debit: "", credit: "", amount: "" }]);
   const [touched, setTouched] = useState(false);
   const parsed = rows.map((r) => ({ ...r, value: parseMoney(r.amount) }));
   const rowOk = (r: (typeof parsed)[number]) => r.debit && r.credit && r.debit !== r.credit && r.value && r.value > 0;
-  const errors = { number: v.number.trim() ? null : t.form.errRequired, description: v.description.trim() ? null : t.form.errRequired };
+  const autoNo = nextNumber("monthly", kind === "BO" ? "BO" : "PK", v.date, docs);
+  const numberValue = (manual ?? autoNo).trim();
+  const errors = { number: numberValue ? null : t.form.errRequired, description: v.description.trim() ? null : t.form.errRequired };
   const valid = !errors.number && !errors.description && parsed.every(rowOk);
   const setRow = (i: number, patch: Partial<(typeof rows)[number]>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function submit() {
     if (!valid) { setTouched(true); return; }
     const entries: Entry[] = parsed.map((r) => ({ debit: r.debit, credit: r.credit, amount: r.value! }));
-    await addManual({ number: v.number.trim(), date: v.date, description: v.description.trim(), entries, kind: kind === "BO" ? "BO" : "PK" });
+    await addManual({ number: numberValue, date: v.date, description: v.description.trim(), entries, kind: kind === "BO" ? "BO" : "PK" });
     onClose(true);
   }
   const accounts = (id: string, label: string, value: string, on: (x: string) => void) => (
@@ -40,45 +43,51 @@ function ManualEntry({ kind, onKind, onClose }: { kind: NewKind; onKind: (k: New
         {DEFAULT_CHART.map((a) => <option key={a.number} value={a.number}>{a.number} {a.name}</option>)}
       </select></div>
   );
+  const rowLine = (r: (typeof parsed)[number]) => `Wn ${r.debit || "?"} / Ma ${r.credit || "?"}: ${r.value ? formatMoney(r.value) : "?"}`;
   return (
-    <Sheet title={t.form.titlePk} titleId="nf" onClose={() => onClose()}>
-      <form onSubmit={submit} noValidate>
-        <KindSelect kind={kind} onKind={onKind} />
-        <Field required label={t.form.numberPk} error={errors.number} value={v.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
-        <Field label={t.form.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
-        <Field required label={t.form.descriptionPk} error={errors.description} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
-        {rows.map((r, i) => (
-          <fieldset key={i} className="at-group">
-            <legend>{t.form.entryN(i + 1)}</legend>
-            {accounts(`d${i}`, t.form.debitAccount, r.debit, (x) => setRow(i, { debit: x }))}
-            {accounts(`c${i}`, t.form.creditAccount, r.credit, (x) => setRow(i, { credit: x }))}
-            <Field required label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })}
-              error={touched && !rowOk(parsed[i]) ? t.form.errEntry : null} />
-            {rows.length > 1 && <Button variant="line" onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t.form.removeEntry}</Button>}
-          </fieldset>
-        ))}
-        <Button variant="line" onClick={() => setRows([...rows, { debit: "", credit: "", amount: "" }])}>{t.form.addEntry}</Button>
-        <div className="actions">
-          <Button variant="accent" type="submit">{t.form.savePk}</Button>
-          <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>
-        </div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.form.titlePk} titleId="nf" onClose={() => onClose()} saveLabel={t.form.savePk} onSave={() => submit()} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.form.kind, value: t.form.kinds[kind] }, { label: t.form.numberPk, value: numberValue }, { label: t.form.date, value: formatDate(v.date) },
+        { label: t.form.descriptionPk, value: v.description.trim() }, ...parsed.map((r, i) => ({ label: t.form.entryN(i + 1), value: rowLine(r) })),
+      ]}
+      steps={[
+        { title: t.form.stepBasics, valid: !errors.number && !errors.description, content: (
+          <>
+            <KindSelect kind={kind} onKind={onKind} />
+            <NumberField label={t.form.numberPk} auto={autoNo} value={manual} onChange={setManual} error={touched ? errors.number : null} texts={t.numbers} />
+            <Field label={t.form.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+            <Field required label={t.form.descriptionPk} error={touched ? errors.description : null} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
+          </>) },
+        { title: t.form.stepEntries, valid: parsed.every(rowOk), content: (
+          <>
+            {rows.map((r, i) => (
+              <fieldset key={i} className="at-group">
+                <legend>{t.form.entryN(i + 1)}</legend>
+                {accounts(`d${i}`, t.form.debitAccount, r.debit, (x) => setRow(i, { debit: x }))}
+                {accounts(`c${i}`, t.form.creditAccount, r.credit, (x) => setRow(i, { credit: x }))}
+                <Field required label={t.form.amount} mono inputMode="decimal" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })}
+                  error={touched && !rowOk(parsed[i]!) ? t.form.errEntry : null} />
+                {rows.length > 1 && <Button variant="line" onClick={() => setRows(rows.filter((_, j) => j !== i))}>{t.form.removeEntry}</Button>}
+              </fieldset>
+            ))}
+            <Button variant="line" onClick={() => setRows([...rows, { debit: "", credit: "", amount: "" }])}>{t.form.addEntry}</Button>
+          </>) },
+      ]} />
   );
 }
 
 function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: NewKind) => void; onClose: (saved?: boolean) => void }) {
-  const { addInvoice, projects } = useStore();
-  const [more, setMore] = useState(false);
+  const { addInvoice, projects, docs } = useStore();
+  const [manualNo, setManualNo] = useState<string | null>(null);
   const [pid, setPid] = useState("");
   const [lid, setLid] = useState("");
   const [v, setV] = useState({ counterparty: "", number: "", date: new Date().toISOString().slice(0, 10), amount: "", dueDate: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const first = useRef<HTMLDivElement>(null);
   const amount = parseMoney(v.amount);
+  const autoFs = nextNumber("monthly", "FS", v.date, docs);
   const errors = {
     counterparty: v.counterparty.trim() ? null : t.form.errRequired,
-    number: v.number.trim() ? null : t.form.errRequired,
+    number: (kind === "FS" ? (manualNo ?? autoFs) : v.number).trim() ? null : t.form.errRequired,
     amount: amount && amount > 0 ? null : t.form.errAmount,
   };
   const valid = !errors.counterparty && !errors.number && !errors.amount;
@@ -86,40 +95,46 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
   const bind = (k: keyof typeof v) => ({
     value: v[k], onChange: (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value }), onBlur: () => setTouched({ ...touched, [k]: true }),
   });
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function submit() {
     if (!valid) { setTouched({ counterparty: true, number: true, amount: true }); return; }
-    await addInvoice({ kind, counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, dueDate: v.dueDate || undefined, projectId: pid, lineId: lid });
+    await addInvoice({ kind, counterparty: v.counterparty.trim(), number: (kind === "FS" ? (manualNo ?? autoFs) : v.number).trim(), date: v.date, amount: amount!, dueDate: v.dueDate || undefined, projectId: pid, lineId: lid });
     onClose(true);
   }
-  return (
-    <Sheet title={kind === "FS" ? t.form.titleFs : t.form.title} titleId="nf" onClose={() => onClose()}>
-      <form onSubmit={submit} noValidate>
+  const project = projects.find((p) => p.id === pid);
+  const lineName = project?.lines.find((l) => l.id === lid)?.name;
+  const numberOut = (kind === "FS" ? (manualNo ?? autoFs) : v.number).trim();
+  const steps = [
+    { title: t.form.stepParties, valid: !errors.counterparty && !errors.number, content: (
+      <>
         <KindSelect kind={kind} onKind={onKind} />
-        <div ref={first}><Field required label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} /></div>
-        <Field required label={t.form.number} error={show("number")} {...bind("number")} />
+        <Field required label={t.form.counterparty} error={show("counterparty")} autoComplete="organization" {...bind("counterparty")} />
+        {kind === "FS"
+          ? <NumberField label={t.form.number} auto={autoFs} value={manualNo} onChange={setManualNo} error={show("number")} texts={t.numbers} />
+          : <Field required label={t.form.numberVendor} hint={t.form.numberVendorHint} error={show("number")} {...bind("number")} />}
+      </>) },
+    { title: t.form.stepAmount, valid: !errors.amount, content: (
+      <>
         <Field label={t.form.date} type="date" {...bind("date")} />
         <Field required label={t.form.amount} hint={t.form.amountHint} error={show("amount")} mono inputMode="decimal" {...bind("amount")} />
         {kind === "FZ" && <Field label={t.form.dueDate} hint={t.form.dueDateHint} type="date" {...bind("dueDate")} />}
-        {projects.length > 0 && (
-          <>
-            <Button variant="line" aria-expanded={more} onClick={() => setMore(!more)}>{t.form.more}</Button>
-            {more && (
-              <div style={{ marginTop: 16 }}>
-                <div className="at-field"><label htmlFor="pr">{t.form.project}</label>
-                  <select id="pr" value={pid} onChange={(e) => { setPid(e.target.value); setLid(""); }}><option value="">{t.form.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-                {pid && <div className="at-field"><label htmlFor="ln">{t.form.line}</label>
-                  <select id="ln" value={lid} onChange={(e) => setLid(e.target.value)}><option value="">{t.form.none}</option>{projects.find((p) => p.id === pid)?.lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>}
-              </div>
-            )}
-          </>
-        )}
-        <div className="actions">
-          <Button variant="accent" type="submit">{kind === "FS" ? t.form.saveFs : t.form.save}</Button>
-          <Button variant="line" onClick={() => onClose()}>{t.form.cancel}</Button>
-        </div>
-      </form>
-    </Sheet>
+      </>) },
+    ...(projects.length > 0 ? [{ title: t.form.stepProject, valid: true, content: (
+      <>
+        <div className="at-field"><label htmlFor="pr">{t.form.project}</label>
+          <select id="pr" value={pid} onChange={(e) => { setPid(e.target.value); setLid(""); }}><option value="">{t.form.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        {pid && <div className="at-field"><label htmlFor="ln">{t.form.line}</label>
+          <select id="ln" value={lid} onChange={(e) => setLid(e.target.value)}><option value="">{t.form.none}</option>{project?.lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>}
+      </>) }] : []),
+  ];
+  return (
+    <AppWizard title={kind === "FS" ? t.form.titleFs : t.form.title} titleId="nf" onClose={() => onClose()} saveLabel={kind === "FS" ? t.form.saveFs : t.form.save} onSave={() => submit()}
+      onInvalid={() => setTouched({ counterparty: true, number: true, amount: true })} steps={steps}
+      summary={[
+        { label: t.form.kind, value: t.form.kinds[kind] }, { label: t.form.counterparty, value: v.counterparty.trim() }, { label: t.form.number, value: numberOut },
+        { label: t.form.date, value: formatDate(v.date) }, { label: t.form.amount, value: amount ? formatMoney(amount) : "" },
+        ...(kind === "FZ" ? [{ label: t.form.dueDate, value: v.dueDate ? formatDate(v.dueDate) : "" }] : []),
+        ...(projects.length > 0 ? [{ label: t.form.project, value: project?.name ?? t.form.none }, ...(pid ? [{ label: t.form.line, value: lineName ?? t.form.none }] : [])] : []),
+      ]} />
   );
 }
 

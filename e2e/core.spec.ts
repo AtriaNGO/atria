@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const next = async (d: import("@playwright/test").Locator, n = 1) => { for (let i = 0; i < n; i++) await d.getByRole("button", { name: "Dalej" }).click(); };
+
 test.beforeEach(async ({ page }) => { await page.goto("/"); await page.evaluate(() => { localStorage.clear(); indexedDB.databases().then((d) => d.forEach((x) => x.name && indexedDB.deleteDatabase(x.name))); }); await page.goto("/"); });
 
 test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda", async ({ page }) => {
@@ -10,7 +12,9 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Kontrahent").fill("Dostawca E2E");
   await dialog.getByLabel("Numer faktury").fill("FV/E2E/1");
+  await next(dialog);
   await dialog.getByLabel("Kwota brutto").fill("123,00");
+  await next(dialog, 2);
   await dialog.getByRole("button", { name: /^Zaksięguj/ }).click();
   await expect(page.getByText("FV/E2E/1")).toBeVisible();
   await page.getByRole("row", { name: /FV\/E2E\/1/ }).getByRole("button", { name: /^Oznacz jako zapłaconą/ }).click();
@@ -24,7 +28,7 @@ test("przykładowa fundacja: dodaj fakturę, zapłać, sprawdź obroty i salda",
 test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", async ({ page }) => {
   await page.getByRole("button", { name: /Otwórz przykład: uproszczona ewidencja/ }).click();
   await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0); // od 900 px menu jest stałe
   await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Dziennik/ })).toHaveCount(0);
 });
@@ -81,14 +85,17 @@ test("kadry: rachunek do umowy trafia do dokumentów księgowych", async ({ page
   await person.getByLabel("Imię").fill("Anna");
   await person.getByLabel("Nazwisko").fill("Testowa");
   await person.getByLabel("PESEL").fill("44051401359");
+  await next(person, 2);
   await person.getByRole("button", { name: "Zapisz osobę" }).click();
   await expect(person).toBeHidden();
   await page.getByRole("button", { name: "Nowy rachunek" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Rodzaj umowy").selectOption({ label: "Umowa o dzieło" });
-  await dialog.getByLabel(/Kwota brutto/).fill("1000,00");
-  await expect(dialog.getByText("Do wypłaty")).toBeVisible();
   const number = await dialog.getByLabel("Numer").inputValue();
+  await next(dialog);
+  await dialog.getByLabel(/Kwota brutto/).fill("1000,00");
+  await expect(dialog.getByText("Do wypłaty").first()).toBeVisible();
+  await next(dialog);
   await dialog.getByRole("button", { name: /^Zaksięguj|^Zapisz/ }).click();
   await expect(dialog).toBeHidden();
   await page.goto("/#/dokumenty");
@@ -102,11 +109,13 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   const form = page.getByRole("dialog");
   await form.getByLabel("Nazwa projektu").fill("Projekt E2E");
   await form.getByLabel("Kwota dotacji").fill("2000,00");
+  await next(form, 2);
   await form.getByLabel("Pozycja 1").fill("Materiały");
   await form.getByLabel("Plan").first().fill("1000,00");
   await form.getByRole("button", { name: "Dodaj pozycję" }).click();
   await form.getByLabel("Pozycja 2").fill("Usługi");
   await form.getByLabel("Plan").nth(1).fill("1000,00");
+  await next(form);
   await form.getByRole("button", { name: "Zapisz projekt" }).click();
   await expect(form).toBeHidden();
   const card = page.getByRole("region", { name: "Projekt E2E" });
@@ -130,6 +139,7 @@ test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
   await d.getByLabel(/Imię/).fill("Jan");
   await d.getByLabel(/Nazwisko/).fill("Cofnij");
   await d.getByLabel(/PESEL/).fill("44051401359");
+  await next(d, 2);
   await d.getByRole("button", { name: "Zapisz osobę" }).click();
   await page.getByRole("listitem").filter({ hasText: "Jan Cofnij" }).getByText("Więcej", { exact: true }).click();
   await page.getByRole("button", { name: /^Usuń: Jan Cofnij/ }).click();
@@ -168,7 +178,7 @@ test("migracja: baza w wersji 1 przechodzi do bieżącej bez utraty dokumentów"
       req.onsuccess = () => { const out = { version: db.version, stores, docs: req.result }; db.close(); res(out); };
     };
   }));
-  expect(info.version).toBe(70);
+  expect(info.version).toBe(80);
   expect(info.docs).toBe(1);
   for (const s of ["organizations", "projects", "applications", "people", "letters", "equipment"]) expect(info.stores).toContain(s);
 });
@@ -180,8 +190,10 @@ test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
   const form = page.getByRole("dialog");
   await form.getByLabel(/Nazwa projektu/).fill("Projekt do usunięcia");
   await form.getByLabel(/Kwota dotacji/).fill("500,00");
+  await next(form, 2);
   await form.getByLabel("Pozycja 1").fill("Wszystko");
   await form.getByLabel("Plan").first().fill("500,00");
+  await next(form);
   await form.getByRole("button", { name: "Zapisz projekt" }).click();
   await expect(form).toBeHidden();
   const card = page.locator("section", { hasText: "Projekt do usunięcia" });

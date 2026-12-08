@@ -1,6 +1,6 @@
 import {
   calcDelegation, calcPayroll, postContract, postDelegation, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, postSplitPurchase, RATES_2026,
-  type Application, type Document, type Equipment, type Letter, type Organization, type Person, type Project,
+  type Application, type DocDraft, type Document, type Equipment, type Letter, type Organization, type Person, type Project,
 } from "@atria/domain";
 
 export function seedDocuments(org: string): Document[] {
@@ -37,7 +37,7 @@ export const SAMPLE_UEPIK_ORG: Organization = {
 
 /** Komplet danych demo (wszystkie moduły). Wyłącznie fikcyjne dane; PESEL-e testowe z poprawną sumą kontrolną. */
 export interface SeedBundle {
-  documents: Document[]; projects: Project[]; applications: Application[]; people: Person[]; letters: Letter[]; equipment: Equipment[];
+  documents: Document[]; projects: Project[]; applications: Application[]; people: Person[]; letters: Letter[]; equipment: Equipment[]; drafts: DocDraft[];
 }
 
 export function seedBundle(org: string, idp = "demo"): SeedBundle {
@@ -98,7 +98,15 @@ export function seedBundle(org: string, idp = "demo"): SeedBundle {
     doc({ id: "wb3", kind: "WB", number: "WB/03/2026", date: "2026-05-31", counterparty: "Bank", description: "Opłata za prowadzenie rachunku", amount: 2500, entries: postOperation({ kind: "oplata", amount: 2500 }) }),
     doc({ id: "pk1", kind: "PK", number: "DL/2026/1", date: "2026-06-14", counterparty: "Anna Wzorowa", description: "Rozliczenie delegacji służbowej", amount: del.total, delegation: true, paid: false, entries: postDelegation(del.total) }),
   ];
-  return { documents, projects, applications, people, letters, equipment };
+  const drafts: DocDraft[] = [
+    { id: `${idp}-dr1`, organizationId: org, template: "letter", name: "Podziękowanie dla darczyńcy", date: "2026-11-20", number: "BS/2026/3",
+      vars: { miejscowosc: "Warszawa", data: "2026-11-20", adresat: "Pan Jan Hojny\nul. Szczodra 5\n00-001 Warszawa", temat: "Podziękowanie za darowiznę", podpis: "Ewa Prezes" },
+      body: "Szanowny Panie,\n\ndziękujemy za wsparcie naszej działalności. Darowizna zostanie przeznaczona na zajęcia dla seniorów.\n\nZ poważaniem\nEwa Prezes", updatedAt: "2026-11-20T10:00:00.000Z" },
+    { id: `${idp}-dr2`, organizationId: org, template: "resolution", name: "Uchwała o zatwierdzeniu sprawozdania", date: "2026-06-20", number: "1/2026",
+      vars: { miejscowosc: "Warszawa", data: "2026-06-20", temat: "zatwierdzenia sprawozdania finansowego za 2025 rok", podpis: "Zarząd" },
+      body: "UCHWAŁA nr 1/2026\n\nw sprawie: zatwierdzenia sprawozdania finansowego za 2025 rok\n\n§ 1. Zatwierdza się sprawozdanie finansowe.\n\n§ 2. Uchwała wchodzi w życie z dniem podjęcia.", updatedAt: "2026-06-20T10:00:00.000Z" },
+  ];
+  return { documents, projects, applications, people, letters, equipment, drafts };
 }
 
 /** UEPiK: wpisy + projekt, wniosek, osoba i wyposażenie (bez dekretów). */

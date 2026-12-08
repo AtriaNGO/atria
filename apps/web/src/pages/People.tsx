@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ageOn, belowMinHourly, nextBillNumber, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, Sheet } from "@atria/ui";
+import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -9,37 +10,47 @@ const today = () => new Date().toISOString().slice(0, 10);
 function NewPerson({ onClose }: { onClose: () => void }) {
   const { addPerson } = useStore();
   const [v, setV] = useState({ firstName: "", lastName: "", pesel: "", guardian: "", zus: "full" as ZusMode });
-  const [, setTouched] = useState(false);
+  const [touched, setTouched] = useState(false);
   const birth = birthDateFromPesel(v.pesel.trim());
   const isMinor = !!birth && ageOn(birth, today()) < 18;
   const err = { guardian: !isMinor || v.guardian.trim() ? null : t.hr.errGuardian, firstName: v.firstName.trim() ? null : t.form.errRequired, lastName: v.lastName.trim() ? null : t.form.errRequired, pesel: birth ? null : t.hr.errPesel };
+  const save = async () => {
+    if (err.firstName || err.lastName || err.pesel || err.guardian) return setTouched(true);
+    await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus, ...(isMinor ? { guardian: v.guardian.trim() } : {}) });
+    onClose();
+  };
   return (
-    <Sheet title={t.hr.addPerson} titleId="np2" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        if (err.firstName || err.lastName || err.pesel || err.guardian) return setTouched(true);
-        await addPerson({ firstName: v.firstName.trim(), lastName: v.lastName.trim(), pesel: v.pesel.trim(), birthDate: birth!, zus: v.zus, ...(isMinor ? { guardian: v.guardian.trim() } : {}) });
-        onClose();
-      }}>
-        <p role="note" className="muted">{t.hr.demoWarn}</p>
-        <Field required label={t.hr.firstName} autoComplete="off" value={v.firstName} error={err.firstName} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
-        <Field required label={t.hr.lastName} autoComplete="off" value={v.lastName} error={err.lastName} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
-        <Field required label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={err.pesel} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
-        {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={err.guardian} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
-        <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
-          <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
-            {(Object.keys(t.hr.zusOptions) as ZusMode[]).map((k) => <option key={k} value={k}>{t.hr.zusOptions[k]}</option>)}
-          </select></div>
-        <div className="actions"><Button variant="accent" type="submit">{t.hr.savePerson}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.hr.addPerson} titleId="np2" onClose={onClose} saveLabel={t.hr.savePerson} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.hr.firstName, value: v.firstName.trim() }, { label: t.hr.lastName, value: v.lastName.trim() },
+        { label: t.hr.pesel, value: v.pesel.trim().replace(/^(\d{6})\d+/, "$1*****") }, { label: t.hr.zus, value: t.hr.zusOptions[v.zus] },
+        ...(isMinor ? [{ label: t.hr.guardian, value: v.guardian.trim() }] : []),
+      ]}
+      steps={[
+        { title: t.hr.stepWho, valid: !err.firstName && !err.lastName && !err.pesel && !err.guardian, content: (
+          <>
+            <p role="note" className="muted">{t.hr.demoWarn}</p>
+            <Field required label={t.hr.firstName} autoComplete="off" value={v.firstName} error={touched ? err.firstName : null} onChange={(e) => setV({ ...v, firstName: e.target.value })} />
+            <Field required label={t.hr.lastName} autoComplete="off" value={v.lastName} error={touched ? err.lastName : null} onChange={(e) => setV({ ...v, lastName: e.target.value })} />
+            <Field required label={t.hr.pesel} hint={t.hr.peselHint} mono inputMode="numeric" autoComplete="off" value={v.pesel} error={touched ? err.pesel : null} onChange={(e) => setV({ ...v, pesel: e.target.value })} />
+            {isMinor && <Field label={t.hr.guardian} hint={t.hr.guardianHint} autoComplete="off" value={v.guardian} error={touched ? err.guardian : null} onChange={(e) => setV({ ...v, guardian: e.target.value })} />}
+          </>) },
+        { title: t.hr.stepZus, valid: true, content: (
+          <div className="at-field"><label htmlFor="pz">{t.hr.zus}</label>
+            <select id="pz" value={v.zus} onChange={(e) => setV({ ...v, zus: e.target.value as ZusMode })}>
+              {(Object.keys(t.hr.zusOptions) as ZusMode[]).map((k) => <option key={k} value={k}>{t.hr.zusOptions[k]}</option>)}
+            </select></div>) },
+      ]} />
   );
 }
 
 function NewBill({ people, onClose }: { people: Person[]; onClose: () => void }) {
   const { addBill, docs } = useStore();
-  const [v, setV] = useState({ personId: people[0]?.id ?? "", type: "zlecenie" as ContractType, number: nextBillNumber(today(), docs.filter((d) => d.kind === "UZ").map((d) => d.number)), date: today(), gross: "", hours: "", copyright: false, sickness: false });
+  const [v, setV] = useState({ personId: people[0]?.id ?? "", type: "zlecenie" as ContractType, date: today(), gross: "", hours: "", copyright: false, sickness: false });
   const [touched, setTouched] = useState(false);
+  const [manual, setManual] = useState<string | null>(null);
+  const autoNo = nextBillNumber(v.date, docs.filter((d) => d.kind === "UZ").map((d) => d.number));
+  const billNo = manual ?? autoNo;
   const person = people.find((p) => p.id === v.personId);
   const gross = parseMoney(v.gross) ?? 0;
   const hours = Number(v.hours.replace(",", ".")) || 0;
@@ -47,42 +58,51 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
   const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, youthUsed, copyright: v.type === "dzielo" && v.copyright, sickness: v.type === "zlecenie" && v.sickness } : null;
   const calc = input && gross > 0 ? calcPayroll(input) : null;
   const err = {
-    number: v.number.trim() ? null : t.form.errRequired,
+    number: billNo.trim() ? null : t.form.errRequired,
     gross: gross > 0 ? null : t.form.errAmount,
     hours: v.type === "zlecenie" ? (hours <= 0 ? t.hr.errHours : belowMinHourly(gross, hours) ? t.hr.errMin : null) : null,
   };
   const row = (label: string, g: number, strong = false) => <tr><th scope="row">{label}</th><td className="num">{strong ? <strong>{formatMoney(g)}</strong> : formatMoney(g)}</td></tr>;
+  const save = async () => {
+    if (!person || err.number || err.gross || err.hours) return setTouched(true);
+    await addBill({ person, input: input!, number: billNo.trim(), date: v.date, description: t.hr.types[v.type] });
+    onClose();
+  };
   return (
-    <Sheet title={t.hr.billTitle} titleId="nb" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        if (!person || err.number || err.gross || err.hours) return setTouched(true);
-        await addBill({ person, input: input!, number: v.number.trim(), date: v.date, description: t.hr.types[v.type] });
-        onClose();
-      }}>
-        <div className="at-field"><label htmlFor="bp">{t.hr.person}</label>
-          <select id="bp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
-        <div className="at-field"><label htmlFor="bt">{t.hr.type}</label>
-          <select id="bt" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ContractType })}>{(Object.keys(t.hr.types) as ContractType[]).map((k) => <option key={k} value={k}>{t.hr.types[k]}</option>)}</select></div>
-        <Field label={t.hr.number} value={v.number} error={err.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
-        <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value, number: nextBillNumber(e.target.value, docs.filter((d) => d.kind === "UZ").map((d) => d.number)) })} />
-        <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={err.gross} onChange={(e) => setV({ ...v, gross: e.target.value })} />
-        {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={touched || hours > 0 ? err.hours : null} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
-        {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
-        {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
-        {person && v.type !== "volunteer" && ageOn(person.birthDate, v.date) < 16 && <p role="note"><Badge tone="warn">{t.hr.minorBillWarn}</Badge></p>}
-        {calc && (
-          <Card>
-            <h3>{t.hr.preview}</h3>
-            <table className="at-table"><tbody>
-              {row(t.hr.gross, calc.gross)}{row(t.hr.social, calc.social)}{row(t.hr.health, calc.health)}{row(t.hr.pit, calc.pit)}{row(t.hr.net, calc.net, true)}{row(t.hr.employer, calc.employerZus)}
-            </tbody></table>
-            <p className="muted">{t.hr.ratesNote}</p>
-          </Card>
-        )}
-        <div className="actions"><Button variant="accent" type="submit">{t.hr.saveBill}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.hr.billTitle} titleId="nb" onClose={onClose} saveLabel={t.hr.saveBill} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.hr.person, value: person ? `${person.firstName} ${person.lastName}` : "" }, { label: t.hr.type, value: t.hr.types[v.type] }, { label: t.hr.number, value: billNo.trim() },
+        { label: t.hr.date, value: formatDate(v.date) },
+        ...(calc ? [{ label: t.hr.gross, value: formatMoney(calc.gross) }, { label: t.hr.social, value: formatMoney(calc.social) }, { label: t.hr.health, value: formatMoney(calc.health) }, { label: t.hr.pit, value: formatMoney(calc.pit) }, { label: t.hr.net, value: formatMoney(calc.net) }] : []),
+      ]}
+      steps={[
+        { title: t.hr.stepBillWho, valid: !!person && !err.number, content: (
+          <>
+            <div className="at-field"><label htmlFor="bp">{t.hr.person}</label>
+              <select id="bp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
+            <div className="at-field"><label htmlFor="bt">{t.hr.type}</label>
+              <select id="bt" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as ContractType })}>{(Object.keys(t.hr.types) as ContractType[]).map((k) => <option key={k} value={k}>{t.hr.types[k]}</option>)}</select></div>
+            <Field label={t.hr.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+            <NumberField label={t.hr.number} auto={autoNo} value={manual} onChange={setManual} error={touched ? err.number : null} texts={t.numbers} />
+          </>) },
+        { title: t.hr.stepBillAmount, valid: !err.gross && !err.hours, content: (
+          <>
+            <Field label={t.hr.gross} mono inputMode="decimal" value={v.gross} error={touched ? err.gross : null} onChange={(e) => setV({ ...v, gross: e.target.value })} />
+            {v.type === "zlecenie" && <Field label={t.hr.hours} hint={t.hr.hoursHint} mono inputMode="decimal" value={v.hours} error={touched || hours > 0 ? err.hours : null} onChange={(e) => setV({ ...v, hours: e.target.value })} />}
+            {v.type === "dzielo" && <label className="at-check"><input type="checkbox" checked={v.copyright} onChange={(e) => setV({ ...v, copyright: e.target.checked })} /> {t.hr.copyright}</label>}
+            {v.type === "zlecenie" && person?.zus === "full" && <label className="at-check"><input type="checkbox" checked={v.sickness} onChange={(e) => setV({ ...v, sickness: e.target.checked })} /> {t.hr.sickness}</label>}
+            {person && v.type !== "volunteer" && ageOn(person.birthDate, v.date) < 16 && <p role="note"><Badge tone="warn">{t.hr.minorBillWarn}</Badge></p>}
+            {calc && (
+              <Card>
+                <h3>{t.hr.preview}</h3>
+                <table className="at-table"><tbody>
+                  {row(t.hr.gross, calc.gross)}{row(t.hr.social, calc.social)}{row(t.hr.health, calc.health)}{row(t.hr.pit, calc.pit)}{row(t.hr.net, calc.net, true)}{row(t.hr.employer, calc.employerZus)}
+                </tbody></table>
+                <p className="muted">{t.hr.ratesNote}</p>
+              </Card>
+            )}
+          </>) },
+      ]} />
   );
 }
 

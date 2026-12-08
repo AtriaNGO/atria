@@ -37,3 +37,10 @@ Otwarte: błędy pól przy opuszczeniu pola (onBlur) w części formularzy; bud�
 
 ## Ulga dla młodych: limit roczny (grudzień 2026)
 Szkic stosował zwolnienie z PIT tylko gdy pojedynczy rachunek mieścił się w limicie. Teraz `calcPayroll` przyjmuje `youthUsed` (przychód już zwolniony w tym roku) i zwalnia z PIT tylko część mieszczącą się w rocznym limicie; resztę opodatkowuje jak zwykle. Suma `youthUsed` to rachunki UZ osoby w roku kalendarzowym do daty rachunku, z okresu gdy miała mniej niż 26 lat. Uproszczenie: nie uwzględniamy przychodów z innych źródeł osoby. Do potwierdzenia przez kadrową/księgową.
+
+## 2026-12 · Nawigacja, formularze, pulpit (na wyraźną prośbę właściciela)
+- **Stałe menu boczne od 900 px** (BRAND.md zakłada szufladę): właściciel wymaga, by menu nie chowało się na stałe. Poniżej 900 px zostaje szuflada. Stopka menu: przełącznik organizacji, dostępność, ustawienia (ikona zębatki).
+- **Dodawanie rekordów w oknie na środku z krokami** (`Wizard`: 3–4 pola na krok, ostatni krok to podsumowanie i zapis) zamiast panelu bocznego. `Sheet` zostaje do prostych edycji i przesunięć.
+- **Numeracja automatyczna** dokumentów, pism, wzorów i wyposażenia z możliwością ręcznej zmiany. Wyjątek: numer faktury zakupu (FZ) wpisuje się ręcznie, bo nadaje go sprzedawca.
+- **Pulpit:** KPI, wykres przychodów i kosztów (SVG, z tabelą jako alternatywą i odczytem po fokusie klawiaturą), terminarz skrócony, wykorzystanie dotacji (pasek z markerem upływu czasu, wg wzorca „bullet chart” z ui-ux-pro-max). Gradient tylko na paskach postępu.
+- **shadcn/ui nie został wdrożony:** wymaga Tailwind i `components.json`, a Atria ma własne tokeny z brandbooka (CSS). Wzorce (Field, Empty, Progress, Dialog) są odwzorowane we własnych komponentach `@atria/ui`.

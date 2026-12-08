@@ -1,20 +1,21 @@
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { autoDeadlines, deadlineStatus } from "@atria/domain";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Briefcase, ChevronLeft, ChevronRight, Landmark, Mail, ScrollText, Wallet } from "lucide-react";
+import { deadlineStatus, type DeadlineCategory } from "@atria/domain";
 import { Badge, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
-import { useStore } from "../store";
+import { useDeadlineItems } from "../useDeadlines";
 
 const TONE = { overdue: "bad", soon: "warn", later: "info" } as const;
+const ICON = { tax: Landmark, report: ScrollText, project: Briefcase, payment: Wallet, letter: Mail } as const;
+const CATS = ["tax", "report", "project", "payment", "letter"] as const satisfies readonly DeadlineCategory[];
 const pad = (n: number) => String(n).padStart(2, "0");
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 export function DeadlinesPage() {
-  const { org, projects } = useStore();
   const now = new Date();
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const year = org?.fiscalYear ?? new Date().getFullYear();
-  const items = useMemo(() => autoDeadlines(year, projects), [year, projects]);
+  const items = useDeadlineItems();
   const [ym, setYm] = useState(() => {
     // Start: bieżący miesiąc, a gdy nie ma w nim terminów, miesiąc najbliższego terminu.
     const cur = today.slice(0, 7);
@@ -37,6 +38,8 @@ export function DeadlinesPage() {
   return (
     <>
       <PageHead title={t.deadlines.title} lead={t.deadlines.lead} />
+      <div className="cal-layout">
+      <div className="cal-main">
       <section className="cal" aria-label={t.deadlines.title}>
         <div className="cal-head">
           <h2 className="cal-title" aria-live="polite">{cap(t.deadlines.months[ym.m]!)} {ym.y}</h2>
@@ -56,10 +59,10 @@ export function DeadlinesPage() {
                 return (
                   <div key={c} className={`cal-day${key === today ? " cal-now" : ""}${picked === key ? " cal-sel" : ""}`}>
                     <button type="button" className="cal-cell" onClick={() => setPicked(picked === key ? null : key)} aria-pressed={picked === key} aria-current={key === today ? "date" : undefined}
-                      aria-label={`${d} ${t.deadlines.monthsGen[ym.m]}${key === today ? `, ${t.deadlines.todayWord}` : ""}${ev.length ? `, ${ev.map((e) => `${e.label} (${t.deadlines.status[deadlineStatus(e.date, today)].toLowerCase()})`).join("; ")}` : ""}`}>
+                      aria-label={`${d} ${t.deadlines.monthsGen[ym.m]}${key === today ? `, ${t.deadlines.todayWord}` : ""}${ev.length ? `, ${ev.map((e) => `${e.label} (${t.deadlines.cat[e.category].toLowerCase()}, ${t.deadlines.status[deadlineStatus(e.date, today)].toLowerCase()})`).join("; ")}` : ""}`}>
                       <span className="cal-num">{d}</span>
-                      {ev.slice(0, 2).map((e) => <span key={e.id} className={`cal-chip cal-chip-${deadlineStatus(e.date, today)}`} aria-hidden>{e.label}</span>)}
-                      {ev.length > 2 && <span className="cal-more" aria-hidden>+{ev.length - 2}</span>}
+                      {ev.slice(0, 1).map((e) => <span key={e.id} className={`cal-chip cal-chip-${e.category}`} aria-hidden>{e.label}</span>)}
+                      {ev.length > 1 && <span className="cal-more" aria-hidden>+{ev.length - 1}</span>}
                     </button>
                   </div>
                 );
@@ -69,19 +72,21 @@ export function DeadlinesPage() {
         </div>
       </section>
       <ul className="cal-legend" aria-label={t.deadlines.legend}>
-        {(["overdue", "soon", "later"] as const).map((k) => <li key={k}><span className={`cal-chip cal-chip-${k}`} /> {t.deadlines.status[k]}</li>)}
+        {CATS.map((k) => { const I = ICON[k]; return <li key={k}><span className={`cal-chip cal-chip-${k} cal-key`} aria-hidden><I size={14} /></span> {t.deadlines.cat[k]}</li>; })}
       </ul>
-      <div aria-live="polite" aria-atomic="true">
+      </div>
+      <aside className="cal-aside" aria-live="polite" aria-atomic="true">
       <h2 className="cal-list-h">{picked ? formatDate(picked) : t.deadlines.monthList}</h2>
       {shown.length === 0 ? <p className="hint">{picked ? t.deadlines.dayEmpty : t.deadlines.monthEmpty}</p> : (
         <ul className="cal-list">
           {shown.map((d) => { const s = deadlineStatus(d.date, today); return (
-            <li key={d.id}><span className="mono">{formatDate(d.date)}</span><span>{d.label}</span><Badge tone={TONE[s]}>{t.deadlines.status[s]}</Badge></li>
+            <li key={d.id}><span className="mono">{formatDate(d.date)}</span><span className="cal-what"><span className={`cal-chip cal-chip-${d.category} cal-key`} aria-hidden>{(() => { const I = ICON[d.category]; return <I size={14} />; })()}</span>{d.to ? <Link to={d.to}>{d.label}</Link> : d.label}<span className="sr-only"> ({t.deadlines.cat[d.category]})</span></span><Badge tone={TONE[s]}>{t.deadlines.status[s]}</Badge></li>
           ); })}
         </ul>
       )}
-      </div>
       <p className="hint cal-note">{t.deadlines.note}</p>
+      </aside>
+      </div>
     </>
   );
 }

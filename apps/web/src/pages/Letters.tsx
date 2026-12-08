@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { nextLetterNumber, type LetterDirection } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { AppWizard } from "../Wizard";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 import { ConfirmRemove } from "../ConfirmRemove";
@@ -13,34 +14,43 @@ function NewLetter({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState(today());
   const [numberEdit, setNumberEdit] = useState<string | null>(null);
   const [v, setV] = useState({ party: "", subject: "", replyDue: "", note: "" });
-  const [, setTouched] = useState(false);
+  const [touched, setTouched] = useState(false);
   const number = numberEdit ?? nextLetterNumber(dir, date, letters);
   const err = {
     number: !number.trim() ? t.form.errRequired : letters.some((l) => l.number === number.trim()) ? t.letters.errNumberUsed : null,
     party: v.party.trim() ? null : t.form.errRequired,
     subject: v.subject.trim() ? null : t.form.errRequired,
   };
+  const save = async () => {
+    if (err.number || err.party || err.subject) return setTouched(true);
+    await addLetter({ direction: dir, number: number.trim(), date, party: v.party.trim(), subject: v.subject.trim(), replyDue: dir === "in" && v.replyDue ? v.replyDue : undefined, replied: false, note: v.note.trim() || undefined });
+    onClose();
+  };
   return (
-    <Sheet title={t.letters.add} titleId="nl" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        if (err.number || err.party || err.subject) return setTouched(true);
-        await addLetter({ direction: dir, number: number.trim(), date, party: v.party.trim(), subject: v.subject.trim(), replyDue: dir === "in" && v.replyDue ? v.replyDue : undefined, replied: false, note: v.note.trim() || undefined });
-        onClose();
-      }}>
-        <fieldset className="at-group"><legend>{t.letters.direction}</legend>
-          {(["out", "in"] as const).map((k) => (
-            <label key={k} className="at-check"><input type="radio" name="dir" checked={dir === k} onChange={() => { setDir(k); setNumberEdit(null); }} /> {t.letters[k]}</label>
-          ))}
-        </fieldset>
-        <Field label={t.letters.date} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNumberEdit(null); }} />
-        <Field label={t.letters.number} hint={t.letters.numberHint} mono value={number} error={err.number} onChange={(e) => setNumberEdit(e.target.value)} />
-        <Field required label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={err.party} onChange={(e) => setV({ ...v, party: e.target.value })} />
-        <Field required label={t.letters.subject} autoComplete="off" value={v.subject} error={err.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />
-        {dir === "in" && <Field label={t.letters.replyDue} hint={t.letters.replyDueHint} type="date" value={v.replyDue} onChange={(e) => setV({ ...v, replyDue: e.target.value })} />}
-        <div className="actions"><Button variant="accent" type="submit">{t.letters.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.letters.add} titleId="nl" onClose={onClose} saveLabel={t.letters.save} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.letters.direction, value: t.letters[dir] }, { label: t.letters.number, value: number }, { label: t.letters.date, value: formatDate(date) },
+        { label: dir === "out" ? t.letters.partyOut : t.letters.partyIn, value: v.party.trim() }, { label: t.letters.subject, value: v.subject.trim() },
+        ...(dir === "in" ? [{ label: t.letters.replyDue, value: v.replyDue ? formatDate(v.replyDue) : "" }] : []),
+      ]}
+      steps={[
+        { title: t.letters.stepWhat, valid: !err.number, content: (
+          <>
+            <fieldset className="at-group"><legend>{t.letters.direction}</legend>
+              {(["out", "in"] as const).map((k) => (
+                <label key={k} className="at-check"><input type="radio" name="dir" checked={dir === k} onChange={() => { setDir(k); setNumberEdit(null); }} /> {t.letters[k]}</label>
+              ))}
+            </fieldset>
+            <Field label={t.letters.date} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNumberEdit(null); }} />
+            <NumberField label={t.letters.number} auto={nextLetterNumber(dir, date, letters)} value={numberEdit} onChange={setNumberEdit} error={touched ? err.number : null} texts={t.numbers} />
+          </>) },
+        { title: t.letters.stepWho, valid: !err.party && !err.subject, content: (
+          <>
+            <Field required label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={touched ? err.party : null} onChange={(e) => setV({ ...v, party: e.target.value })} />
+            <Field required label={t.letters.subject} autoComplete="off" value={v.subject} error={touched ? err.subject : null} onChange={(e) => setV({ ...v, subject: e.target.value })} />
+            {dir === "in" && <Field label={t.letters.replyDue} hint={t.letters.replyDueHint} type="date" value={v.replyDue} onChange={(e) => setV({ ...v, replyDue: e.target.value })} />}
+          </>) },
+      ]} />
   );
 }
 

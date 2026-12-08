@@ -35,7 +35,7 @@ function Sw({ label, on, onChange }: { label: string; on: boolean; onChange: (v:
 export function A11yPanel({ api, onClose }: { api: ReturnType<typeof useA11y>; onClose: () => void }) {
   const { s, set, reset } = api;
   return (
-    <Sheet titleId="a11y-t" onClose={onClose}>
+    <Sheet titleId="a11y-t" variant="side" onClose={onClose}>
         <h2 id="a11y-t"><Accessibility aria-hidden style={{ verticalAlign: "-3px" }} /> {t.common.a11y}</h2>
         <Seg label={t.a11y.theme} value={s.theme} onChange={(theme) => set({ theme })} options={[["auto", t.a11y.auto], ["light", t.a11y.light], ["dark", t.a11y.dark]]} />
         <Seg label={t.a11y.textSize} value={s.text} onChange={(text) => set({ text })} options={[["m", "100%"], ["l", "115%"], ["xl", "130%"]]} />

@@ -18,5 +18,6 @@ export * from "./annual";
 export * from "./letters";
 export * from "./templates";
 export * from "./equipment";
+export * from "./drafts";
 export * from "./hrdocs";
 export * from "./hrnumbers";

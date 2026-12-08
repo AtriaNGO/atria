@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { equipmentTotals, nextEquipmentNumber, parseMoney, suggestEquipmentKind, type EquipmentKind } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { Badge, Button, Card, EmptyState, Field, PageHead } from "@atria/ui";
+import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -11,35 +12,42 @@ function NewItem({ onClose }: { onClose: () => void }) {
   const { equipment, projects, addEquipment } = useStore();
   const [v, setV] = useState({ name: "", value: "", date: today(), location: "", holder: "", projectId: "", documentNumber: "" });
   const [kind, setKind] = useState<EquipmentKind | null>(null);
-  const [, setTouched] = useState(false);
+  const [touched, setTouched] = useState(false);
   const value = parseMoney(v.value) ?? 0;
   const suggested = suggestEquipmentKind(value);
   const k = kind ?? suggested;
   const err = { name: v.name.trim() ? null : t.equipment.errName, value: value > 0 ? null : t.equipment.errValue };
+  const save = async () => {
+    if (err.name || err.value) return setTouched(true);
+    await addEquipment({ kind: k, number: nextEquipmentNumber(k, v.date, equipment), name: v.name.trim(), date: v.date, value, location: v.location.trim() || undefined, holder: v.holder.trim() || undefined, projectId: v.projectId || undefined, documentNumber: v.documentNumber.trim() || undefined });
+    onClose();
+  };
   return (
-    <Sheet title={t.equipment.add} titleId="ne" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        if (err.name || err.value) return setTouched(true);
-        await addEquipment({ kind: k, number: nextEquipmentNumber(k, v.date, equipment), name: v.name.trim(), date: v.date, value, location: v.location.trim() || undefined, holder: v.holder.trim() || undefined, projectId: v.projectId || undefined, documentNumber: v.documentNumber.trim() || undefined });
-        onClose();
-      }}>
-        <Field required label={t.equipment.name} autoComplete="off" value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-        <Field required label={t.equipment.value} mono inputMode="decimal" value={v.value} error={err.value} onChange={(e) => setV({ ...v, value: e.target.value })} />
-        <Field label={t.equipment.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
-        <div className="at-field"><label htmlFor="ek">{t.equipment.kind}</label>
-          <span className="hint">{t.equipment.suggest(t.equipment.kinds[suggested])}</span>
-          <select id="ek" value={k} onChange={(e) => setKind(e.target.value as EquipmentKind)}>{KINDS.map((x) => <option key={x} value={x}>{t.equipment.kinds[x]}</option>)}</select></div>
-        <details><summary>{t.equipment.more}</summary>
-          <Field label={t.equipment.location} autoComplete="off" value={v.location} onChange={(e) => setV({ ...v, location: e.target.value })} />
-          <Field label={t.equipment.holder} autoComplete="off" value={v.holder} onChange={(e) => setV({ ...v, holder: e.target.value })} />
-          <Field label={t.equipment.docNumber} autoComplete="off" value={v.documentNumber} onChange={(e) => setV({ ...v, documentNumber: e.target.value })} />
-          <div className="at-field"><label htmlFor="ep">{t.equipment.project}</label>
-            <select id="ep" value={v.projectId} onChange={(e) => setV({ ...v, projectId: e.target.value })}><option value="">{t.equipment.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-        </details>
-        <div className="actions"><Button variant="accent" type="submit">{t.equipment.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.equipment.add} titleId="ne" onClose={onClose} saveLabel={t.equipment.save} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.equipment.name, value: v.name.trim() }, { label: t.equipment.value, value: value ? formatMoney(value) : "" }, { label: t.equipment.date, value: formatDate(v.date) },
+        { label: t.equipment.kind, value: t.equipment.kinds[k] }, { label: t.equipment.location, value: v.location.trim() }, { label: t.equipment.holder, value: v.holder.trim() },
+        { label: t.equipment.docNumber, value: v.documentNumber.trim() }, { label: t.equipment.project, value: projects.find((p) => p.id === v.projectId)?.name ?? t.equipment.none },
+      ]}
+      steps={[
+        { title: t.equipment.stepWhat, valid: !err.name && !err.value, content: (
+          <>
+            <Field required label={t.equipment.name} autoComplete="off" value={v.name} error={touched ? err.name : null} onChange={(e) => setV({ ...v, name: e.target.value })} />
+            <Field required label={t.equipment.value} mono inputMode="decimal" value={v.value} error={touched ? err.value : null} onChange={(e) => setV({ ...v, value: e.target.value })} />
+            <Field label={t.equipment.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+            <div className="at-field"><label htmlFor="ek">{t.equipment.kind}</label>
+              <span className="hint">{t.equipment.suggest(t.equipment.kinds[suggested])}</span>
+              <select id="ek" value={k} onChange={(e) => setKind(e.target.value as EquipmentKind)}>{KINDS.map((x) => <option key={x} value={x}>{t.equipment.kinds[x]}</option>)}</select></div>
+          </>) },
+        { title: t.equipment.stepWhere, valid: true, content: (
+          <>
+            <Field label={t.equipment.location} autoComplete="off" value={v.location} onChange={(e) => setV({ ...v, location: e.target.value })} />
+            <Field label={t.equipment.holder} autoComplete="off" value={v.holder} onChange={(e) => setV({ ...v, holder: e.target.value })} />
+            <Field label={t.equipment.docNumber} autoComplete="off" value={v.documentNumber} onChange={(e) => setV({ ...v, documentNumber: e.target.value })} />
+            <div className="at-field"><label htmlFor="ep">{t.equipment.project}</label>
+              <select id="ep" value={v.projectId} onChange={(e) => setV({ ...v, projectId: e.target.value })}><option value="">{t.equipment.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+          </>) },
+      ]} />
   );
 }
 

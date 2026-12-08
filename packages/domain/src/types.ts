@@ -59,6 +59,9 @@ export interface Organization {
   example: boolean;
   /** Informacja dodatkowa do sprawozdania rocznego (wolny tekst). */
   reportNotes?: string;
+  /** Papier firmowy: nagłówek i stopka dokumentów z edytora wzorów. */
+  letterhead?: string;
+  letterFooter?: string;
 }
 
 /** Walidacja NIP: 10 cyfr, wagi 6,5,7,2,3,4,5,6,7, suma mod 11 = cyfra kontrolna. */

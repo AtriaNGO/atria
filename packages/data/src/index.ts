@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Equipment, Letter, Person, Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
+import type { DocDraft, Equipment, Letter, Person, Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
 
 /** Kontrakty repozytoriów. Każde zapytanie o dane jest ograniczone do organizacji (SaaS-ready). */
 export interface DocumentRepository {
@@ -34,12 +34,18 @@ export interface LetterRepository {
   save(l: Letter): Promise<void>;
   remove(org: OrganizationId, id: string): Promise<void>;
 }
+export interface DraftRepository {
+  list(org: OrganizationId): Promise<DocDraft[]>;
+  save(d: DocDraft): Promise<void>;
+  remove(org: OrganizationId, id: string): Promise<void>;
+}
+
 export interface EquipmentRepository {
   list(org: OrganizationId): Promise<Equipment[]>;
   save(e: Equipment): Promise<void>;
   remove(org: OrganizationId, id: string): Promise<void>;
 }
-export interface Repositories { equipment: EquipmentRepository; letters: LetterRepository; documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository; applications: ApplicationRepository; people: PersonRepository }
+export interface Repositories { drafts: DraftRepository; equipment: EquipmentRepository; letters: LetterRepository; documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository; applications: ApplicationRepository; people: PersonRepository }
 
 export interface Session { organizationId: OrganizationId | null; userId: string }
 
@@ -62,6 +68,7 @@ class AtriaDb extends Dexie {
   people!: Table<Person, string>;
   letters!: Table<Letter, string>;
   equipment!: Table<Equipment, string>;
+  drafts!: Table<DocDraft, string>;
   constructor() {
     super("atria");
     this.version(1).stores({ documents: "id, organizationId, [organizationId+date]" });
@@ -71,6 +78,7 @@ class AtriaDb extends Dexie {
     this.version(5).stores({ people: "id, organizationId" });
     this.version(6).stores({ letters: "id, organizationId" });
     this.version(7).stores({ equipment: "id, organizationId" });
+    this.version(8).stores({ drafts: "id, organizationId" });
   }
 }
 
@@ -93,6 +101,11 @@ export function createDexieRepositories(): Repositories {
       save: async (p) => { await db.people.put(p); },
       remove: async (org, id) => { await db.people.where({ id, organizationId: org }).delete(); },
     },
+    drafts: {
+      list: (org) => db.drafts.where("organizationId").equals(org).toArray(),
+      save: async (d) => { await db.drafts.put(d); },
+      remove: async (org, id) => { await db.drafts.where({ id, organizationId: org }).delete(); },
+    },
     equipment: {
       list: (org) => db.equipment.where("organizationId").equals(org).toArray(),
       save: async (e) => { await db.equipment.put(e); },
@@ -112,7 +125,8 @@ export function createDexieRepositories(): Repositories {
       list: () => db.organizations.toArray(),
       save: async (o) => { await db.organizations.put(o); },
       remove: async (id) => {
-        await db.transaction("rw", [db.documents, db.organizations, db.projects, db.applications, db.people, db.letters, db.equipment], async () => {
+        await db.transaction("rw", [db.documents, db.organizations, db.projects, db.applications, db.people, db.letters, db.equipment, db.drafts], async () => {
+          await db.drafts.where("organizationId").equals(id).delete();
           await db.equipment.where("organizationId").equals(id).delete();
           await db.letters.where("organizationId").equals(id).delete();
           await db.people.where("organizationId").equals(id).delete();
@@ -134,6 +148,7 @@ export function createMemoryRepositories(): Repositories {
   const people = new Map<string, Person>();
   const letters = new Map<string, Letter>();
   const equipment = new Map<string, Equipment>();
+  const drafts = new Map<string, DocDraft>();
   return {
     documents: {
       list: async (org) => [...docs.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
@@ -150,6 +165,11 @@ export function createMemoryRepositories(): Repositories {
       list: async (org) => [...people.values()].filter((p) => p.organizationId === org),
       save: async (p) => { people.set(p.id, p); },
       remove: async (org, id) => { if (people.get(id)?.organizationId === org) people.delete(id); },
+    },
+    drafts: {
+      list: async (org) => [...drafts.values()].filter((e) => e.organizationId === org),
+      save: async (d) => { drafts.set(d.id, d); },
+      remove: async (org, id) => { if (drafts.get(id)?.organizationId === org) drafts.delete(id); },
     },
     equipment: {
       list: async (org) => [...equipment.values()].filter((e) => e.organizationId === org),
@@ -169,7 +189,7 @@ export function createMemoryRepositories(): Repositories {
     organizations: {
       list: async () => [...orgs.values()],
       save: async (o) => { orgs.set(o.id, o); },
-      remove: async (id) => { orgs.delete(id); for (const [k, x] of letters) if (x.organizationId === id) letters.delete(k); for (const [k, x] of equipment) if (x.organizationId === id) equipment.delete(k); for (const [k, x] of people) if (x.organizationId === id) people.delete(k); for (const [k, a] of applications) if (a.organizationId === id) applications.delete(k); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
+      remove: async (id) => { orgs.delete(id); for (const [k, x] of drafts) if (x.organizationId === id) drafts.delete(k); for (const [k, x] of letters) if (x.organizationId === id) letters.delete(k); for (const [k, x] of equipment) if (x.organizationId === id) equipment.delete(k); for (const [k, x] of people) if (x.organizationId === id) people.delete(k); for (const [k, a] of applications) if (a.organizationId === id) applications.delete(k); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
     },
   };
 }

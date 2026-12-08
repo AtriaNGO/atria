@@ -1,50 +1,67 @@
 import { useState } from "react";
-import { parseMoney, validateUepikEntry, type UepikCost, type UepikRevenue } from "@atria/domain";
-import { Badge, Button, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { nextNumber, parseMoney, validateUepikEntry, type UepikCost, type UepikRevenue } from "@atria/domain";
+import { Badge, Button, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 function NewEntry({ onClose }: { onClose: () => void }) {
-  const { addUepikEntry, org } = useStore();
+  const { addUepikEntry, org, docs } = useStore();
+  const [manual, setManual] = useState<string | null>(null);
   const [dir, setDir] = useState<"revenue" | "cost">("cost");
-  const [v, setV] = useState({ number: "", date: today(), counterparty: "", address: "", description: "", amount: "", revenue: "nonpaid" as UepikRevenue, cost: "deductible" as UepikCost });
+  const [v, setV] = useState({ date: today(), counterparty: "", address: "", description: "", amount: "", revenue: "nonpaid" as UepikRevenue, cost: "deductible" as UepikCost });
   const [touched, setTouched] = useState(false);
   const amount = parseMoney(v.amount) ?? 0;
-  const errs = validateUepikEntry({ date: v.date, number: v.number, amount, revenue: dir === "revenue" ? v.revenue : undefined, cost: dir === "cost" ? v.cost : undefined }, org?.fiscalYear ?? 0);
+  const autoNo = nextNumber("monthly", dir === "revenue" ? "FS" : "FZ", v.date, docs);
+  const number = (manual ?? autoNo).trim();
+  const errs = validateUepikEntry({ date: v.date, number, amount, revenue: dir === "revenue" ? v.revenue : undefined, cost: dir === "cost" ? v.cost : undefined }, org?.fiscalYear ?? 0);
   const msg = (k: string, text: string) => (touched && errs.includes(k as never) ? text : null);
+  const save = async () => {
+    if (errs.length) return setTouched(true);
+    await addUepikEntry({
+      number, date: v.date, counterparty: v.counterparty.trim(), description: v.description.trim(), amount,
+      uepik: dir === "revenue" ? { revenue: v.revenue, address: v.address.trim() } : { cost: v.cost, address: v.address.trim() },
+    });
+    onClose();
+  };
   return (
-    <Sheet title={t.uepik.newTitle} titleId="ue" onClose={onClose}>
-      <form noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        if (errs.length) return setTouched(true);
-        await addUepikEntry({
-          number: v.number.trim(), date: v.date, counterparty: v.counterparty.trim(), description: v.description.trim(), amount,
-          uepik: dir === "revenue" ? { revenue: v.revenue, address: v.address.trim() } : { cost: v.cost, address: v.address.trim() },
-        });
-        onClose();
-      }}>
-        <div className="at-field"><label htmlFor="ud">{t.uepik.direction}</label>
-          <select id="ud" value={dir} onChange={(e) => setDir(e.target.value as "revenue" | "cost")}><option value="cost">{t.uepik.cost}</option><option value="revenue">{t.uepik.revenue}</option></select></div>
-        <Field label={t.uepik.number} value={v.number} error={msg("number", t.form.errRequired)} onChange={(e) => setV({ ...v, number: e.target.value })} />
-        <Field label={t.uepik.date} type="date" value={v.date} error={msg("date", t.uepik.errDate)} onChange={(e) => setV({ ...v, date: e.target.value })} />
-        <Field label={t.uepik.amount} mono inputMode="decimal" value={v.amount} error={msg("amount", t.form.errAmount)} onChange={(e) => setV({ ...v, amount: e.target.value })} />
-        <Field label={t.uepik.counterparty} value={v.counterparty} onChange={(e) => setV({ ...v, counterparty: e.target.value })} />
-        {dir === "revenue" ? (
-          <div className="at-field"><label htmlFor="ur">{t.uepik.revenueKind}</label>
-            <select id="ur" value={v.revenue} onChange={(e) => setV({ ...v, revenue: e.target.value as UepikRevenue })}>
-              {(Object.keys(t.uepik.revenues) as UepikRevenue[]).map((k) => <option key={k} value={k}>{t.uepik.revenues[k]}</option>)}</select></div>
-        ) : (
-          <div className="at-field"><label htmlFor="uc">{t.uepik.costKind}</label>
-            <select id="uc" value={v.cost} onChange={(e) => setV({ ...v, cost: e.target.value as UepikCost })}>
-              {(Object.keys(t.uepik.costs) as UepikCost[]).map((k) => <option key={k} value={k}>{t.uepik.costs[k]}</option>)}</select></div>
-        )}
-        <Field label={t.uepik.description} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
-        <Field label={t.uepik.address} value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} />
-        <div className="actions"><Button variant="accent" type="submit">{t.uepik.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
-      </form>
-    </Sheet>
+    <AppWizard title={t.uepik.newTitle} titleId="ue" onClose={onClose} saveLabel={t.uepik.save} onSave={save} onInvalid={() => setTouched(true)}
+      summary={[
+        { label: t.uepik.direction, value: dir === "revenue" ? t.uepik.revenue : t.uepik.cost }, { label: t.uepik.number, value: number }, { label: t.uepik.date, value: formatDate(v.date) },
+        { label: t.uepik.amount, value: amount ? formatMoney(amount) : "" }, { label: t.uepik.counterparty, value: v.counterparty.trim() },
+        { label: dir === "revenue" ? t.uepik.revenueKind : t.uepik.costKind, value: dir === "revenue" ? t.uepik.revenues[v.revenue] : t.uepik.costs[v.cost] },
+        { label: t.uepik.description, value: v.description.trim() }, { label: t.uepik.address, value: v.address.trim() },
+      ]}
+      steps={[
+        { title: t.uepik.stepWhat, valid: !errs.includes("number" as never) && !errs.includes("date" as never), content: (
+          <>
+            <div className="at-field"><label htmlFor="ud">{t.uepik.direction}</label>
+              <select id="ud" value={dir} onChange={(e) => { setDir(e.target.value as "revenue" | "cost"); setManual(null); }}><option value="cost">{t.uepik.cost}</option><option value="revenue">{t.uepik.revenue}</option></select></div>
+            <Field label={t.uepik.date} type="date" value={v.date} error={msg("date", t.uepik.errDate)} onChange={(e) => { setV({ ...v, date: e.target.value }); setManual(null); }} />
+            <NumberField label={t.uepik.number} auto={autoNo} value={manual} onChange={setManual} error={msg("number", t.form.errRequired)} texts={t.numbers} />
+          </>) },
+        { title: t.uepik.stepAmount, valid: !errs.includes("amount" as never), content: (
+          <>
+            <Field label={t.uepik.amount} mono inputMode="decimal" value={v.amount} error={msg("amount", t.form.errAmount)} onChange={(e) => setV({ ...v, amount: e.target.value })} />
+            <Field label={t.uepik.counterparty} value={v.counterparty} onChange={(e) => setV({ ...v, counterparty: e.target.value })} />
+            {dir === "revenue" ? (
+              <div className="at-field"><label htmlFor="ur">{t.uepik.revenueKind}</label>
+                <select id="ur" value={v.revenue} onChange={(e) => setV({ ...v, revenue: e.target.value as UepikRevenue })}>
+                  {(Object.keys(t.uepik.revenues) as UepikRevenue[]).map((k) => <option key={k} value={k}>{t.uepik.revenues[k]}</option>)}</select></div>
+            ) : (
+              <div className="at-field"><label htmlFor="uc">{t.uepik.costKind}</label>
+                <select id="uc" value={v.cost} onChange={(e) => setV({ ...v, cost: e.target.value as UepikCost })}>
+                  {(Object.keys(t.uepik.costs) as UepikCost[]).map((k) => <option key={k} value={k}>{t.uepik.costs[k]}</option>)}</select></div>
+            )}
+          </>) },
+        { title: t.uepik.stepDetails, valid: true, content: (
+          <>
+            <Field label={t.uepik.description} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />
+            <Field label={t.uepik.address} value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} />
+          </>) },
+      ]} />
   );
 }
 

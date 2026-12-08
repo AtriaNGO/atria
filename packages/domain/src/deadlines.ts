@@ -1,6 +1,7 @@
 import type { Project } from "./types";
 
-export interface Deadline { id: string; date: string; label: string; kind: "statutory" | "project" }
+export type DeadlineCategory = "tax" | "report" | "project" | "payment" | "letter";
+export interface Deadline { id: string; date: string; label: string; kind: "statutory" | "project"; category: DeadlineCategory; /** Ścieżka strony, do której prowadzi termin. */ to?: string }
 
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T00:00:00Z");
@@ -12,16 +13,16 @@ const addDays = (iso: string, n: number) => {
 export function autoDeadlines(fiscalYear: number, projects: Pick<Project, "id" | "name" | "end">[]): Deadline[] {
   const y = fiscalYear + 1;
   const out: Deadline[] = [
-    { id: "pit4r", date: `${y}-01-31`, label: "PIT-4R i PIT-11 (jeśli były umowy)", kind: "statutory" },
-    { id: "pit11", date: `${y}-02-28`, label: "PIT-11 dla osób", kind: "statutory" },
-    { id: "report", date: `${y}-03-31`, label: "Sporządzenie sprawozdania rocznego i CIT-8", kind: "statutory" },
-    { id: "approve", date: `${y}-06-30`, label: "Zatwierdzenie sprawozdania", kind: "statutory" },
-    { id: "kas", date: `${y}-07-10`, label: "Złożenie sprawozdania do Szefa KAS", kind: "statutory" },
+    { id: "pit4r", date: `${y}-01-31`, label: "PIT-4R i PIT-11 (jeśli były umowy)", kind: "statutory", category: "tax", to: "/kadry" },
+    { id: "pit11", date: `${y}-02-28`, label: "PIT-11 dla osób", kind: "statutory", category: "tax", to: "/kadry" },
+    { id: "report", date: `${y}-03-31`, label: "Sporządzenie sprawozdania rocznego i CIT-8", kind: "statutory", category: "report", to: "/sprawozdanie" },
+    { id: "approve", date: `${y}-06-30`, label: "Zatwierdzenie sprawozdania", kind: "statutory", category: "report", to: "/sprawozdanie" },
+    { id: "kas", date: `${y}-07-10`, label: "Złożenie sprawozdania do Szefa KAS", kind: "statutory", category: "report", to: "/sprawozdanie" },
   ];
   for (const p of projects) {
     if (!p.end) continue;
-    out.push({ id: `rep-${p.id}`, date: addDays(p.end, 30), label: `Sprawozdanie z projektu: ${p.name}`, kind: "project" });
-    out.push({ id: `ret-${p.id}`, date: addDays(p.end, 15), label: `Zwrot niewykorzystanej dotacji: ${p.name}`, kind: "project" });
+    out.push({ id: `rep-${p.id}`, date: addDays(p.end, 30), label: `Sprawozdanie z projektu: ${p.name}`, kind: "project", category: "project", to: "/projekty" });
+    out.push({ id: `ret-${p.id}`, date: addDays(p.end, 15), label: `Zwrot niewykorzystanej dotacji: ${p.name}`, kind: "project", category: "project", to: "/projekty" });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

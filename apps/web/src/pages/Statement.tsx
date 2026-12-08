@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { parseMoney, postOperation, type Operation, type OperationKind } from "@atria/domain";
-import { Button, Card, Field, PageHead } from "@atria/ui";
+import { nextNumber, parseMoney, postOperation, type Operation, type OperationKind } from "@atria/domain";
+import { Button, Card, Field, NumberField, PageHead } from "@atria/ui";
 import { formatMoney, t } from "@atria/i18n";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../store";
@@ -12,12 +12,14 @@ interface Row { kind: OperationKind; amount: string }
 export function StatementPage({ cash = false }: { cash?: boolean }) {
   const KINDS = cash ? ALL_KINDS.filter((k) => !CASH_HIDDEN.includes(k)) : ALL_KINDS;
   const txt = cash ? t.cashReport : t.statement;
-  const { addStatement } = useStore();
+  const { addStatement, docs } = useStore();
   const nav = useNavigate();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [number, setNumber] = useState("");
+  const [manual, setManual] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>([{ kind: "dotacja", amount: "" }]);
   const [touched, setTouched] = useState(false);
+  const autoNo = nextNumber("monthly", cash ? "RK" : "WB", date, docs);
+  const number = manual ?? autoNo;
   const ops: Operation[] = rows.map((r) => ({ kind: r.kind, amount: parseMoney(r.amount) ?? 0, account: "409" }));
   const valid = number.trim() !== "" && ops.every((o) => o.amount > 0) && rows.length > 0;
   const set = (i: number, p: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
@@ -26,7 +28,7 @@ export function StatementPage({ cash = false }: { cash?: boolean }) {
     <>
       <PageHead title={txt.title} lead={txt.lead} />
       <Card>
-        <Field label={t.documents.cols.number} value={number} onChange={(e) => setNumber(e.target.value)} error={touched && !number.trim() ? t.form.errRequired : null} />
+        <NumberField label={t.documents.cols.number} auto={autoNo} value={manual} onChange={setManual} error={touched && !number.trim() ? t.form.errRequired : null} texts={t.numbers} />
         <Field label={t.form.date} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </Card>
       <div style={{ height: 16 }} />
