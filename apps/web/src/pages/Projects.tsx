@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { budgetReport, isProjectCost, parseMoney, projectWarnings, type BudgetLine, type LineState, type Project } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -16,7 +17,7 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
   const [lines, setLines] = useState<{ id?: string; name: string; plan: string }[]>(project ? project.lines.map((l) => ({ id: l.id, name: l.name, plan: money(l.plan) })) : [{ name: "", plan: "" }]);
   const used = (id?: string) => !!id && docs.some((d) => d.projectId === project?.id && d.lineId === id);
   const [touched, setTouched] = useState(false);
-  const clean: BudgetLine[] = lines.filter((l) => l.name.trim() && parseMoney(l.plan)).map((l) => ({ id: l.id ?? crypto.randomUUID(), name: l.name.trim(), plan: parseMoney(l.plan)! }));
+  const clean: BudgetLine[] = lines.filter((l) => l.name.trim() && parseMoney(l.plan)).map((l) => ({ id: l.id ?? crypto.randomUUID(), name: l.name.trim(), plan: parseMoney(l.plan)!, base: project?.lines.find((x) => x.id === l.id)?.base }));
   const grant = parseMoney(v.grant) ?? 0;
   const sum = clean.reduce((s, l) => s + l.plan, 0);
   const pctNum = Number(v.pct.replace(",", "."));
@@ -50,10 +51,42 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
   );
 }
 
+/** Przesunięcie środków między pozycjami z kontrolą dozwolonego zakresu (kwota z umowy ± procent). */
+function ShiftSheet({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { shiftProjectFunds } = useStore();
+  const [v, setV] = useState({ from: project.lines[0]?.id ?? "", to: project.lines[1]?.id ?? "", amount: "" });
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Sheet title={t.projects.shiftTitle} titleId="sh" onClose={onClose}>
+      <form noValidate onSubmit={async (e) => {
+        e.preventDefault();
+        const amount = parseMoney(v.amount) ?? 0;
+        const res = await shiftProjectFunds(project.id, v.from, v.to, amount);
+        if (res) return setError(t.projects.shiftErr[res]);
+        onClose();
+      }}>
+        <div className="at-field"><label htmlFor="shf">{t.projects.shiftFrom}</label>
+          <select id="shf" value={v.from} onChange={(e) => setV({ ...v, from: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatMoney(l.plan)})</option>)}</select></div>
+        <div className="at-field"><label htmlFor="sht">{t.projects.shiftTo}</label>
+          <select id="sht" value={v.to} onChange={(e) => setV({ ...v, to: e.target.value })}>{project.lines.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatMoney(l.plan)})</option>)}</select></div>
+        <Field label={t.projects.shiftAmount} mono inputMode="decimal" value={v.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} error={error} />
+        <div className="actions"><Button variant="accent" type="submit">{t.projects.shiftDo}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+      </form>
+    </Sheet>
+  );
+}
+
 export function ProjectsPage() {
   const { projects, docs, removeProject } = useStore();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
+  const [params, setParams] = useSearchParams();
+  const editId = params.get("edytuj");
+  useEffect(() => {
+    const p = editId ? projects.find((x) => x.id === editId) : undefined;
+    if (p) { setEditing(p); setParams({}, { replace: true }); }
+  }, [editId, projects, setParams]);
+  const [shifting, setShifting] = useState<Project | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.projects.new}</Button>;
   return (
@@ -96,12 +129,13 @@ export function ProjectsPage() {
                     <Button variant="line" onClick={() => setRemoving(null)}>{t.projects.removeKeep}</Button>
                   </div>
                 </div>
-              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></div>}
+              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></div>}
             </Card>
           </section>
         );
       })}
       {adding && <ProjectForm onClose={() => setAdding(false)} />}
+      {shifting && <ShiftSheet project={shifting} onClose={() => setShifting(null)} />}
       {editing && <ProjectForm project={editing} onClose={() => setEditing(null)} />}
     </>
   );

@@ -70,7 +70,8 @@ export function isValidNip(nip: string): boolean {
   return sum !== 10 && sum === Number(d[9]);
 }
 
-export interface BudgetLine { id: string; name: string; plan: Grosze }
+/** plan = kwota po przesunięciach; base = kwota z umowy (od niej liczy się dozwolony zakres przesunięć). */
+export interface BudgetLine { id: string; name: string; plan: Grosze; base?: Grosze }
 export interface Indicator { id: string; name: string; target: number; achieved: number; /** Minimalny próg realizacji w % (domyślnie 80). */ threshold?: number }
 export type ContributionKind = "financial" | "personal" | "inkind";
 /** Wkład własny: finansowy, osobowy (praca) lub rzeczowy. Kwota w groszach. */

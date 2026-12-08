@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { applicationSummary, canCreateProject, parseMoney, STATUS_ORDER, type ApplicationStatus } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -38,6 +38,7 @@ function NewApplication({ onClose }: { onClose: () => void }) {
 export function ApplicationsPage() {
   const { applications, setApplicationStatus, removeApplication, createProjectFromApplication } = useStore();
   const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
   const sum = applicationSummary(applications);
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.applications.new}</Button>;
   return (
@@ -67,7 +68,7 @@ export function ApplicationsPage() {
                     </td>
                     <td data-label={t.applications.resultDate} className="mono">{a.resultDate ? formatDate(a.resultDate) : "–"}</td>
                     <td>
-                      {canCreateProject(a) && <Button variant="accent" onClick={() => void createProjectFromApplication(a.id)}>{t.applications.createProject}</Button>}
+                      {canCreateProject(a) && <Button variant="accent" onClick={async () => { const id = await createProjectFromApplication(a.id); if (id) navigate(`/projekty?edytuj=${id}`); }}>{t.applications.createProject}</Button>}
                       {a.projectId && <Link to="/projekty">{t.applications.openProject}</Link>}{" "}
                       <Button variant="line" onClick={() => void removeApplication(a.id)}>{t.applications.remove}</Button>
                     </td>

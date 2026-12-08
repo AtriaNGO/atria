@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, seedDocuments, seedUepikDocuments, type Repositories } from "@atria/data";
-import { BANK_ACCOUNT, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
+import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
   loading: boolean;
@@ -25,9 +25,10 @@ interface Store {
   addApplication(a: { name: string; funder: string; amount: number; status: ApplicationStatus; resultDate?: string }): Promise<void>;
   setApplicationStatus(id: string, status: ApplicationStatus): Promise<void>;
   removeApplication(id: string): Promise<void>;
-  createProjectFromApplication(id: string): Promise<void>;
+  createProjectFromApplication(id: string): Promise<string | null>;
   addProject(p: Omit<Project, "id" | "organizationId">): Promise<void>;
   removeProject(id: string): Promise<void>;
+  shiftProjectFunds(id: string, fromId: string, toId: string, amount: number): Promise<ShiftError | null>;
   updateProject(id: string, patch: Partial<Omit<Project, "id" | "organizationId">>): Promise<void>;
   createOrg(o: Omit<Organization, "id" | "example">, withSample?: boolean): Promise<void>;
   loadSample(regime?: "full" | "uepik"): Promise<void>;
@@ -169,7 +170,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     async createProjectFromApplication(id) {
       const a = applications.find((x) => x.id === id);
-      if (!org || !a || !canCreateProject(a)) return;
+      if (!org || !a || !canCreateProject(a)) return null;
       const projectId = crypto.randomUUID();
       await r.projects.save({
         id: projectId, organizationId: org.id, name: a.name, funder: a.funder, grant: a.amount, start: "", end: "",
@@ -177,11 +178,23 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       });
       await r.applications.save({ ...a, projectId });
       await reloadDocs(org.id);
+      return projectId;
     },
     async addProject(p) {
       if (!org) return;
       await r.projects.save({ ...p, id: crypto.randomUUID(), organizationId: org.id });
       await reloadDocs(org.id);
+    },
+    async shiftProjectFunds(id, fromId, toId, amount) {
+      const p = projects.find((x) => x.id === id);
+      if (!org || !p) return "amount";
+      const spent: Record<string, number> = {};
+      for (const d of docs) if (d.projectId === id && d.lineId && isProjectCost(d)) spent[d.lineId] = (spent[d.lineId] ?? 0) + d.amount;
+      const res = shiftFunds(p.lines, fromId, toId, amount, p.shiftPercent, p.shiftMode, spent);
+      if ("error" in res) return res.error;
+      await r.projects.save({ ...p, lines: res.lines });
+      await reloadDocs(org.id);
+      return null;
     },
     async updateProject(id, patch) {
       const p = projects.find((x) => x.id === id);

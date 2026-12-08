@@ -22,16 +22,32 @@ export function validateShifts(plans: Grosze[], after: Grosze[], spent: Grosze[]
   return sum(plans) === sum(after) && after.every((v, i) => v >= spent[i] && (!ranges || (v >= ranges[i].min && v <= ranges[i].max)));
 }
 
+/** Przesunięcie kwoty między pozycjami. Zwraca nowe pozycje albo kod błędu. */
+export type ShiftError = "same" | "amount" | "source" | "target";
+export function shiftFunds<L extends { id: string; plan: Grosze; base?: Grosze }>(
+  lines: L[], fromId: string, toId: string, amount: Grosze, percent: number, mode: ShiftMode, spentById: Record<string, Grosze> = {},
+): { lines: L[] } | { error: ShiftError } {
+  if (fromId === toId) return { error: "same" };
+  const from = lines.find((l) => l.id === fromId), to = lines.find((l) => l.id === toId);
+  if (!from || !to || !Number.isInteger(amount) || amount <= 0) return { error: "amount" };
+  const f = from.plan - amount, g = to.plan + amount;
+  const rf = shiftRange(from.base ?? from.plan, percent, mode), rt = shiftRange(to.base ?? to.plan, percent, mode);
+  if (f < rf.min || f < (spentById[fromId] ?? 0)) return { error: "source" };
+  if (g > rt.max) return { error: "target" };
+  return { lines: lines.map((l) => (l.id === fromId ? { ...l, base: l.base ?? l.plan, plan: f } : l.id === toId ? { ...l, base: l.base ?? l.plan, plan: g } : l)) };
+}
+
 export interface LineReport { id: string; name: string; plan: Grosze; spent: Grosze; left: Grosze; range: { min: Grosze; max: Grosze }; state: LineState }
 
 /** Stan pozycji budżetu na podstawie wydatków z dokumentów projektu. */
 export function budgetReport(
-  lines: { id: string; name: string; plan: Grosze }[], percent: number, mode: ShiftMode, docs: { lineId?: string; amount: Grosze }[],
+  lines: { id: string; name: string; plan: Grosze; base?: Grosze }[], percent: number, mode: ShiftMode, docs: { lineId?: string; amount: Grosze }[],
 ): LineReport[] {
   return lines.map((l) => {
     const spent = docs.filter((d) => d.lineId === l.id).reduce((s, d) => s + d.amount, 0);
-    const range = shiftRange(l.plan, percent, mode);
-    return { id: l.id, name: l.name, plan: l.plan, spent, left: l.plan - spent, range, state: lineState(spent, l.plan, range, false) };
+    const base = l.base ?? l.plan;
+    const range = shiftRange(base, percent, mode);
+    return { id: l.id, name: l.name, plan: l.plan, spent, left: l.plan - spent, range, state: lineState(spent, base, range, l.plan !== base) };
   });
 }
 

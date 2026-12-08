@@ -422,3 +422,19 @@ describe("ostrzeżenia projektu", () => {
     expect(projectWarnings(p, [{ kind: "FZ", date: "2026-03-01", amount: 500, lineId: "a" }])).toEqual([]);
   });
 });
+
+import { shiftFunds, budgetReport as _br } from "./index";
+describe("przesunięcia środków", () => {
+  const lines = [{ id: "a", name: "A", plan: 100000 }, { id: "b", name: "B", plan: 100000 }];
+  it("przesuwa w zakresie 10% od kwoty z umowy i pamięta bazę", () => {
+    const r = shiftFunds(lines, "a", "b", 10000, 10, "change") as { lines: typeof lines & { base?: number }[] };
+    expect(r.lines.map((l) => l.plan)).toEqual([90000, 110000]);
+    expect(shiftFunds(r.lines as never, "a", "b", 1, 10, "change")).toEqual({ error: "source" });
+    expect(_br(r.lines as never, 10, "change", [])[1].state).toBe("afterShift");
+  });
+  it("odrzuca przekroczenie, tę samą pozycję i wydane środki", () => {
+    expect(shiftFunds(lines, "a", "b", 10001, 10, "change")).toEqual({ error: "source" });
+    expect(shiftFunds(lines, "a", "a", 1, 10, "change")).toEqual({ error: "same" });
+    expect(shiftFunds(lines, "a", "b", 5000, 10, "change", { a: 98000 })).toEqual({ error: "source" });
+  });
+});
