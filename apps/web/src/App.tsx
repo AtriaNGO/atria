@@ -61,6 +61,7 @@ function Shell() {
   const drawerRef = useRef<HTMLElement>(null);
   useFocusTrap(drawerRef, open, () => setOpen(false));
   const loc = useLocation();
+  useEffect(() => { clearUndo(); }, [loc.pathname]);
   const mainRef = useRef<HTMLElement>(null);
   const lastPath = useRef<string | null>(null);
   useEffect(() => {
