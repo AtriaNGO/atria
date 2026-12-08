@@ -338,6 +338,19 @@ describe("rejestr pism", () => {
   });
 });
 
+describe("terminy płatności faktur", () => {
+  it("faktura po terminie to pilna uwaga, bliska to ostrzeżenie, zapłacona nie liczy się", () => {
+    const base = { organizationId: "A", kind: "FZ" as const, date: "2026-01-02", counterparty: "X", description: "", amount: 1000, entries: [] };
+    const items = attentionItems({ docs: [
+      { ...base, id: "1", number: "1/1", paid: false, dueDate: "2026-02-01" },
+      { ...base, id: "2", number: "2/1", paid: false, dueDate: "2026-02-12" },
+      { ...base, id: "3", number: "3/1", paid: true, dueDate: "2026-01-05" },
+    ], projects: [], fiscalYear: 2026, today: "2026-02-10" });
+    expect(items.find((x) => x.code === "invoiceOverdue")?.params.count).toBe(1);
+    expect(items.find((x) => x.code === "invoiceDueSoon")?.params.count).toBe(1);
+  });
+});
+
 describe("pisma na liście do zrobienia", () => {
   it("zaległa odpowiedź trafia do kontroli", () => {
     const l: Letter = { id: "l", organizationId: "A", direction: "in", number: "WP/2026/1", date: "2026-01-02", party: "Urząd", subject: "Wezwanie", replyDue: "2026-02-01" };

@@ -6,7 +6,7 @@ import type { Document, Project } from "./types";
 
 export type CheckCode =
   | "overdueDeadline" | "soonDeadline" | "unpaid" | "numberGaps" | "numberDuplicates"
-  | "projectOverLimit" | "projectGrantMismatch" | "projectNoLines" | "projectDocNoLine" | "dateOutsideYear" | "letterOverdue" | "letterSoon";
+  | "projectOverLimit" | "projectGrantMismatch" | "projectNoLines" | "projectDocNoLine" | "dateOutsideYear" | "letterOverdue" | "letterSoon" | "invoiceOverdue" | "invoiceDueSoon";
 
 /** Pozycja listy „do zrobienia / do sprawdzenia”. Teksty składa warstwa UI po `code` i `params`. */
 export interface Attention {
@@ -35,6 +35,11 @@ export function attentionItems(i: CheckInput): Attention[] {
     if (s === "overdue") out.push({ code: "letterOverdue", severity: "bad", params: { label: l.label, date: l.date }, to: "/pisma" });
     else if (s === "soon") out.push({ code: "letterSoon", severity: "warn", params: { label: l.label, date: l.date }, to: "/pisma" });
   }
+  const withDue = i.docs.filter((d) => !d.paid && (d.kind === "FZ") && d.dueDate);
+  const late = withDue.filter((d) => d.dueDate! < i.today);
+  const soon = withDue.filter((d) => d.dueDate! >= i.today && deadlineStatus(d.dueDate!, i.today) === "soon");
+  if (late.length) out.push({ code: "invoiceOverdue", severity: "bad", params: { count: late.length, sum: late.reduce((s, d) => s + d.amount, 0), first: late.map((d) => d.dueDate!).sort()[0] }, to: "/rozrachunki" });
+  if (soon.length) out.push({ code: "invoiceDueSoon", severity: "warn", params: { count: soon.length, sum: soon.reduce((s, d) => s + d.amount, 0), first: soon.map((d) => d.dueDate!).sort()[0] }, to: "/rozrachunki" });
   const unpaid = i.docs.filter((d) => !d.paid && d.kind === "FZ");
   if (unpaid.length) out.push({ code: "unpaid", severity: "info", params: { count: unpaid.length, sum: unpaid.reduce((s, d) => s + d.amount, 0) }, to: "/rozrachunki" });
 

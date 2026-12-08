@@ -72,7 +72,7 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
   const [more, setMore] = useState(false);
   const [pid, setPid] = useState("");
   const [lid, setLid] = useState("");
-  const [v, setV] = useState({ counterparty: "", number: "", date: new Date().toISOString().slice(0, 10), amount: "" });
+  const [v, setV] = useState({ counterparty: "", number: "", date: new Date().toISOString().slice(0, 10), amount: "", dueDate: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const first = useRef<HTMLDivElement>(null);
   const amount = parseMoney(v.amount);
@@ -89,7 +89,7 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid) { setTouched({ counterparty: true, number: true, amount: true }); return; }
-    await addInvoice({ kind, counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, projectId: pid, lineId: lid });
+    await addInvoice({ kind, counterparty: v.counterparty.trim(), number: v.number.trim(), date: v.date, amount: amount!, dueDate: v.dueDate || undefined, projectId: pid, lineId: lid });
     onClose(true);
   }
   return (
@@ -100,6 +100,7 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
         <Field label={t.form.number} error={show("number")} {...bind("number")} />
         <Field label={t.form.date} type="date" {...bind("date")} />
         <Field label={t.form.amount} hint={t.form.amountHint} error={show("amount")} mono inputMode="decimal" {...bind("amount")} />
+        {kind === "FZ" && <Field label={t.form.dueDate} hint={t.form.dueDateHint} type="date" {...bind("dueDate")} />}
         {projects.length > 0 && (
           <>
             <Button variant="line" aria-expanded={more} onClick={() => setMore(!more)}>{t.form.more}</Button>

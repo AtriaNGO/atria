@@ -36,6 +36,8 @@ export interface Document {
   description: string;
   amount: Grosze;
   paid: boolean;
+  /** Termin płatności faktury (RRRR-MM-DD), opcjonalny. */
+  dueDate?: string;
   entries: Entry[];
   projectId?: string;
   lineId?: string;

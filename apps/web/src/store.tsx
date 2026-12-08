@@ -37,7 +37,7 @@ interface Store {
   previewBackup(b: Backup): Promise<BackupSummary>;
   restoreBackup(b: Backup): Promise<void>;
   updateOrg(patch: Partial<Organization>): Promise<void>;
-  addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; projectId?: string; lineId?: string }): Promise<void>;
+  addInvoice(i: { kind?: "FZ" | "FS"; counterparty: string; number: string; date: string; amount: number; dueDate?: string; projectId?: string; lineId?: string }): Promise<void>;
   addUepikEntry(i: { number: string; date: string; counterparty: string; description: string; amount: number; uepik: UepikData }): Promise<void>;
   addManual(i: { number: string; date: string; description: string; entries: Entry[] }): Promise<void>;
   pay(id: string): Promise<void>;
@@ -235,7 +235,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       if (!org) return;
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: i.kind ?? "FZ", number: i.number, date: i.date,
-        counterparty: i.counterparty, description: "", amount: i.amount, paid: false, entries: i.kind === "FS" ? postSalesInvoice(i.amount) : postPurchaseInvoice(i.amount),
+        counterparty: i.counterparty, description: "", amount: i.amount, paid: false, dueDate: i.dueDate || undefined, entries: i.kind === "FS" ? postSalesInvoice(i.amount) : postPurchaseInvoice(i.amount),
         projectId: i.projectId || undefined, lineId: i.lineId || undefined,
       });
       await reloadDocs(org.id);

@@ -14,6 +14,7 @@ export const pl = {
     remove: "Usuń", paid: "Zapłacona", unpaid: "Do zapłaty", pay: "Zapłać", received: "Wpłynęła", toReceive: "Do otrzymania", receive: "Zaksięguj wpływ", manual: "Zapis ręczny",
   },
   form: {
+    dueDate: "Termin płatności", dueDateHint: "Zostaw puste, jeśli nie znasz terminu.",
     kind: "Rodzaj dokumentu", kinds: { FZ: "Faktura kosztowa", FS: "Faktura sprzedaży", PK: "Zapis ręczny (polecenie księgowania)" },
     titleFs: "Nowa faktura sprzedaży", saveFs: "Zaksięguj fakturę sprzedaży", titlePk: "Nowy zapis ręczny", savePk: "Zaksięguj zapis",
     numberPk: "Numer zapisu", descriptionPk: "Opis zapisu", entryN: (n: number) => `Księgowanie ${n}`, debitAccount: "Konto Wn (obciążane)", creditAccount: "Konto Ma (uznawane)",
@@ -103,6 +104,8 @@ export const pl = {
       soonDeadline: (p: Record<string, string | number>) => `Termin zbliża się (${p.date}): ${p.label}`,
       letterOverdue: (p: Record<string, string | number>) => `Odpowiedź na pismo po terminie (${p.date}): ${p.label}`,
       letterSoon: (p: Record<string, string | number>) => `Zbliża się termin odpowiedzi na pismo (${p.date}): ${p.label}`,
+      invoiceOverdue: (p: Record<string, string | number>) => `Faktury po terminie płatności: ${p.count}, razem ${formatMoney(Number(p.sum))} (najstarszy termin ${p.first})`,
+      invoiceDueSoon: (p: Record<string, string | number>) => `Faktury do zapłaty w najbliższych dniach: ${p.count}, razem ${formatMoney(Number(p.sum))} (najbliższy termin ${p.first})`,
       unpaid: (p: Record<string, string | number>) => `Faktury do zapłaty: ${p.count}, razem ${formatMoney(Number(p.sum))}`,
       numberGaps: (p: Record<string, string | number>) => `Luki w numeracji dokumentów: ${p.list}`,
       numberDuplicates: (p: Record<string, string | number>) => `Powtórzone numery dokumentów: ${p.list}`,
