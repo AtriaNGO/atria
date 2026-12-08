@@ -59,3 +59,9 @@ Marka: `brand/BRAND.md`. Kod: małe formularze, UX uporządkowany, tokeny zamias
 - Przeglądy agentów (marka, a11y, księgowa): poprawki naniesione. Otwarte uwagi księgowe „do potwierdzenia”: zwrot dotacji, rozliczanie dotacji w czasie, układ RZiS wg załącznika 6, progi 1 500/3 500 zł.
 - Dług UX: formularz projektu ma ponad 7 pól (do podziału na kroki); toast i komunikaty ładowania do dopracowania.
 - Dokumenty: faktura kosztowa, sprzedaży (z zaksięgowaniem wpływu) i zapis ręczny PK. Wskaźniki projektu (stany wg dodatku B) i wkład własny (finansowy, osobowy, rzeczowy). Brak: formularze UZ/RK/BO,  kadry, delegacje, wyposażenie, pisma, edytor, sprawozdanie roczne, tools/parity, Playwright, logo SVG, CI deploy.
+
+## Stan MVP (8 grudnia 2026, wieczór)
+- **Zrobione:** M0–M8 w wersji demo (19 modułów, UEPiK, kadry, dotacje, pisma, wzory, sprawozdanie), logo i ikony z brandbooka (`docs/brand/`, `apps/web/public/brand/`), 14 testów E2E (w tym axe jasny/ciemny, 360 px, migracja bazy), testy domeny i parity, CI z E2E.
+- **Przeglądy:** marka TAK z uwagami drobnymi; UX (ux-ui-max) TAK po poprawkach; raporty w `docs/reviews/`.
+- **Czeka na decyzję właściciela:** (1) zgoda na instalację Rusta do smoke testu Tauri (M9.5); (2) akceptacja faviconu narysowanego w repo (`apps/web/public/favicon.svg`); (3) przegląd księgowej i zarządu (M9.6): stawki 2026, ulga dla młodych (uproszczenie opisane w DEVIATIONS), układ RZiS i bilansu, zwrot dotacji; (4) czy robić wersję EN (dziś tylko PL, przełącznik języka pominięty).
+- **Znany dług:** pozycje budżetu i księgowanie ręczne mają dużo pól; delegacje bez edycji/usuwania; dwa toasty mogą się nakładać; brak „Cofnij” przy usunięciu organizacji; błędy zapisu obsługuje tylko globalny komunikat.
