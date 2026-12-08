@@ -317,3 +317,6 @@ ul.dash-list{grid-template-columns:minmax(0,1fr)}
   .tpl-aside .draft-list{max-height:132px}
   .tpl-aside .h-sec{margin:0 0 6px}
 }
+.item-foot{flex-wrap:nowrap}
+.item-foot select{flex:0 1 170px;min-width:0;min-height:40px}
+.item-foot .at-btn{flex:none}

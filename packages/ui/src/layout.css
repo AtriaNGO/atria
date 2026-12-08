@@ -199,3 +199,25 @@ main a.at-btn-line,main a.at-btn-line:visited,a.at-btn-line:visited{color:var(--
   main .table-wrap{overflow:auto;max-height:calc(100vh - var(--table-offset,290px))}
   main .table-wrap thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
 }
+
+/* Pola formularzy w stylu shadcn/ui (Input, Select, Textarea): cienka ramka, delikatny cień, pierścień fokusu 3 px.
+   Wysokość 44 px zostaje (cel dotyku z zasad UX), reszta jak w shadcn. */
+.at-field input:not([type="checkbox"]):not([type="radio"]),.at-field select,.at-field textarea,main select,main td input,.at-input{
+  min-height:44px;border:1px solid var(--line-2);border-radius:calc(var(--radius-md) - 4px);background:var(--surface);color:var(--ink);
+  box-shadow:0 1px 2px rgb(0 0 0 / .05);font:400 15px/1.4 var(--font-sans);padding:0 12px;
+  transition:border-color var(--dur-fast),box-shadow var(--dur-fast);outline:none}
+.at-field textarea{padding:10px 12px;line-height:1.5}
+.at-field input.mono,main td input.mono{font-family:var(--font-mono)}
+.at-field input::placeholder,.at-field textarea::placeholder{color:var(--ink-3)}
+.at-field input:hover,.at-field select:hover,.at-field textarea:hover,main select:hover,main td input:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line-2))}
+.at-field input:focus-visible,.at-field select:focus-visible,.at-field textarea:focus-visible,main select:focus-visible,main td input:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.at-field[data-invalid="true"] input,.at-field[data-invalid="true"] select,.at-field[data-invalid="true"] textarea{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.at-field input:disabled,.at-field select:disabled,.at-field textarea:disabled{opacity:.5;cursor:not-allowed}
+.at-field input[readonly]{background:var(--surface-2)}
+/* Select jak w shadcn: bez natywnej strzałki, chevron Lucide po prawej */
+.at-field select,main select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.at-field label{font:600 14px/1.4 var(--font-sans)}
+@media (forced-colors:active){.at-field input,.at-field select,.at-field textarea,main select{border:1px solid CanvasText}}

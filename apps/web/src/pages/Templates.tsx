@@ -26,14 +26,14 @@ export function TemplatesPage() {
   const date = vars.data || today();
   const autoNo = nextDraftNumber(id, date, drafts.filter((d) => d.id !== draftId), letters);
   const number = manualNo ?? autoNo;
-  const base = { organizacja: org.name, nip: org.nip, krs: org.krs, numer: number, ...vars };
+  const base = { organizacja: org.name, nip: org.nip, krs: org.krs, numer: number, ...vars, data: formatDate(date) };
   const generated = fillTemplate(t.templates.bodies[id], base);
   const text = edited ?? generated;
   const missing = unfilledMarkers(text);
   const name = t.templates.names[id];
   const header = head?.header ?? org.letterhead ?? "";
   const footer = head?.footer ?? org.letterFooter ?? "";
-  const full = [header, text, footer].filter((x) => x.trim()).join("\n\n");
+  const full = [header, text, footer].filter((x) => x.trim()).join("\n\n") + "\n\n\n" + t.templates.generatedBy;
   const pick = (k: TemplateId) => { setId(k); setEdited(null); setManualNo(null); setDraftId(undefined); setDraftName(""); setMsg(""); };
   const download = () => {
     const url = URL.createObjectURL(new Blob([toWordHtml(name, full)], { type: "application/msword" }));
