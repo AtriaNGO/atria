@@ -24,8 +24,8 @@ function NewItem({ onClose }: { onClose: () => void }) {
         await addEquipment({ kind: k, number: nextEquipmentNumber(k, v.date, equipment), name: v.name.trim(), date: v.date, value, location: v.location.trim() || undefined, holder: v.holder.trim() || undefined, projectId: v.projectId || undefined, documentNumber: v.documentNumber.trim() || undefined });
         onClose();
       }}>
-        <Field label={t.equipment.name} autoComplete="off" value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-        <Field label={t.equipment.value} mono inputMode="decimal" value={v.value} error={err.value} onChange={(e) => setV({ ...v, value: e.target.value })} />
+        <Field required label={t.equipment.name} autoComplete="off" value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+        <Field required label={t.equipment.value} mono inputMode="decimal" value={v.value} error={err.value} onChange={(e) => setV({ ...v, value: e.target.value })} />
         <Field label={t.equipment.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
         <div className="at-field"><label htmlFor="ek">{t.equipment.kind}</label>
           <span className="hint">{t.equipment.suggest(t.equipment.kinds[suggested])}</span>

@@ -40,7 +40,7 @@ export const pl = {
     errNip: "Ten NIP nie wygląda poprawnie. Sprawdź cyfry.", errYear: "Wpisz rok z czterech cyfr, np. 2026.", regime: "Jak prowadzisz księgi?", full: "Pełna księgowość",
     fullHint: "Każdy dokument jest zapisywany na kontach (dekret), z zestawieniem sald i bilansem. Wybierz, jeśli współpracujesz z księgową.",
     uepik: "Uproszczona ewidencja przychodów i kosztów", uepikHint: "Bez podwójnego zapisu. Wybierz, jeśli tak zdecydował zarząd.", year: "Rok obrotowy",
-    startWith: "Od czego zaczynasz?", empty: "Od zera", emptyHint: "Pusta organizacja.", withSample: "Z przykładowymi dokumentami", withSampleHint: "Dwie faktury, żeby zobaczyć, jak to działa.",
+    startWith: "Od czego zaczynasz?", empty: "Od zera", emptyHint: "Pusta organizacja.", withSample: "Z przykładowymi danymi", withSampleHint: "Dokumenty, projekt, wnioski, osoby, pisma i wyposażenie, żeby zobaczyć, jak to działa. Zapisują się w tej organizacji i usuniesz je razem z nią, więc to wybór do prób, nie do prawdziwych ksiąg.",
     next: "Dalej", back: "Wstecz", finish: "Utwórz organizację",
   },
   settings: {

@@ -103,7 +103,9 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   await form.getByLabel("Plan").nth(1).fill("1000,00");
   await form.getByRole("button", { name: "Zapisz projekt" }).click();
   await expect(form).toBeHidden();
-  await page.getByRole("region", { name: "Projekt E2E" }).getByRole("button", { name: "Przesuń środki" }).click();
+  const card = page.getByRole("region", { name: "Projekt E2E" });
+  await card.getByText("Więcej", { exact: true }).click();
+  await card.getByRole("button", { name: "Przesuń środki" }).click();
   const shift = page.getByRole("dialog");
   await shift.getByLabel("Kwota").fill("500,00");
   await shift.getByRole("button", { name: "Przesuń", exact: true }).click();

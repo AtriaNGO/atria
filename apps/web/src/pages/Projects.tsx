@@ -127,7 +127,7 @@ export function ProjectsPage() {
                 </table>
               </div>
               <ProjectExtras project={p} />
-              <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
+              <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
             </Card>
           </section>
         );

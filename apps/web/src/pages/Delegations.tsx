@@ -11,7 +11,7 @@ const isDelegation = (d: { number: string; kind: string }) => d.kind === "PK" &&
 function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => void }) {
   const { addDelegation, docs, org } = useStore();
   const year = org?.fiscalYear ?? new Date().getFullYear();
-  const next = docs.filter(isDelegation).length + 1;
+  const next = Math.max(0, ...docs.filter(isDelegation).map((d) => Number(d.number.split("/")[2]) || 0)) + 1;
   const [v, setV] = useState({ personId: people[0]?.id ?? "", purpose: "", start: now(), end: now(), vehicle: "" as "" | Vehicle, km: "", b: "0", l: "0", d: "0", tickets: "", lodging: "", other: "" });
   const [more, setMore] = useState(false);
   const [touched, setTouched] = useState(false);

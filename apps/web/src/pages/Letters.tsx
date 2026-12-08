@@ -35,8 +35,8 @@ function NewLetter({ onClose }: { onClose: () => void }) {
         </fieldset>
         <Field label={t.letters.date} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNumberEdit(null); }} />
         <Field label={t.letters.number} hint={t.letters.numberHint} mono value={number} error={err.number} onChange={(e) => setNumberEdit(e.target.value)} />
-        <Field label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={err.party} onChange={(e) => setV({ ...v, party: e.target.value })} />
-        <Field label={t.letters.subject} autoComplete="off" value={v.subject} error={err.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />
+        <Field required label={dir === "out" ? t.letters.partyOut : t.letters.partyIn} autoComplete="off" value={v.party} error={err.party} onChange={(e) => setV({ ...v, party: e.target.value })} />
+        <Field required label={t.letters.subject} autoComplete="off" value={v.subject} error={err.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} />
         {dir === "in" && <Field label={t.letters.replyDue} hint={t.letters.replyDueHint} type="date" value={v.replyDue} onChange={(e) => setV({ ...v, replyDue: e.target.value })} />}
         <div className="actions"><Button variant="accent" type="submit">{t.letters.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
       </form>

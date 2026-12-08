@@ -21,3 +21,8 @@ Naprawione dodatkowo: formularz projektu (rzadkie pola pod „Więcej szczegół
 ## Ponowny przegląd (commit 49b144f): werdykt UX TAK, zero „blokuje”
 Blokery (budżet pól, Cofnij) uznane za zamknięte. Po przeglądzie naprawiono: usunięcie projektu w jednym kroku z Cofnij, „Usuń” osoby w menu „Więcej”.
 Otwarte (ważne/drobne): pola pozycji budżetu i księgowania ręcznego (liczba pól, oznaczenia, błędy przy polu), delegacje bez edycji/usuwania, dwa toasty naraz (Dokumenty i globalny), axe nie obejmuje otwartych formularzy, ujednolicenie „Więcej”.
+
+## Aktualizacja po c3a7cd4 (przegląd całej aplikacji: marka, UX, a11y kalendarza)
+- Marka: TAK (0 blokujących). UX: NIE z jedną uwagą blokującą (opis opcji „z przykładowymi danymi” w onboardingu), naprawioną: tekst mówi teraz prawdę o zakresie danych i o tym, że usuwa się je razem z organizacją.
+- Naprawione: numeracja delegacji (maksimum + 1), pola wymagane w pismach, wyposażeniu i wnioskach, „Przesuń środki” w „Więcej” (max 2 przyciski), kalendarz (etykiety, legenda, aria-live, lokalna data).
+- Otwarte (świadomie): kalendarz bez terminów płatności faktur i odpowiedzi na pisma (pulpit je ma), linki w liście terminów, stan ładowania/błędu przy wczytaniu przykładu, Cofnij zamiast „Na pewno?” dla pism i wniosków, dwa toasty w Dokumentach, ujednolicenie „Więcej”, karta przykładu w onboardingu z dwoma przyciskami, panel dostępności w pasku, drobne marki (inline px, #fff/#000 w druku).

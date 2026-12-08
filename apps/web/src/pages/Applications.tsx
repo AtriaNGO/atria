@@ -22,9 +22,9 @@ function NewApplication({ onClose }: { onClose: () => void }) {
         await addApplication({ name: v.name.trim(), funder: v.funder.trim(), amount, status: v.status, resultDate: v.resultDate || undefined });
         onClose();
       }}>
-        <Field label={t.applications.name} value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+        <Field required label={t.applications.name} value={v.name} error={err.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
         <Field label={t.applications.funder} value={v.funder} onChange={(e) => setV({ ...v, funder: e.target.value })} />
-        <Field label={t.applications.amount} mono inputMode="decimal" value={v.amount} error={err.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} />
+        <Field required label={t.applications.amount} mono inputMode="decimal" value={v.amount} error={err.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} />
         <div className="at-field"><label htmlFor="ast">{t.applications.status}</label>
           <select id="ast" value={v.status} onChange={(e) => setV({ ...v, status: e.target.value as ApplicationStatus })}>
             {STATUS_ORDER.map((s) => <option key={s} value={s}>{t.applications.statuses[s]}</option>)}
