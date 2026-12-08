@@ -29,7 +29,7 @@ export function OnboardingPage() {
 
       {step === 0 && orgs.length === 0 && (
         <Card>
-          <h3>{t.onboarding.sampleTitle}</h3>
+          <h2 className="h3">{t.onboarding.sampleTitle}</h2>
           <p>{t.onboarding.sampleText}</p>
           <div className="actions"><Button variant="line" onClick={() => void loadSample("full")}>{t.onboarding.sampleCta}</Button><Button variant="line" onClick={() => void loadSample("uepik")}>{t.onboarding.sampleUepikCta}</Button></div>
         </Card>

@@ -32,20 +32,20 @@ export function SettingsPage() {
     <>
       <PageHead title={t.settings.title} lead={t.settings.lead} />
       <Card>
-        <h3>{t.settings.org}</h3>
+        <h2 className="h3">{t.settings.org}</h2>
         <Field label={t.onboarding.name} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name.trim() !== org.name && updateOrg({ name: name.trim() })} />
         <p>{t.onboarding.regime}: <strong>{org.regime === "full" ? t.onboarding.full : t.onboarding.uepik}</strong> · {t.onboarding.year}: <span className="num">{org.fiscalYear}</span></p>
         {org.example && <p><Badge tone="warn">{t.app.example}</Badge></p>}
       </Card>
       <div style={{ height: 16 }} />
       <Card>
-        <h3>{t.settings.orgs}</h3>
+        <h2 className="h3">{t.settings.orgs}</h2>
         <ul className="plain">{orgs.map((o) => <li key={o.id}>{o.name}{o.id === org.id ? ` (${t.settings.current})` : <> <Button variant="line" aria-label={`${t.settings.switchTo} ${o.name}`} onClick={() => switchOrg(o.id)}>{t.settings.switchTo}</Button></>}</li>)}</ul>
         <Button variant="line" onClick={() => switchOrg(null)}>{t.settings.addOrg}</Button>
       </Card>
       <div style={{ height: 16 }} />
       <Card>
-        <h3>{t.settings.backup.title}</h3>
+        <h2 className="h3">{t.settings.backup.title}</h2>
         <p>{t.settings.backup.text}</p>
         <p className="muted">{last ? t.settings.backup.last(formatDate(last)) : t.settings.backup.never}</p>
         <div className="actions">
@@ -69,7 +69,7 @@ export function SettingsPage() {
       </Card>
       <div style={{ height: 16 }} />
       <Card>
-        <h3>{t.settings.danger}</h3>
+        <h2 className="h3">{t.settings.danger}</h2>
         <p>{t.settings.deleteText}</p>
         <p className="muted">{t.settings.deleteScope(docs.length, projects.length)}</p>
         {confirm ? (

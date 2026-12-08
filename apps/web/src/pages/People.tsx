@@ -146,7 +146,7 @@ export function PeoplePage() {
               </li>
             ))}
           </ul>
-          {add}
+          <Button variant="line" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>
         </>
       )}
       <h2 style={{ marginTop: 32 }}>{t.hr.summary}</h2>

@@ -1,0 +1,16 @@
+# Przegląd UX (ui-ux-pro-max) i zgodności z brandbookiem, grudzień 2026
+
+Przeglądy wykonane przez agentów `recenzent-ux` i `straznik-marki` w świeżym kontekście, na kodzie po commicie bb1784b. Brandbook z paczki Atria.zip leży w `docs/brand/`.
+
+## Marka: werdykt TAK, z poprawkami (zero „blokuje”)
+Naprawione: więcej niż 2 przyciski w rzędzie (Szablony, Pisma, Projekty → „Więcej” i Seg), podwójny przycisk zamknięcia w panelu dostępności, panel dostępności w i18n, mono tylko dla danych, `summary` jako `.at-btn`.
+Otwarte (drobne): przełącznik PL/EN (brak runtime EN), panel dostępności w pasku zamiast na dole szuflady, `#fff/#000` w stylu druku, style inline zamiast `--space-*`.
+
+## UX: werdykt NIE przed poprawkami
+Naprawione: oznaczenie pól wymaganych („(wymagane)” + `required`), jedno główne działanie na ekranie kadr, hierarchia nagłówków (h2 zamiast h3), usunięcie wkładu własnego przez `ConfirmRemove`, filtr pism jako Seg.
+Otwarte:
+1. Budżet pól: formularz projektu, dokumentu, delegacji (kroki).
+2. Cofnij (toast) dla usunięć poza dokumentami; podgląd różnic przy wczytaniu kopii.
+3. Stany ładowanie/błąd na każdej stronie, obsługa błędów zapisu per formularz.
+4. Podsumowanie błędów nad przyciskiem zapisu, błąd przy polu w pozycji budżetu i godzinach.
+5. Fokus po zmianie stanu (kopia, rozwinięcie „Więcej”), jawne domyślne w delegacjach, akcje w kartach tabel na 360 px.

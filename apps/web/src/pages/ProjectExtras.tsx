@@ -3,6 +3,7 @@ import { contributionSummary, indicatorState, parseMoney, type ContributionKind,
 import { Badge, Button, Field, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { ConfirmRemove } from "../ConfirmRemove";
 
 const TONE: Record<IndicatorState, "ok" | "warn" | "bad" | "info"> = { noValue: "info", done: "ok", aboveMin: "ok", belowAfterEnd: "bad", atRisk: "warn", inProgress: "info" };
 const KINDS: ContributionKind[] = ["financial", "personal", "inkind"];
@@ -100,7 +101,7 @@ export function ProjectExtras({ project }: { project: Project }) {
                 <td data-label={t.extras.cKind}>{t.extras.kinds[c.kind]}</td>
                 <td data-label={t.extras.cDate} className="mono">{formatDate(c.date)}</td>
                 <td data-label={t.extras.cAmount} className="num">{formatMoney(c.amount)}</td>
-                <td><Button variant="line" onClick={() => void updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) })}>{t.extras.remove}</Button></td>
+                <td><ConfirmRemove label={t.extras.remove} name={`${t.extras.kinds[c.kind]} ${formatMoney(c.amount)}`} onConfirm={() => updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) })} /></td>
               </tr>))}
             </tbody>
           </table>
