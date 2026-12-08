@@ -25,3 +25,7 @@ Demo jest oznaczone „do weryfikacji księgowej”. Ten dokument wskazuje, co s
 
 ## Jak zgłaszać uwagi
 Wpisz do `docs/reviews/M-ksiegowa-ngo-ludzka.md`: obszar, ekran, co jest błędne, jak powinno być, podstawa prawna. Uwagi „blokuje” zatrzymują pilotaż.
+
+## Dodane 2026-12-08: ewidencja uproszczona (UEPiK)
+1. Rachunek do umowy i delegacja w UEPiK tworzą jeden wpis kosztu uzyskania przychodu (kol. 11) na kwotę brutto. Składki ZUS płatnika wpisuje się osobno przy zapłacie. Czy to ujęcie jest poprawne?
+2. Darowizna w UEPiK to przychód z działalności nieodpłatnej (kol. 7) oznaczony „To darowizna”. Czy kolumna jest właściwa?
