@@ -322,3 +322,7 @@ ul.dash-list{grid-template-columns:minmax(0,1fr)}
 .item-foot .at-btn{flex:none}
 /* Ledger ma jeden krój (400): nagłówki sekcji bez sztucznego pogrubienia */
 .h-sec{font-weight:400}
+/* Ikona usuwania w wierszu tabeli: wyśrodkowana z przyciskiem obok */
+.at-table td .iconbtn{vertical-align:middle}
+.at-table td.actions{white-space:nowrap}
+.at-table td.actions .at-btn{vertical-align:middle}
