@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Letter, Person, Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
+import type { Equipment, Letter, Person, Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
 
 /** Kontrakty repozytoriów. Każde zapytanie o dane jest ograniczone do organizacji (SaaS-ready). */
 export interface DocumentRepository {
@@ -34,7 +34,12 @@ export interface LetterRepository {
   save(l: Letter): Promise<void>;
   remove(org: OrganizationId, id: string): Promise<void>;
 }
-export interface Repositories { letters: LetterRepository; documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository; applications: ApplicationRepository; people: PersonRepository }
+export interface EquipmentRepository {
+  list(org: OrganizationId): Promise<Equipment[]>;
+  save(e: Equipment): Promise<void>;
+  remove(org: OrganizationId, id: string): Promise<void>;
+}
+export interface Repositories { equipment: EquipmentRepository; letters: LetterRepository; documents: DocumentRepository; organizations: OrganizationRepository; projects: ProjectRepository; applications: ApplicationRepository; people: PersonRepository }
 
 export interface Session { organizationId: OrganizationId | null; userId: string }
 
@@ -56,6 +61,7 @@ class AtriaDb extends Dexie {
   applications!: Table<Application, string>;
   people!: Table<Person, string>;
   letters!: Table<Letter, string>;
+  equipment!: Table<Equipment, string>;
   constructor() {
     super("atria");
     this.version(1).stores({ documents: "id, organizationId, [organizationId+date]" });
@@ -64,6 +70,7 @@ class AtriaDb extends Dexie {
     this.version(4).stores({ applications: "id, organizationId" });
     this.version(5).stores({ people: "id, organizationId" });
     this.version(6).stores({ letters: "id, organizationId" });
+    this.version(7).stores({ equipment: "id, organizationId" });
   }
 }
 
@@ -86,6 +93,11 @@ export function createDexieRepositories(): Repositories {
       save: async (p) => { await db.people.put(p); },
       remove: async (org, id) => { await db.people.where({ id, organizationId: org }).delete(); },
     },
+    equipment: {
+      list: (org) => db.equipment.where("organizationId").equals(org).toArray(),
+      save: async (e) => { await db.equipment.put(e); },
+      remove: async (org, id) => { await db.equipment.where({ id, organizationId: org }).delete(); },
+    },
     letters: {
       list: (org) => db.letters.where("organizationId").equals(org).toArray(),
       save: async (l) => { await db.letters.put(l); },
@@ -100,7 +112,8 @@ export function createDexieRepositories(): Repositories {
       list: () => db.organizations.toArray(),
       save: async (o) => { await db.organizations.put(o); },
       remove: async (id) => {
-        await db.transaction("rw", [db.documents, db.organizations, db.projects, db.applications, db.people, db.letters], async () => {
+        await db.transaction("rw", [db.documents, db.organizations, db.projects, db.applications, db.people, db.letters, db.equipment], async () => {
+          await db.equipment.where("organizationId").equals(id).delete();
           await db.letters.where("organizationId").equals(id).delete();
           await db.people.where("organizationId").equals(id).delete();
           await db.applications.where("organizationId").equals(id).delete();
@@ -120,6 +133,7 @@ export function createMemoryRepositories(): Repositories {
   const applications = new Map<string, Application>();
   const people = new Map<string, Person>();
   const letters = new Map<string, Letter>();
+  const equipment = new Map<string, Equipment>();
   return {
     documents: {
       list: async (org) => [...docs.values()].filter((d) => d.organizationId === org).sort((a, b) => a.date.localeCompare(b.date)),
@@ -137,6 +151,11 @@ export function createMemoryRepositories(): Repositories {
       save: async (p) => { people.set(p.id, p); },
       remove: async (org, id) => { if (people.get(id)?.organizationId === org) people.delete(id); },
     },
+    equipment: {
+      list: async (org) => [...equipment.values()].filter((e) => e.organizationId === org),
+      save: async (e) => { equipment.set(e.id, e); },
+      remove: async (org, id) => { if (equipment.get(id)?.organizationId === org) equipment.delete(id); },
+    },
     letters: {
       list: async (org) => [...letters.values()].filter((l) => l.organizationId === org),
       save: async (l) => { letters.set(l.id, l); },
@@ -150,7 +169,7 @@ export function createMemoryRepositories(): Repositories {
     organizations: {
       list: async () => [...orgs.values()],
       save: async (o) => { orgs.set(o.id, o); },
-      remove: async (id) => { orgs.delete(id); for (const [k, x] of letters) if (x.organizationId === id) letters.delete(k); for (const [k, x] of people) if (x.organizationId === id) people.delete(k); for (const [k, a] of applications) if (a.organizationId === id) applications.delete(k); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
+      remove: async (id) => { orgs.delete(id); for (const [k, x] of letters) if (x.organizationId === id) letters.delete(k); for (const [k, x] of equipment) if (x.organizationId === id) equipment.delete(k); for (const [k, x] of people) if (x.organizationId === id) people.delete(k); for (const [k, a] of applications) if (a.organizationId === id) applications.delete(k); for (const [k, p] of projects) if (p.organizationId === id) projects.delete(k); for (const [k, d] of docs) if (d.organizationId === id) docs.delete(k); },
     },
   };
 }

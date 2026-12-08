@@ -4,7 +4,7 @@ export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
   nav: {
     groups: { start: "Start", books: "Księgowość", org: "Organizacja", grants: "Dotacje", people: "Ludzie" },
-    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów",
+    dashboard: "Pulpit", documents: "Dokumenty księgowe", trial: "Obroty i salda (ZOiS)", journal: "Dziennik", statement: "Wyciąg bankowy", projects: "Projekty", deadlines: "Terminy", settlements: "Rozrachunki", chart: "Plan kont", donations: "Darowizny", applications: "Wnioski grantowe", people: "Kadry i umowy", delegations: "Delegacje i kilometrówka", uepikEntries: "Przychody i koszty", uepikStatement: "Zestawienie przychodów i kosztów", result: "Wynik i zamknięcie roku", annual: "Sprawozdanie roczne", letters: "Pisma", templates: "Wzory dokumentów", equipment: "Wyposażenie",
     menu: "Menu", settings: "Ustawienia", close: "Zamknij menu", theme: "Zmień motyw",
   },
   documents: {
@@ -53,6 +53,15 @@ export const pl = {
       done: "Kopia wczytana.",
       errors: { json: "Ten plik nie jest poprawnym plikiem kopii (nie da się go odczytać).", format: "To nie jest plik kopii z Atrii.", version: "Ta kopia pochodzi z nowszej wersji aplikacji i nie da się jej wczytać.", content: "W pliku brakuje danych albo są niespójne." },
     },
+  },
+  equipment: {
+    title: "Wyposażenie", lead: "Ewidencja sprzętu i środków trwałych organizacji.", add: "Dodaj pozycję",
+    kind: "Rodzaj", kinds: { W: "Wyposażenie", ST: "Środek trwały", WNiP: "Wartość niematerialna i prawna" } as Record<string, string>,
+    suggest: (k: string) => `Podpowiedź na podstawie wartości: ${k}. Progi do potwierdzenia przez księgową.`,
+    number: "Numer", name: "Nazwa", date: "Data nabycia", value: "Wartość", location: "Miejsce", holder: "Osoba odpowiedzialna", project: "Projekt", docNumber: "Numer faktury lub dokumentu", none: "Bez projektu",
+    status: "Stan", inUse: "W użyciu", writtenOff: (d: string) => `Wycofane ${d}`, writeOff: "Wycofaj z użycia", restore: "Przywróć", remove: "Usuń", save: "Zapisz pozycję",
+    emptyTitle: "Brak pozycji", emptyText: "Dodaj pierwszy sprzęt, a nadamy mu numer.", totals: "Razem w użyciu", more: "Więcej szczegółów",
+    print: "Drukuj wykaz", errName: "Podaj nazwę.", errValue: "Podaj wartość większą od zera.",
   },
   templates: {
     title: "Wzory dokumentów", lead: "Wybierz wzór, uzupełnij i wydrukuj albo pobierz. Znaczniki w nawiasach {{ }} uzupełniamy za ciebie.",

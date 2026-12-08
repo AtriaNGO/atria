@@ -360,3 +360,16 @@ describe("wzory dokumentów", () => {
     expect(html).toContain("<p>b</p>");
   });
 });
+
+import { equipmentTotals, nextEquipmentNumber, suggestEquipmentKind } from "./equipment";
+describe("wyposażenie", () => {
+  it("numeruje osobno wg rodzaju i roku, podpowiada rodzaj po wartości", () => {
+    expect(nextEquipmentNumber("W", "2026-02-01", [{ kind: "W", number: "W/2026/3" }, { kind: "ST", number: "ST/2026/9" }])).toBe("W/2026/4");
+    expect(nextEquipmentNumber("ST", "2027-02-01", [{ kind: "ST", number: "ST/2026/9" }])).toBe("ST/2027/1");
+    expect(suggestEquipmentKind(350000)).toBe("W");
+    expect(suggestEquipmentKind(350001)).toBe("ST");
+  });
+  it("sumy pomijają wycofane pozycje", () => {
+    expect(equipmentTotals([{ kind: "W", value: 100 }, { kind: "W", value: 50, writtenOff: "2026-01-01" }, { kind: "ST", value: 400000 }])).toEqual({ W: 100, ST: 400000, WNiP: 0 });
+  });
+});

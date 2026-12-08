@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { equipmentTotals, nextEquipmentNumber, parseMoney, suggestEquipmentKind, type EquipmentKind } from "@atria/domain";
+import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
+import { formatDate, formatMoney, t } from "@atria/i18n";
+import { useStore } from "../store";
+
+const today = () => new Date().toISOString().slice(0, 10);
+const KINDS: EquipmentKind[] = ["W", "ST", "WNiP"];
+
+function NewItem({ onClose }: { onClose: () => void }) {
+  const { equipment, projects, addEquipment } = useStore();
+  const [v, setV] = useState({ name: "", value: "", date: today(), location: "", holder: "", projectId: "", documentNumber: "" });
+  const [kind, setKind] = useState<EquipmentKind | null>(null);
+  const [touched, setTouched] = useState(false);
+  const value = parseMoney(v.value) ?? 0;
+  const suggested = suggestEquipmentKind(value);
+  const k = kind ?? suggested;
+  const err = { name: v.name.trim() ? null : t.equipment.errName, value: value > 0 ? null : t.equipment.errValue };
+  return (
+    <Sheet title={t.equipment.add} titleId="ne" onClose={onClose}>
+      <form noValidate onSubmit={async (e) => {
+        e.preventDefault();
+        if (err.name || err.value) return setTouched(true);
+        await addEquipment({ kind: k, number: nextEquipmentNumber(k, v.date, equipment), name: v.name.trim(), date: v.date, value, location: v.location.trim() || undefined, holder: v.holder.trim() || undefined, projectId: v.projectId || undefined, documentNumber: v.documentNumber.trim() || undefined });
+        onClose();
+      }}>
+        <Field label={t.equipment.name} autoComplete="off" value={v.name} error={touched ? err.name : null} onChange={(e) => setV({ ...v, name: e.target.value })} />
+        <Field label={t.equipment.value} mono inputMode="decimal" value={v.value} error={touched ? err.value : null} onChange={(e) => setV({ ...v, value: e.target.value })} />
+        <Field label={t.equipment.date} type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
+        <div className="at-field"><label htmlFor="ek">{t.equipment.kind}</label>
+          <span className="hint">{t.equipment.suggest(t.equipment.kinds[suggested])}</span>
+          <select id="ek" value={k} onChange={(e) => setKind(e.target.value as EquipmentKind)}>{KINDS.map((x) => <option key={x} value={x}>{t.equipment.kinds[x]}</option>)}</select></div>
+        <details><summary>{t.equipment.more}</summary>
+          <Field label={t.equipment.location} autoComplete="off" value={v.location} onChange={(e) => setV({ ...v, location: e.target.value })} />
+          <Field label={t.equipment.holder} autoComplete="off" value={v.holder} onChange={(e) => setV({ ...v, holder: e.target.value })} />
+          <Field label={t.equipment.docNumber} autoComplete="off" value={v.documentNumber} onChange={(e) => setV({ ...v, documentNumber: e.target.value })} />
+          <div className="at-field"><label htmlFor="ep">{t.equipment.project}</label>
+            <select id="ep" value={v.projectId} onChange={(e) => setV({ ...v, projectId: e.target.value })}><option value="">{t.equipment.none}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        </details>
+        <div className="actions"><Button variant="accent" type="submit">{t.equipment.save}</Button><Button variant="line" onClick={onClose}>{t.form.cancel}</Button></div>
+      </form>
+    </Sheet>
+  );
+}
+
+export function EquipmentPage() {
+  const { equipment, writeOffEquipment, removeEquipment } = useStore();
+  const [open, setOpen] = useState(false);
+  const rows = [...equipment].sort((a, b) => a.number.localeCompare(b.number, "pl", { numeric: true }));
+  const totals = equipmentTotals(equipment);
+  return (
+    <>
+      <PageHead title={t.equipment.title} lead={t.equipment.lead} actions={<Button variant="accent" onClick={() => setOpen(true)}>{t.equipment.add}</Button>} />
+      {equipment.length === 0 ? (
+        <EmptyState title={t.equipment.emptyTitle} text={t.equipment.emptyText} action={<Button variant="accent" onClick={() => setOpen(true)}>{t.equipment.add}</Button>} />
+      ) : (
+        <Card>
+          <p>{t.equipment.totals}: {KINDS.map((k) => <span key={k} style={{ marginRight: 16 }}>{t.equipment.kinds[k]} <strong className="num">{formatMoney(totals[k])}</strong></span>)}</p>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.equipment.title}>
+            <table>
+              <caption className="sr-only">{t.equipment.title}</caption>
+              <thead><tr><th>{t.equipment.number}</th><th>{t.equipment.name}</th><th>{t.equipment.date}</th><th>{t.equipment.value}</th><th>{t.equipment.status}</th><th><span className="sr-only">{t.equipment.remove}</span></th></tr></thead>
+              <tbody>
+                {rows.map((e) => (
+                  <tr key={e.id}>
+                    <td data-label={t.equipment.number} className="num">{e.number}</td>
+                    <td data-label={t.equipment.name}>{e.name}{e.holder ? <><br /><span className="muted">{e.holder}{e.location ? `, ${e.location}` : ""}</span></> : null}</td>
+                    <td data-label={t.equipment.date}>{formatDate(e.date)}</td>
+                    <td data-label={t.equipment.value} className="num">{formatMoney(e.value)}</td>
+                    <td data-label={t.equipment.status}>{e.writtenOff ? <Badge tone="warn">{t.equipment.writtenOff(formatDate(e.writtenOff))}</Badge> : <Badge tone="ok">{t.equipment.inUse}</Badge>}</td>
+                    <td className="actions">
+                      <Button variant="line" onClick={() => writeOffEquipment(e.id, e.writtenOff ? undefined : today())}>{e.writtenOff ? t.equipment.restore : t.equipment.writeOff}</Button>
+                      <Button variant="line" onClick={() => removeEquipment(e.id)}>{t.equipment.remove}</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+      {open && <NewItem onClose={() => setOpen(false)} />}
+    </>
+  );
+}

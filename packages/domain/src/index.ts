@@ -17,3 +17,4 @@ export * from "./delegation";
 export * from "./annual";
 export * from "./letters";
 export * from "./templates";
+export * from "./equipment";
