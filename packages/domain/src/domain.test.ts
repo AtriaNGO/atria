@@ -248,8 +248,8 @@ describe("kadry: rachunki, PESEL", () => {
     const r = calcPayroll({ type: "zlecenie", gross: 100000, zus: "full", under26: false });
     expect(r.social).toBe(9760 + 1500); // 112,60 zł
     expect(r.health).toBe(Math.round(((100000 - 11260) * 9) / 100)); // 798,89 * 0,09 = 79,86
-    expect(r.taxBase).toBe(Math.round((100000 - 11260 - 20000) / 100) * 100); // 687,40 -> 687 zł
-    expect(r.pit).toBe(8200); // 12% z 687 zł = 82,44 -> 82 zł
+    expect(r.taxBase).toBe(71000); // koszty 20% od (brutto − składki społeczne): 709,92 -> 710 zł
+    expect(r.pit).toBe(8500); // 12% z 710 zł = 85,20 -> 85 zł
     expect(r.net).toBe(100000 - r.employeeZus - r.pit);
     expect(r.employerZus).toBeGreaterThan(0);
   });

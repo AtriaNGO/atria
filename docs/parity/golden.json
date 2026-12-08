@@ -1,0 +1,2971 @@
+{
+ "generatedFrom": "docs/sketch/ksiegi-ngo-demo.html",
+ "lineRange": [
+  {
+   "in": {
+    "plan": 0,
+    "pct": 0,
+    "mode": "change"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 0,
+    "pct": 0,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 0,
+    "pct": 10,
+    "mode": "change"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 0,
+    "pct": 10,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 0,
+    "pct": 20,
+    "mode": "change"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 0,
+    "pct": 20,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 0
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 0,
+    "mode": "change"
+   },
+   "out": {
+    "min": 100000,
+    "max": 100000
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 0,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 100000
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 10,
+    "mode": "change"
+   },
+   "out": {
+    "min": 90000,
+    "max": 110000
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 10,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 110000
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 20,
+    "mode": "change"
+   },
+   "out": {
+    "min": 80000,
+    "max": 120000
+   }
+  },
+  {
+   "in": {
+    "plan": 100000,
+    "pct": 20,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 120000
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 0,
+    "mode": "change"
+   },
+   "out": {
+    "min": 123457,
+    "max": 123457
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 0,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 123457
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 10,
+    "mode": "change"
+   },
+   "out": {
+    "min": 111112,
+    "max": 135802
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 10,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 135802
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 20,
+    "mode": "change"
+   },
+   "out": {
+    "min": 98766,
+    "max": 148148
+   }
+  },
+  {
+   "in": {
+    "plan": 123457,
+    "pct": 20,
+    "mode": "increase"
+   },
+   "out": {
+    "min": 0,
+    "max": 148148
+   }
+  }
+ ],
+ "tripCalc": [
+  {
+   "in": {
+    "hours": 0,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 4,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 4,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 4,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 8,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 2250,
+    "other": 11250,
+    "total": 18790
+   }
+  },
+  {
+   "in": {
+    "hours": 8,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 8,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 10,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 2250,
+    "other": 11250,
+    "total": 18790
+   }
+  },
+  {
+   "in": {
+    "hours": 10,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 10,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 12,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 2250,
+    "other": 11250,
+    "total": 18790
+   }
+  },
+  {
+   "in": {
+    "hours": 12,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 12,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 12.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 4500,
+    "other": 11250,
+    "total": 21040
+   }
+  },
+  {
+   "in": {
+    "hours": 12.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 12.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 24,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 4500,
+    "other": 11250,
+    "total": 21040
+   }
+  },
+  {
+   "in": {
+    "hours": 24,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 24,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 30,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 6750,
+    "other": 11250,
+    "total": 23290
+   }
+  },
+  {
+   "in": {
+    "hours": 30,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 2250,
+    "other": 11250,
+    "total": 18790
+   }
+  },
+  {
+   "in": {
+    "hours": 30,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 32.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 9000,
+    "other": 11250,
+    "total": 25540
+   }
+  },
+  {
+   "in": {
+    "hours": 32.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 4500,
+    "other": 11250,
+    "total": 21040
+   }
+  },
+  {
+   "in": {
+    "hours": 32.5,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 36,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 9000,
+    "other": 11250,
+    "total": 25540
+   }
+  },
+  {
+   "in": {
+    "hours": 36,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 4500,
+    "other": 11250,
+    "total": 21040
+   }
+  },
+  {
+   "in": {
+    "hours": 36,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 48,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 9000,
+    "other": 11250,
+    "total": 25540
+   }
+  },
+  {
+   "in": {
+    "hours": 48,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 4500,
+    "other": 11250,
+    "total": 21040
+   }
+  },
+  {
+   "in": {
+    "hours": 48,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 50,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 11250,
+    "other": 11250,
+    "total": 27790
+   }
+  },
+  {
+   "in": {
+    "hours": 50,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 1,
+    "mL": 1,
+    "mD": 1,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 6750,
+    "other": 11250,
+    "total": 23290
+   }
+  },
+  {
+   "in": {
+    "hours": 50,
+    "km": 46,
+    "vehicle": "big",
+    "mB": 3,
+    "mL": 3,
+    "mD": 3,
+    "tickets": 1250,
+    "hotel": 10000
+   },
+   "out": {
+    "km": 5290,
+    "diety": 0,
+    "other": 11250,
+    "total": 16540
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 123.4,
+    "vehicle": "big",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 0,
+    "hotel": 0,
+    "kilometrowka": true
+   },
+   "out": {
+    "km": 14191,
+    "diety": 0,
+    "other": 0,
+    "total": 14191
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 123.4,
+    "vehicle": "small",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 0,
+    "hotel": 0,
+    "kilometrowka": true
+   },
+   "out": {
+    "km": 10983,
+    "diety": 0,
+    "other": 0,
+    "total": 10983
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 123.4,
+    "vehicle": "moto",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 0,
+    "hotel": 0,
+    "kilometrowka": true
+   },
+   "out": {
+    "km": 8515,
+    "diety": 0,
+    "other": 0,
+    "total": 8515
+   }
+  },
+  {
+   "in": {
+    "hours": 0,
+    "km": 123.4,
+    "vehicle": "moped",
+    "mB": 0,
+    "mL": 0,
+    "mD": 0,
+    "tickets": 0,
+    "hotel": 0,
+    "kilometrowka": true
+   },
+   "out": {
+    "km": 5183,
+    "diety": 0,
+    "other": 0,
+    "total": 5183
+   }
+  }
+ ],
+ "calcBill": [
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 2887,
+    "zusR": 2705,
+    "pit": 1800,
+    "netto": 10313,
+    "zdrow": 1198,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 3849,
+    "zusR": 3606,
+    "pit": 2400,
+    "netto": 13751,
+    "zdrow": 1597,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 3849,
+    "zusR": 3606,
+    "pit": 1700,
+    "netto": 14452,
+    "zdrow": 1597,
+    "kup": 3550,
+    "podstawa": 14200
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 28870,
+    "zusR": 27045,
+    "pit": 12800,
+    "netto": 108330,
+    "zdrow": 11980,
+    "kup": 26622,
+    "podstawa": 106500
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 92500,
+    "zusR": 98428,
+    "pit": 40900,
+    "netto": 347200,
+    "zdrow": 38384,
+    "kup": 85297,
+    "podstawa": 341200
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 192466,
+    "zusR": 204800,
+    "pit": 85200,
+    "netto": 722334,
+    "zdrow": 79866,
+    "kup": 177480,
+    "podstawa": 709900
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1900,
+    "netto": 18101,
+    "zdrow": 0,
+    "kup": 4000,
+    "podstawa": 16000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1200,
+    "netto": 18801,
+    "zdrow": 0,
+    "kup": 10001,
+    "podstawa": 10000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 14400,
+    "netto": 135600,
+    "zdrow": 0,
+    "kup": 30000,
+    "podstawa": 120000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 9000,
+    "netto": 141000,
+    "zdrow": 0,
+    "kup": 75000,
+    "podstawa": 75000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 46100,
+    "netto": 434500,
+    "zdrow": 0,
+    "kup": 96120,
+    "podstawa": 384500
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 28800,
+    "netto": 451800,
+    "zdrow": 0,
+    "kup": 240300,
+    "podstawa": 240300
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 96000,
+    "netto": 904000,
+    "zdrow": 0,
+    "kup": 200000,
+    "podstawa": 800000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 60000,
+    "netto": 940000,
+    "zdrow": 0,
+    "kup": 500000,
+    "podstawa": 500000
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "full",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 3222,
+    "zusR": 2705,
+    "pit": 1800,
+    "netto": 9978,
+    "zdrow": 1165,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 4295,
+    "zusR": 3606,
+    "pit": 2400,
+    "netto": 13305,
+    "zdrow": 1553,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 4295,
+    "zusR": 3606,
+    "pit": 1700,
+    "netto": 14006,
+    "zdrow": 1553,
+    "kup": 3452,
+    "podstawa": 13800
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 32214,
+    "zusR": 27045,
+    "pit": 12400,
+    "netto": 105386,
+    "zdrow": 11649,
+    "kup": 25887,
+    "podstawa": 103500
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 103215,
+    "zusR": 98428,
+    "pit": 39800,
+    "netto": 337585,
+    "zdrow": 37324,
+    "kup": 82942,
+    "podstawa": 331800
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 214761,
+    "zusR": 204800,
+    "pit": 82800,
+    "netto": 702439,
+    "zdrow": 77661,
+    "kup": 172580,
+    "podstawa": 690300
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1900,
+    "netto": 18101,
+    "zdrow": 0,
+    "kup": 4000,
+    "podstawa": 16000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1200,
+    "netto": 18801,
+    "zdrow": 0,
+    "kup": 10001,
+    "podstawa": 10000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 14400,
+    "netto": 135600,
+    "zdrow": 0,
+    "kup": 30000,
+    "podstawa": 120000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 9000,
+    "netto": 141000,
+    "zdrow": 0,
+    "kup": 75000,
+    "podstawa": 75000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 46100,
+    "netto": 434500,
+    "zdrow": 0,
+    "kup": 96120,
+    "podstawa": 384500
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 28800,
+    "netto": 451800,
+    "zdrow": 0,
+    "kup": 240300,
+    "podstawa": 240300
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 96000,
+    "netto": 904000,
+    "zdrow": 0,
+    "kup": 200000,
+    "podstawa": 800000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 60000,
+    "netto": 940000,
+    "zdrow": 0,
+    "kup": 500000,
+    "podstawa": 500000
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "fullSick",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 1350,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 11850,
+    "zdrow": 1350,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 1800,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 15800,
+    "zdrow": 1800,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 1800,
+    "zusR": 0,
+    "pit": 1900,
+    "netto": 16301,
+    "zdrow": 1800,
+    "kup": 4000,
+    "podstawa": 16000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 13500,
+    "zusR": 0,
+    "pit": 14400,
+    "netto": 122100,
+    "zdrow": 13500,
+    "kup": 30000,
+    "podstawa": 120000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 43254,
+    "zusR": 0,
+    "pit": 46100,
+    "netto": 391246,
+    "zdrow": 43254,
+    "kup": 96120,
+    "podstawa": 384500
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 90000,
+    "zusR": 0,
+    "pit": 96000,
+    "netto": 814000,
+    "zdrow": 90000,
+    "kup": 200000,
+    "podstawa": 800000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1800,
+    "netto": 13200,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 2400,
+    "netto": 17600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1900,
+    "netto": 18101,
+    "zdrow": 0,
+    "kup": 4000,
+    "podstawa": 16000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 1200,
+    "netto": 18801,
+    "zdrow": 0,
+    "kup": 10001,
+    "podstawa": 10000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 14400,
+    "netto": 135600,
+    "zdrow": 0,
+    "kup": 30000,
+    "podstawa": 120000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 9000,
+    "netto": 141000,
+    "zdrow": 0,
+    "kup": 75000,
+    "podstawa": 75000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 46100,
+    "netto": 434500,
+    "zdrow": 0,
+    "kup": 96120,
+    "podstawa": 384500
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 28800,
+    "netto": 451800,
+    "zdrow": 0,
+    "kup": 240300,
+    "podstawa": 240300
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 96000,
+    "netto": 904000,
+    "zdrow": 0,
+    "kup": 200000,
+    "podstawa": 800000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 60000,
+    "netto": 940000,
+    "zdrow": 0,
+    "kup": 500000,
+    "podstawa": 500000
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "etat",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "studentExempt",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 2887,
+    "zusR": 2705,
+    "pit": 0,
+    "netto": 12113,
+    "zdrow": 1198,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 3849,
+    "zusR": 3606,
+    "pit": 0,
+    "netto": 16151,
+    "zdrow": 1597,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 3849,
+    "zusR": 3606,
+    "pit": 0,
+    "netto": 16152,
+    "zdrow": 1597,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 28870,
+    "zusR": 27045,
+    "pit": 0,
+    "netto": 121130,
+    "zdrow": 11980,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 92500,
+    "zusR": 98428,
+    "pit": 0,
+    "netto": 388100,
+    "zdrow": 38384,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "zlecenie",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 192466,
+    "zusR": 204800,
+    "pit": 0,
+    "netto": 807534,
+    "zdrow": 79866,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "dzielo",
+    "kup50": true,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 15000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 15000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 20001
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 20001,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 150000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 150000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 480600
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 480600,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  },
+  {
+   "in": {
+    "person": "youngFull",
+    "kind": "wolontariat",
+    "kup50": false,
+    "brutto": 1000000
+   },
+   "out": {
+    "zusE": 0,
+    "zusR": 0,
+    "pit": 0,
+    "netto": 1000000,
+    "zdrow": 0,
+    "kup": 0,
+    "podstawa": 0
+   }
+  }
+ ]
+}

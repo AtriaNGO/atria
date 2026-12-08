@@ -56,7 +56,7 @@ export function calcPayroll(i: PayrollInput): PayrollResult {
   if (i.under26 && i.gross <= r.youthRelief) { /* ulga dla młodych: PIT 0 */ }
   else if (i.gross <= r.flatRateLimit) { taxBase = toZl(i.gross); pit = toZl(pct(taxBase, r.pitRate)); }
   else {
-    const kup = pct(i.gross, i.copyright ? r.copyrightCostRate : r.costRate);
+    const kup = pct(i.gross - employeeSocial, i.copyright ? r.copyrightCostRate : r.costRate);
     taxBase = toZl(Math.max(0, i.gross - employeeSocial - kup));
     pit = toZl(pct(taxBase, r.pitRate));
   }

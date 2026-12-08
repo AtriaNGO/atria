@@ -13,3 +13,7 @@
 
 ## Rozmiar tekstu przez `zoom`
 - Panel dostępności skaluje cały interfejs przez `html { zoom }` (115% i 130%), bo rozmiary w komponentach są w px. Docelowo przejść na rem i `--text-scale`.
+
+## Parity ze szkicem (tools/parity)
+- Testy `packages/domain/src/parity.test.ts` porównują nasz rachunek (składki, PIT, netto), delegacje i zakres przesunięć ze złotymi wynikami szkicu (`docs/parity/golden.json`, generowane `node tools/parity/gen.mjs`).
+- Poprawka silnika wykryta przez parity: koszty uzyskania 20% liczymy od przychodu pomniejszonego o składki społeczne pracownika (jak w szkicu i w praktyce płacowej), nie od pełnego brutto.
