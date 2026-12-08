@@ -74,3 +74,6 @@ Marka: `brand/BRAND.md`. Kod: małe formularze, UX uporządkowany, tokeny zamias
 
 ## 2026-12-08 · Język
 Potwierdzone przez właściciela: aplikacja zostaje tylko po polsku. Wersja angielska (M9.2) wypada z zakresu MVP.
+
+## 2026-12-08: zamknięcie MVP
+- **Decyzja (Konrad):** MVP zamknięte. M9.6 (przegląd przez księgową i zarząd) i M9.5 (Tauri) przesunięte po MVP. Wersja EN usunięta z zakresu. Demo pozostaje oznaczone „do weryfikacji księgowej”; przegląd M9.6 jest warunkiem pilotażu.

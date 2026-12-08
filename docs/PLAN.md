@@ -140,8 +140,8 @@ Cel: w kilka dni roboczych działający, wdrażalny statyczny build z jedną pe�
 - [ ] M9.2 Audyt a11y całości; przegląd marki; przegląd tekstów PL; uzupełnienie EN.
 - [ ] M9.3 Budżet paczki, lazy loading modułów, PWA.
 - [ ] M9.4 Statyczny deploy dema (osobno od strony); instrukcja osadzenia.
-- [ ] M9.5 Tauri smoke na tym samym buildzie; notatka o Capacitor.
-- [ ] M9.6 Przegląd przez prawdziwą księgową i zarząd; lista poprawek.
+- [ ] M9.5 Tauri smoke na tym samym buildzie; notatka o Capacitor. **Przesunięte po MVP (decyzja Konrada, 2026-12-08).**
+- [ ] M9.6 Przegląd przez prawdziwą księgową i zarząd; lista poprawek. **Przesunięte po MVP (decyzja Konrada, 2026-12-08); pakiet: `docs/PRZEGLAD-KSIEGOWEJ.md`. Wymagane przed pilotażem.**
 - [ ] M9.7 Plan etapu SaaS (backend Node + Postgres z RLS, auth, magazyn plików, migracja danych) jako ADR.
 **Bramka wydania:** wszyscy weryfikatorzy + Konrad (GO/NO-GO).
 
