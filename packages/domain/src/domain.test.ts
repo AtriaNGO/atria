@@ -471,3 +471,15 @@ describe("wydajność: rok z 1200 dokumentami", () => {
     expect(rows.reduce((s, r) => s + r.debit, 0)).toBe(rows.reduce((s, r) => s + r.credit, 0));
   });
 });
+
+describe("ulga dla młodych: limit roczny", () => {
+  it("zwalnia z PIT tylko część mieszczącą się w limicie", async () => {
+    const { calcPayroll, RATES_2026 } = await import("./payroll");
+    const full = calcPayroll({ type: "zlecenie", gross: 100000, zus: "exempt", under26: true });
+    expect(full.pit).toBe(0);
+    const over = calcPayroll({ type: "zlecenie", gross: 100000, zus: "exempt", under26: true, youthUsed: RATES_2026.youthRelief - 40000 });
+    expect(over.pit).toBeGreaterThan(0);
+    const none = calcPayroll({ type: "zlecenie", gross: 100000, zus: "exempt", under26: true, youthUsed: RATES_2026.youthRelief });
+    expect(none.pit).toBeGreaterThan(over.pit);
+  });
+});

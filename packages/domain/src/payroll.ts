@@ -25,6 +25,8 @@ export type ZusMode = "exempt" | "healthOnly" | "full";
 
 export interface PayrollInput {
   type: ContractType; gross: Grosze; zus: ZusMode; under26: boolean; copyright?: boolean; sickness?: boolean; rates?: PayrollRates;
+  /** Przychód już zwolniony z PIT w tym roku (ulga dla młodych); limit roczny dotyczy sumy. */
+  youthUsed?: Grosze;
 }
 export interface PayrollResult extends Payroll {
   social: Grosze; health: Grosze; taxBase: Grosze; net: Grosze; employerBreakdown: Record<string, Grosze>;
@@ -54,11 +56,14 @@ export function calcPayroll(i: PayrollInput): PayrollResult {
   }
   const employeeSocial = social;
   let taxBase = 0, pit = 0;
-  if (i.under26 && i.gross <= r.youthRelief) { /* ulga dla młodych: PIT 0 */ }
-  else if (i.gross <= r.flatRateLimit) { taxBase = toZl(i.gross); pit = toZl(pct(taxBase, r.pitRate)); }
+  // Ulga dla młodych: zwolniona jest tylko część mieszcząca się w rocznym limicie, resztę opodatkowujemy jak zwykle.
+  const exempt = i.under26 ? Math.max(0, Math.min(i.gross, r.youthRelief - (i.youthUsed ?? 0))) : 0;
+  const taxable = i.gross - exempt;
+  if (taxable <= 0) { /* cały przychód zwolniony z PIT */ }
+  else if (taxable <= r.flatRateLimit) { taxBase = toZl(taxable); pit = toZl(pct(taxBase, r.pitRate)); }
   else {
-    const kup = pct(i.gross - employeeSocial, i.copyright && i.type === "dzielo" ? r.copyrightCostRate : r.costRate);
-    taxBase = toZl(Math.max(0, i.gross - employeeSocial - kup));
+    const kup = pct(taxable - employeeSocial, i.copyright && i.type === "dzielo" ? r.copyrightCostRate : r.costRate);
+    taxBase = toZl(Math.max(0, taxable - employeeSocial - kup));
     pit = toZl(pct(taxBase, r.pitRate));
   }
   const employeeZus = social + health;

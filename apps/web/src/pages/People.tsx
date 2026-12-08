@@ -43,7 +43,8 @@ function NewBill({ people, onClose }: { people: Person[]; onClose: () => void })
   const person = people.find((p) => p.id === v.personId);
   const gross = parseMoney(v.gross) ?? 0;
   const hours = Number(v.hours.replace(",", ".")) || 0;
-  const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, copyright: v.type === "dzielo" && v.copyright, sickness: v.type === "zlecenie" && v.sickness } : null;
+  const youthUsed = person ? docs.filter((d) => d.payroll?.personId === person.id && d.date.slice(0, 4) === v.date.slice(0, 4) && d.date <= v.date && ageOn(person.birthDate, d.date) < 26).reduce((s, d) => s + (d.payroll?.gross ?? 0), 0) : 0;
+  const input = person ? { type: v.type, gross, zus: person.zus, under26: ageOn(person.birthDate, v.date) < 26, youthUsed, copyright: v.type === "dzielo" && v.copyright, sickness: v.type === "zlecenie" && v.sickness } : null;
   const calc = input && gross > 0 ? calcPayroll(input) : null;
   const err = {
     number: v.number.trim() ? null : t.form.errRequired,
