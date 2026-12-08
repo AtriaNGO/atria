@@ -99,7 +99,8 @@ function Shell() {
         <button className="iconbtn menu-btn" aria-label={t.nav.menu} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}><Menu /></button>
         <Link className="brand" to="/" aria-label={t.common.homeLink}><img className="logo-light" src="brand/atria-logo.svg" alt="" width="126" height="40" /><img className="logo-dark" src="brand/atria-logo-na-ciemne.svg" alt="" width="126" height="40" /></Link>
         <div className="right">
-          {!org && <button className="iconbtn" aria-label={t.common.a11y} onClick={() => setPanel(true)}><Accessibility /></button>}
+          <button className="iconbtn" aria-label={t.common.a11y} title={t.common.a11y} onClick={() => { setOpen(false); setPanel(true); }}><Accessibility /></button>
+          {org && <NavLink className="iconbtn" to="/ustawienia" end aria-label={t.nav.settings} title={t.nav.settings}><Settings aria-hidden /></NavLink>}
         </div>
       </header>
       {panel && <A11yPanel api={a11y} onClose={() => setPanel(false)} />}
@@ -120,8 +121,6 @@ function Shell() {
         </div>
         <div className="navfoot">
           <OrgSwitcher orgs={orgs} current={org} onSwitch={(id) => { switchOrg(id); setOpen(false); }} onAdd={() => { switchOrg(null); setOpen(false); }} />
-          <button className="iconbtn" aria-label={t.common.a11y} onClick={() => { setOpen(false); setPanel(true); }}><Accessibility /></button>
-          <NavLink className="iconbtn" to="/ustawienia" end aria-label={t.nav.settings} title={t.nav.settings} onClick={() => setOpen(false)}><Settings aria-hidden /></NavLink>
         </div>
       </nav>}
       <main id="tresc" tabIndex={-1} ref={mainRef} inert={open}>
