@@ -39,8 +39,8 @@ function ProjectForm({ project, onClose }: { project?: Project; onClose: () => v
         <h3 style={{ margin: "16px 0 8px" }}>{t.projects.budget}</h3>
         {lines.map((l, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 130px", gap: 8 }}>
-            <Field label={`${t.projects.lineName} ${i + 1}`} value={l.name} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-            <Field label={t.projects.plan} mono inputMode="decimal" value={l.plan} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, plan: e.target.value } : x)))} />
+            <Field required label={`${t.projects.lineName} ${i + 1}`} value={l.name} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+            <Field required label={t.projects.plan} mono inputMode="decimal" value={l.plan} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, plan: e.target.value } : x)))} />
           </div>
         ))}
         {lines.length > 1 && lines.map((l, i) => !used(l.id) && <Button key={i} variant="line" onClick={() => setLines(lines.filter((_, j) => j !== i))}>{t.projects.removeLine(i + 1)}</Button>)}

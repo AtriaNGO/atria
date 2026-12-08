@@ -39,7 +39,7 @@ function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => v
       }}>
         <div className="at-field"><label htmlFor="dp">{t.delegations.person}</label>
           <select id="dp" value={v.personId} onChange={(e) => setV({ ...v, personId: e.target.value })}>{people.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}</select></div>
-        <Field label={t.delegations.purpose} value={v.purpose} error={err.purpose} onChange={(e) => setV({ ...v, purpose: e.target.value })} />
+        <Field required label={t.delegations.purpose} value={v.purpose} error={err.purpose} onChange={(e) => setV({ ...v, purpose: e.target.value })} />
         <Field label={t.delegations.start} type="datetime-local" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} />
         <Field label={t.delegations.end} type="datetime-local" value={v.end} error={touched || v.end <= v.start ? err.end : null} onChange={(e) => setV({ ...v, end: e.target.value })} />
         <div className="at-field"><label htmlFor="dv">{t.delegations.vehicle}</label>
