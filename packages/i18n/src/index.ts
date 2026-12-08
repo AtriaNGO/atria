@@ -221,7 +221,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     title: "Przychody i koszty", lead: "Każdy wpis trafia do zestawienia przychodów i kosztów. Nie trzeba znać kont ani dekretów.", add: "Dodaj wpis",
     emptyTitle: "Nie ma jeszcze wpisów", emptyText: "Dodaj pierwszy przychód lub koszt, a zestawienie zbuduje się samo.",
     newTitle: "Nowy wpis", direction: "Co to jest?", revenue: "Przychód", cost: "Koszt", number: "Numer dowodu", date: "Data zdarzenia", counterparty: "Kontrahent", address: "Adres kontrahenta",
-    description: "Opis zdarzenia", amount: "Kwota", revenueKind: "Rodzaj przychodu", costKind: "Rodzaj kosztu", save: "Zapisz wpis",
+    description: "Opis zdarzenia", amount: "Kwota", revenueKind: "Rodzaj przychodu", isDonation: "To darowizna (trafi do rejestru darowizn)", costKind: "Rodzaj kosztu", save: "Zapisz wpis",
     revenues: { nonpaid: "Działalność nieodpłatna pożytku publicznego (składki, darowizny, dotacje)", paid: "Działalność odpłatna pożytku publicznego (sprzedaż)", other: "Pozostałe przychody" },
     costs: { deductible: "Koszt uzyskania przychodu", nondeductible: "Koszt niebędący kosztem uzyskania przychodu" },
     errDate: "Data musi być w roku obrotowym.", errCategory: "Wybierz, czy to przychód, czy koszt.",
@@ -250,7 +250,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
   },
   settlements: { title: "Rozrachunki", lead: "Kto jest ci winien i komu jesteś winien.", payable: "Do zapłaty", receivable: "Do otrzymania", emptyTitle: "Wszystko rozliczone", emptyText: "Nie ma nieopłaconych faktur." },
   chart: { title: "Plan kont", lead: "Konta, na które księgujemy dokumenty." },
-  donations: { title: "Darowizny", lead: "Wpływy na konto darowizn.", total: "Razem", emptyTitle: "Brak darowizn", emptyText: "Dodaj operację „Darowizna” na wyciągu bankowym." },
+  donations: { title: "Darowizny", lead: "Wpływy na konto darowizn.", total: "Razem", emptyTitle: "Brak darowizn", emptyText: "Dodaj operację „Darowizna” na wyciągu bankowym.", emptyTextUepik: "Dodaj przychód i zaznacz „To darowizna”.", donor: "Darczyńca", what: "Opis" },
   result: {
     title: "Wynik i zamknięcie roku", lead: "Ile organizacja zyskała lub straciła w roku obrotowym i co się stanie po zamknięciu.",
     resultLabel: "Wynik finansowy", surplus: "Nadwyżka", deficit: "Niedobór", cols: { item: "Pozycja", amount: "Kwota" },

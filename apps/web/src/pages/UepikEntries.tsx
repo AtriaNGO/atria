@@ -11,7 +11,7 @@ function NewEntry({ onClose }: { onClose: () => void }) {
   const { addUepikEntry, org, docs } = useStore();
   const [manual, setManual] = useState<string | null>(null);
   const [dir, setDir] = useState<"revenue" | "cost">("cost");
-  const [v, setV] = useState({ date: today(), counterparty: "", address: "", description: "", amount: "", revenue: "nonpaid" as UepikRevenue, cost: "deductible" as UepikCost });
+  const [v, setV] = useState({ date: today(), counterparty: "", address: "", description: "", amount: "", revenue: "nonpaid" as UepikRevenue, donation: false, cost: "deductible" as UepikCost });
   const [touched, setTouched] = useState(false);
   const amount = parseMoney(v.amount) ?? 0;
   const autoNo = nextNumber("monthly", dir === "revenue" ? "FS" : "FZ", v.date, docs);
@@ -22,7 +22,7 @@ function NewEntry({ onClose }: { onClose: () => void }) {
     if (errs.length) return setTouched(true);
     await addUepikEntry({
       number, date: v.date, counterparty: v.counterparty.trim(), description: v.description.trim(), amount,
-      uepik: dir === "revenue" ? { revenue: v.revenue, address: v.address.trim() } : { cost: v.cost, address: v.address.trim() },
+      uepik: dir === "revenue" ? { revenue: v.revenue, address: v.address.trim(), ...(v.donation ? { donation: true } : {}) } : { cost: v.cost, address: v.address.trim() },
     });
     onClose();
   };
@@ -49,7 +49,8 @@ function NewEntry({ onClose }: { onClose: () => void }) {
             {dir === "revenue" ? (
               <div className="at-field"><label htmlFor="ur">{t.uepik.revenueKind}</label>
                 <select id="ur" value={v.revenue} onChange={(e) => setV({ ...v, revenue: e.target.value as UepikRevenue })}>
-                  {(Object.keys(t.uepik.revenues) as UepikRevenue[]).map((k) => <option key={k} value={k}>{t.uepik.revenues[k]}</option>)}</select></div>
+                  {(Object.keys(t.uepik.revenues) as UepikRevenue[]).map((k) => <option key={k} value={k}>{t.uepik.revenues[k]}</option>)}</select>
+                <label className="at-check"><input type="checkbox" checked={v.donation} onChange={(e) => setV({ ...v, donation: e.target.checked })} /> {t.uepik.isDonation}</label></div>
             ) : (
               <div className="at-field"><label htmlFor="uc">{t.uepik.costKind}</label>
                 <select id="uc" value={v.cost} onChange={(e) => setV({ ...v, cost: e.target.value as UepikCost })}>

@@ -180,7 +180,8 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       if (!org) return;
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: "PK", number, date, counterparty: `${person.firstName} ${person.lastName}`,
-        description, amount: total, paid: false, delegation: true, entries: postDelegation(total),
+        // UEPiK: bez dekretów, wpis kosztu do zestawienia (kol. 11).
+        description, amount: total, ...(org.regime === "uepik" ? { paid: true, entries: [], uepik: { cost: "deductible" as const } } : { paid: false, delegation: true, entries: postDelegation(total) }),
       });
       await reloadDocs(org.id);
     },
@@ -189,7 +190,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       const c = calcPayroll(input);
       await r.documents.save({
         id: crypto.randomUUID(), organizationId: org.id, kind: "UZ", number, date, counterparty: `${person.firstName} ${person.lastName}`,
-        description, amount: c.gross, paid: false, entries: postContract(c, false),
+        description, amount: c.gross, ...(org.regime === "uepik" ? { paid: true, entries: [], uepik: { cost: "deductible" as const } } : { paid: false, entries: postContract(c, false) }),
         payroll: { personId: person.id, gross: c.gross, employeeZus: c.employeeZus, pit: c.pit, employerZus: c.employerZus, net: c.net },
       });
       await reloadDocs(org.id);

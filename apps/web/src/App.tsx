@@ -50,9 +50,9 @@ const groupsFor = (uepik: boolean): { title: string; items: NavItem[]; collapsed
     { to: "/sprawozdanie", label: t.nav.annual, icon: ScrollText },
     { to: "/plan-kont", label: t.nav.chart, icon: ListTree },
   ] }]),
-  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, ...(uepik ? [] : [{ to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }])] },
+  { title: t.nav.groups.grants, items: [{ to: "/projekty", label: t.nav.projects, icon: Briefcase }, { to: "/wnioski", label: t.nav.applications, icon: FileSignature }, { to: "/darowizny", label: t.nav.donations, icon: HeartHandshake }] },
   { title: t.nav.groups.work, items: [
-    ...(uepik ? [] : [{ to: "/kadry", label: t.nav.people, icon: UserRound }, { to: "/delegacje", label: t.nav.delegations, icon: Plane }]),
+    { to: "/kadry", label: t.nav.people, icon: UserRound }, { to: "/delegacje", label: t.nav.delegations, icon: Plane },
     { to: "/pisma", label: t.nav.letters, icon: Mail }, { to: "/wzory", label: t.nav.templates, icon: FileType }, { to: "/wyposazenie", label: t.nav.equipment, icon: Laptop },
   ] },
 ];

@@ -24,7 +24,7 @@ export interface Operation {
 /** UEPiK (załącznik 1 do rozporządzenia MF z 22.10.2018): rodzaj przychodu (kol. 7–9) i kosztu (kol. 11–12). */
 export type UepikRevenue = "nonpaid" | "paid" | "other";
 export type UepikCost = "deductible" | "nondeductible";
-export interface UepikData { revenue?: UepikRevenue; cost?: UepikCost; address?: string }
+export interface UepikData { revenue?: UepikRevenue; cost?: UepikCost; address?: string; /** Przychód jest darowizną (rejestr darowizn). */ donation?: boolean }
 
 export interface Document {
   id: string;

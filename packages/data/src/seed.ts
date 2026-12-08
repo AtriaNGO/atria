@@ -26,6 +26,7 @@ export function seedUepikDocuments(org: string): Document[] {
   return [
     mk("seed-u1", "D/01/2026", "2026-01-15", "Gmina Przykładowa", "Dotacja na zajęcia dla seniorów", 1000000, { revenue: "nonpaid" }),
     mk("seed-u2", "S/01/2026", "2026-02-10", "Osoby prywatne", "Opłaty za warsztaty", 240000, { revenue: "paid" }),
+    mk("seed-u5", "D/02/2026", "2026-02-20", "Anna Darczyńca", "Darowizna na zajęcia dla seniorów", 50000, { revenue: "nonpaid", donation: true }),
     mk("seed-u3", "F/01/2026", "2026-02-12", "Drukarnia Słowo", "Materiały informacyjne", 123000, { cost: "deductible" }),
     mk("seed-u4", "F/02/2026", "2026-03-05", "Kawiarnia Pod Dębem", "Poczęstunek poza celami statutowymi", 18000, { cost: "nondeductible" }),
   ];

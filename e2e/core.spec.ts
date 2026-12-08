@@ -31,6 +31,11 @@ test("przykładowa ewidencja uproszczona: pulpit i zestawienie bez planu kont", 
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0); // od 900 px menu jest stałe
   await expect(page.getByRole("link", { name: /Plan kont/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Dziennik/ })).toHaveCount(0);
+  // Darowizny, kadry i delegacje działają także w ewidencji uproszczonej (plan M6.3)
+  await page.getByRole("link", { name: "Darowizny" }).click();
+  await expect(page.getByRole("cell", { name: "Anna Darczyńca" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kadry i umowy" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Delegacje i kilometrówka" })).toBeVisible();
 });
 
 test("onboarding: Dalej na pustej nazwie pokazuje błąd i przenosi fokus", async ({ page }) => {
@@ -141,7 +146,6 @@ test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
   await d.getByLabel(/PESEL/).fill("44051401359");
   await next(d, 2);
   await d.getByRole("button", { name: "Zapisz osobę" }).click();
-  await page.getByRole("listitem").filter({ hasText: "Jan Cofnij" }).getByText("Więcej", { exact: true }).click();
   await page.getByRole("button", { name: /^Usuń: Jan Cofnij/ }).click();
   await expect(page.getByText("Usunięto: Jan Cofnij.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();

@@ -44,3 +44,8 @@ Szkic stosował zwolnienie z PIT tylko gdy pojedynczy rachunek mieścił się w 
 - **Numeracja automatyczna** dokumentów, pism, wzorów i wyposażenia z możliwością ręcznej zmiany. Wyjątek: numer faktury zakupu (FZ) wpisuje się ręcznie, bo nadaje go sprzedawca.
 - **Pulpit:** KPI, wykres przychodów i kosztów (SVG, z tabelą jako alternatywą i odczytem po fokusie klawiaturą), terminarz skrócony, wykorzystanie dotacji (pasek z markerem upływu czasu, wg wzorca „bullet chart” z ui-ux-pro-max). Gradient tylko na paskach postępu.
 - **shadcn/ui nie został wdrożony:** wymaga Tailwind i `components.json`, a Atria ma własne tokeny z brandbooka (CSS). Wzorce (Field, Empty, Progress, Dialog) są odwzorowane we własnych komponentach `@atria/ui`.
+
+## Darowizny, kadry i delegacje w ewidencji uproszczonej (UEPiK)
+- **Szkic:** moduły zakładały pełne księgi (konto 701-02, dowód UZ z dekretem, PK delegacji na 234).
+- **Atria:** działają w obu trybach (plan M6.3). W UEPiK przychód oznaczony „To darowizna” trafia do rejestru darowizn. Rachunek do umowy i rozliczenie delegacji tworzą wpis kosztu uzyskania przychodu (kol. 11) na kwotę brutto rachunku lub delegacji, bez dekretów. Składki ZUS płatnika ujmuje się osobnym wpisem kosztu przy ich zapłacie.
+- **Do potwierdzenia przez księgową (M9.6):** ujęcie składek płatnika i kolumna przychodu dla darowizn (domyślnie kol. 7, działalność nieodpłatna).

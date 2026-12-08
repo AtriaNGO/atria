@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ageOn, belowMinHourly, nextBillNumber, birthDateFromPesel, buildHrDocument, calcPayroll, HR_DOC_KINDS, hrTitle, MINOR_ONLY, parseMoney, toWordHtml, unfilledMarkers, type HrDocKind, type ContractType, type Person, type ZusMode } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, Sheet } from "@atria/ui";
@@ -154,22 +155,27 @@ export function PeoplePage() {
     <>
       <PageHead title={t.hr.title} lead={t.hr.lead} actions={people.length ? <Button variant="accent" onClick={() => setSheet("bill")}>{t.hr.newBill}</Button> : undefined} />
       <p role="note" className="muted">{t.hr.demoWarn}</p>
-      <h2>{t.hr.people}</h2>
+      <h2 className="h-sec">{t.hr.people}</h2>
       {people.length === 0 ? <EmptyState title={t.hr.emptyTitle} text={t.hr.emptyText} action={add} /> : (
         <>
-          <ul className="plain">
+          <div className="item-grid">
             {people.map((p) => (
-              <li key={p.id}>
-                <strong>{p.firstName} {p.lastName}</strong> · {t.hr.born} <span className="mono">{formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
-                <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
-                <details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button></details>
-              </li>
+              <Card key={p.id} className="item-card">
+                <div className="at-card-top"><h3>{p.firstName} {p.lastName}</h3>{ageOn(p.birthDate, today()) < 18 ? <Badge tone="warn">{t.hr.minorBadge}</Badge> : <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>}</div>
+                <p>{t.hr.age(ageOn(p.birthDate, today()))}</p>
+                <div className="at-meta"><span>{t.hr.born} {formatDate(p.birthDate)}</span></div>
+                <div className="item-foot">
+                  <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>
+                  <span className="grow" />
+                  <button type="button" className="iconbtn" title={t.hr.remove} aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => void removePerson(p.id)}><Trash2 aria-hidden="true" /></button>
+                </div>
+              </Card>
             ))}
-          </ul>
-          <Button variant="line" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button>
+          </div>
+          <div className="actions"><Button variant="line" onClick={() => setSheet("person")}>{t.hr.addPerson}</Button></div>
         </>
       )}
-      <h2 style={{ marginTop: 32 }}>{t.hr.summary}</h2>
+      <h2 className="h-sec" style={{ marginTop: 24 }}>{t.hr.summary}</h2>
       {byMonth.length === 0 ? <p>{t.hr.summaryEmpty}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.hr.summary}>
           <table className="at-table stack"><caption className="sr-only">{t.hr.summary}</caption>
