@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "@fontsource/ledger/400.css";
 import "@fontsource/jetbrains-mono/400.css";
@@ -68,10 +68,18 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: b
   }, [active, ref]);
 }
 
-/** Modalna nakładka: portal do body, reszta aplikacji jest inert. */
+export interface SheetTexts { discardText: string; discard: string; keep: string }
+let sheetTexts: SheetTexts = { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza" };
+/** Teksty ostrzeżenia o niezapisanych zmianach dostarcza aplikacja (i18n), UI nie zna języka. */
+export function setSheetTexts(t: SheetTexts) { sheetTexts = t; }
+
+/** Modalna nakładka: portal do body, reszta aplikacji jest inert. Zamknięcie tłem lub Escape przy wpisanych danych pyta o odrzucenie. */
 export function Sheet({ title, titleId, onClose, children }: { title?: string; titleId: string; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useFocusTrap(ref, true, onClose);
+  const dirty = useRef(false);
+  const [asking, setAsking] = useState(false);
+  const requestClose = () => { if (dirty.current) setAsking(true); else onClose(); };
+  useFocusTrap(ref, true, requestClose);
   useEffect(() => {
     const root = document.getElementById("root");
     root?.setAttribute("inert", "");
@@ -79,9 +87,18 @@ export function Sheet({ title, titleId, onClose, children }: { title?: string; t
   }, []);
   return createPortal(
     <>
-      <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}>
+      <div className="scrim" onClick={requestClose} />
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onInput={() => { dirty.current = true; }}>
         {title && <h2 id={titleId}>{title}</h2>}
+        {asking && (
+          <div role="alertdialog" aria-label={sheetTexts.discardText} className="at-discard">
+            <p>{sheetTexts.discardText}</p>
+            <div className="actions">
+              <Button variant="dark" onClick={onClose}>{sheetTexts.discard}</Button>
+              <Button variant="line" onClick={() => setAsking(false)}>{sheetTexts.keep}</Button>
+            </div>
+          </div>
+        )}
         {children}
       </div>
     </>,

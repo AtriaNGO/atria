@@ -222,6 +222,7 @@ w sprawie zatwierdzenia sprawozdania finansowego za rok ${year}
     emptyTitle: "Brak wyniku do pokazania", emptyText: "Wynik pojawi się, gdy zaksięgujesz koszty lub przychody.",
     debit: "Wn", credit: "Ma",
   },
+  sheet: { discardText: "Masz niezapisane zmiany.", discard: "Odrzuć zmiany", keep: "Wróć do formularza" },
   toast: { undo: "Cofnij", removed: "Dokument usunięty.", unpaid: "Zapłata cofnięta.", added: "Dokument zaksięgowany.", addedPk: "Zapis zaksięgowany.", received: "Wpływ zaksięgowany.", paid: "Faktura oznaczona jako zapłacona." },
 } as const;
 
