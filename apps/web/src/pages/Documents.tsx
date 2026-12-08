@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
@@ -175,7 +176,7 @@ export function DocumentsPage() {
                     )}
                   </td>
                   <td data-label={t.docCard.title}><Link to={`/dokumenty/${d.id}/opis`} aria-label={`${t.docCard.title} ${d.number}`}>{t.docCard.open}</Link>{" "}
-                    <Button variant="line" aria-label={`${t.documents.remove} ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) { setUndo(() => async () => { await restoreDocument(gone); }); setToast(t.toast.removed); } }}>{t.documents.remove}</Button></td>
+                    <button type="button" className="iconbtn icon-del" title={t.documents.remove} aria-label={`${t.documents.remove} ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) { setUndo(() => async () => { await restoreDocument(gone); }); setToast(t.toast.removed); } }}><Trash2 aria-hidden="true" /></button></td>
                 </tr>
               ))}
             </tbody>

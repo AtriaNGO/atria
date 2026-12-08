@@ -189,3 +189,13 @@ td.actions{display:table-cell;margin-top:0}
 .navfoot a.iconbtn{margin-left:auto}
 /* baner demo (32 px) nad paskiem: bez niego szuflada wymuszała przewijanie całej strony */
 @media (min-width:1100px){body:has(.demo-banner) .drawer{height:calc(100vh - 60px - 36px)}}
+/* Linki w stylu przycisku: kolor linku (main a:visited) nie może nadpisać koloru tekstu przycisku */
+a.at-btn{text-decoration:none}
+main a.at-btn-accent,main a.at-btn-accent:visited,a.at-btn-accent:visited{color:var(--on-accent)}
+main a.at-btn-dark,main a.at-btn-dark:visited,a.at-btn-dark:visited{color:var(--bg)}
+main a.at-btn-line,main a.at-btn-line:visited,a.at-btn-line:visited{color:var(--ink)}
+/* Długie rejestry na desktopie: tabela przewija się w ramce, nagłówek zostaje widoczny, strona mieści się na ekranie */
+@media (min-width:1100px) and (min-height:700px){
+  main .table-wrap{overflow:auto;max-height:calc(100vh - var(--table-offset,290px))}
+  main .table-wrap thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
+}

@@ -235,3 +235,85 @@ ul.dash-list{grid-template-columns:minmax(0,1fr)}
   .proj-pick{flex-direction:column;overflow:visible;position:sticky;top:76px}
   .proj-pick-item{min-width:0}
 }
+.proj-tabs{margin:var(--space-4) 0 var(--space-3)}
+.icon-del{color:var(--ink-2)}.icon-del:hover{color:var(--bad);background:var(--bad-soft)}.icon-del svg{width:20px;height:20px}
+/* Zakładki ekranu: na wydruku wszystkie sekcje */
+.tab-hidden{display:none}
+@media print{.tab-hidden{display:block!important}}
+.two-col{display:grid;gap:var(--space-4);align-items:start}
+@media (min-width:1100px){.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.annual-checks ul.plain{margin-bottom:8px}
+.annual-checks h2{font:400 22px/1.15 var(--font-serif);margin:0 0 var(--space-3)}
+
+/* Wzory: lista wzorów i szkiców po lewej, dane i tekst obok siebie */
+.tpl-layout{display:grid;gap:var(--space-4);align-items:start}
+.tpl-aside{display:grid;gap:var(--space-4);min-width:0}
+.tpl-main{display:grid;gap:var(--space-4);min-width:0}
+.tiles-compact{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tiles-compact .tile{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+.tiles-compact .tile svg{width:20px;height:20px}
+.tpl-aside .card-details>summary{padding:4px 0}
+.tpl-aside .draft-list li{padding:10px 12px}
+.tpl-aside .h-sec{margin-bottom:8px}
+.tpl-fields .at-group{margin:0}
+.tpl-fields .at-field,.tpl-text .at-field{margin-bottom:12px}
+.tpl-text p[role="status"]{margin:0 0 8px}
+@media (min-width:1100px){
+  .tpl-layout{grid-template-columns:300px minmax(0,1fr)}
+  .tiles-compact{grid-template-columns:1fr}
+  .tpl-main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media (min-width:1100px){.tpl-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.tpl-fields .at-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.tpl-fields .at-group>legend{grid-column:1/-1}
+.tpl-fields .at-group>.numfield{grid-column:1/-1}}
+@media (min-width:1100px){
+  .tpl-main{grid-template-columns:minmax(0,1fr)}
+  .tpl-fields .at-group{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tpl-text{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 var(--space-4);align-content:start}
+  .tpl-text>.at-field:first-child{grid-row:1/span 4;margin:0}
+  .tpl-text>*{min-width:0}
+}
+.tpl-text .at-badge{white-space:normal}
+.tpl-text .actions{flex-wrap:wrap}
+@media (min-width:1100px){
+  .tpl-fields{padding:var(--space-3) var(--space-4)}
+  .tpl-fields .at-group{padding:0;border:0}
+  .tpl-fields .at-field,.tpl-text .at-field{margin-bottom:8px}
+  .tpl-text{padding:var(--space-3) var(--space-4)}
+  .tpl-text>.at-field:first-child textarea{min-height:0;height:calc(100% - 64px)}
+  .tpl-layout .h-sec{font-size:18px}
+}
+@media (min-width:1100px){.tpl-fields .at-group>.numfield{grid-column:auto}}
+@media (min-width:1100px){
+  .tpl-fields .at-group{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tpl-text{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .tpl-text .actions{gap:8px}.tpl-text .actions .at-btn{min-height:40px;padding:9px 14px}
+}
+@media (min-width:1100px){.tpl-fields .at-group>.numfield{grid-column:span 2}}
+
+/* Ustawienia: karty w siatce 2 kolumn */
+.settings-grid{display:grid;gap:var(--space-4);align-items:stretch}
+.settings-grid .at-card{display:flex;flex-direction:column;align-items:flex-start}
+.settings-grid .at-card>*{max-width:100%}
+.settings-grid .at-card .at-field{width:100%}
+.settings-grid h2.h3{margin-bottom:var(--space-3)}
+.settings-grid p{margin:0 0 var(--space-3)}
+.org-list{width:100%;margin-bottom:var(--space-3)!important}
+.org-list li{justify-content:space-between}
+.org-list .at-btn{min-height:40px;padding:8px 14px}
+@media (min-width:1100px){.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){
+  .tpl-aside{gap:var(--space-3)}
+  .tiles-compact{gap:6px}
+  .tiles-compact .tile{padding:8px 12px;min-height:44px}
+  .tpl-aside .draft-list{max-height:170px;overflow:auto;padding-right:2px}
+  .tpl-aside .draft-list li{flex-wrap:nowrap;padding:8px 10px}
+  .tpl-aside .draft-list li .hint{font-size:12px}
+  .tpl-aside .draft-list .at-btn{min-height:40px;padding:8px 12px}
+}
+@media (min-width:1100px){
+  .tpl-aside .card-details>summary .hint{display:none}
+  .tpl-aside .draft-list{max-height:132px}
+  .tpl-aside .h-sec{margin:0 0 6px}
+}

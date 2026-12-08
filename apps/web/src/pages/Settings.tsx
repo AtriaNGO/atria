@@ -31,19 +31,18 @@ export function SettingsPage() {
   return (
     <>
       <PageHead title={t.settings.title} lead={t.settings.lead} />
+      <div className="settings-grid">
       <Card>
         <h2 className="h3">{t.settings.org}</h2>
         <Field label={t.onboarding.name} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name.trim() !== org.name && updateOrg({ name: name.trim() })} />
         <p>{t.onboarding.regime}: <strong>{org.regime === "full" ? t.onboarding.full : t.onboarding.uepik}</strong> · {t.onboarding.year}: <span className="num">{org.fiscalYear}</span></p>
         {org.example && <p><Badge tone="warn">{t.app.example}</Badge></p>}
       </Card>
-      <div style={{ height: 16 }} />
       <Card>
         <h2 className="h3">{t.settings.orgs}</h2>
-        <ul className="plain">{orgs.map((o) => <li key={o.id}>{o.name}{o.id === org.id ? ` (${t.settings.current})` : <> <Button variant="line" aria-label={`${t.settings.switchTo} ${o.name}`} onClick={() => switchOrg(o.id)}>{t.settings.switchTo}</Button></>}</li>)}</ul>
+        <ul className="plain dash-list org-list">{orgs.map((o) => <li key={o.id}><span>{o.name}</span>{o.id === org.id ? <Badge tone="info">{t.settings.current}</Badge> : <Button variant="line" aria-label={`${t.settings.switchTo} ${o.name}`} onClick={() => switchOrg(o.id)}>{t.settings.switchTo}</Button>}</li>)}</ul>
         <Button variant="line" onClick={() => switchOrg(null)}>{t.settings.addOrg}</Button>
       </Card>
-      <div style={{ height: 16 }} />
       <Card>
         <h2 className="h3">{t.settings.backup.title}</h2>
         <p>{t.settings.backup.text}</p>
@@ -67,7 +66,6 @@ export function SettingsPage() {
           </div>
         )}
       </Card>
-      <div style={{ height: 16 }} />
       <Card>
         <h2 className="h3">{t.settings.danger}</h2>
         <p>{t.settings.deleteText}</p>
@@ -79,6 +77,7 @@ export function SettingsPage() {
           </div>
         ) : <Button variant="line" onClick={() => setConfirm(true)}>{t.settings.delete}</Button>}
       </Card>
+      </div>
     </>
   );
 }

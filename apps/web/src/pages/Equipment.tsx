@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { equipmentTotals, nextEquipmentNumber, parseMoney, suggestEquipmentKind, type EquipmentKind } from "@atria/domain";
 import { Badge, Button, Card, EmptyState, Field, PageHead } from "@atria/ui";
@@ -78,7 +79,7 @@ export function EquipmentPage() {
                     <td data-label={t.equipment.status}>{e.writtenOff ? <Badge tone="warn">{t.equipment.writtenOff(formatDate(e.writtenOff))}</Badge> : <Badge tone="ok">{t.equipment.inUse}</Badge>}</td>
                     <td className="actions">
                       <Button variant="line" onClick={() => writeOffEquipment(e.id, e.writtenOff ? undefined : today())}>{e.writtenOff ? t.equipment.restore : t.equipment.writeOff}</Button>
-                      <Button variant="line" aria-label={`${t.equipment.remove}: ${e.name}`} onClick={() => void removeEquipment(e.id)}>{t.equipment.remove}</Button>
+                      <button type="button" className="iconbtn icon-del" title={t.equipment.remove} aria-label={`${t.equipment.remove}: ${e.name}`} onClick={() => void removeEquipment(e.id)}><Trash2 aria-hidden="true" /></button>
                     </td>
                   </tr>
                 ))}

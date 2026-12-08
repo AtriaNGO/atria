@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
-import { ClipboardList, FilePlus, BadgeCheck, Mail, PenLine, Scale, StickyNote } from "lucide-react";
+import { ClipboardList, FilePlus, Trash2, BadgeCheck, Mail, PenLine, Scale, StickyNote } from "lucide-react";
 import { fillTemplate, nextDraftNumber, nextLetterNumber, TEMPLATE_IDS, toWordHtml, unfilledMarkers, type TemplateId } from "@atria/domain";
-import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead } from "@atria/ui";
+import { Badge, Button, Card, Field, NumberField, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
 
@@ -53,29 +53,57 @@ export function TemplatesPage() {
   return (
     <>
       <PageHead title={t.templates.title} lead={t.templates.lead} />
-      <div className="no-print">
+      <div className="no-print tpl-layout">
+        <aside className="tpl-aside">
         <section aria-labelledby="tpl-h">
           <h2 id="tpl-h" className="h-sec">{t.templates.pick}</h2>
-          <div className="tiles">
+          <div className="tiles tiles-compact">
             {TEMPLATE_IDS.map((k) => { const Icon = ICONS[k]; return (
-              <button key={k} type="button" className="tile" aria-pressed={k === id} onClick={() => pick(k)}>
-                <Icon aria-hidden /><strong>{t.templates.names[k]}</strong><span>{t.templates.descs[k]}</span>
+              <button key={k} type="button" className="tile" title={t.templates.descs[k]} aria-pressed={k === id} onClick={() => pick(k)}>
+                <Icon aria-hidden /><strong>{t.templates.names[k]}</strong><span className="sr-only">{t.templates.descs[k]}</span>
               </button>
             ); })}
           </div>
         </section>
-        <div style={{ height: 16 }} />
-        <Card>
+        <details className="card-details">
+          <summary><strong>{t.templates.letterhead}</strong><span className="hint">{t.templates.letterheadLead}</span></summary>
+          <Card>
+            <div className="at-field"><label htmlFor="lh">{t.templates.header}</label><span className="hint">{t.templates.headerHint}</span>
+              <textarea id="lh" rows={3} value={header} onChange={(e) => setHead({ header: e.target.value, footer })} /></div>
+            <div className="at-field"><label htmlFor="lf">{t.templates.footer}</label>
+              <textarea id="lf" rows={2} value={footer} onChange={(e) => setHead({ header, footer: e.target.value })} /></div>
+            <div className="actions"><Button variant="line" onClick={async () => { await updateOrg({ letterhead: header, letterFooter: footer }); setHead(null); setMsg(t.templates.letterheadSaved); }}>{t.templates.letterheadSave}</Button></div>
+          </Card>
+        </details>
+        <section aria-labelledby="dr-h">
+          <h2 id="dr-h" className="h-sec">{t.templates.drafts}</h2>
+          {sorted.length === 0 ? <p className="muted">{t.templates.draftsEmpty}</p> : (
+            <ul className="draft-list">
+              {sorted.map((d) => (
+                <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
+                  <div><strong>{d.name}</strong>
+                    <span className="hint">{t.templates.names[d.template as TemplateId] ?? d.template} · <span className="mono">{d.number}</span> · {t.templates.draftUpdated} {formatDate(d.updatedAt.slice(0, 10))}</span></div>
+                  <div className="row-actions">
+                    <Button variant="line" aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{t.templates.draftOpen}</Button>
+                    <button type="button" className="iconbtn icon-del" title={t.templates.draftRemove} aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}><Trash2 aria-hidden="true" /></button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </aside>
+        <div className="tpl-main">
+        <Card className="tpl-fields">
           <fieldset className="at-group"><legend>{t.templates.fill}</legend>
             {NUMBERED.includes(id) && <NumberField label={id === "letter" ? t.templates.numberLetter : t.templates.numberResolution} auto={autoNo} value={manualNo} onChange={(v) => { setManualNo(v); setEdited(null); }} texts={t.numbers} />}
             {VAR_KEYS.map((k) => <Field key={k} label={t.templates.vars[k]} type={k === "data" ? "date" : "text"} autoComplete="off" value={vars[k] ?? ""} onChange={(e) => { setVars({ ...vars, [k]: e.target.value }); setEdited(null); }} />)}
           </fieldset>
         </Card>
-        <div style={{ height: 16 }} />
-        <Card>
+        <Card className="tpl-text">
           <div className="at-field"><label htmlFor="tpl-text">{t.templates.text}</label>
             <span className="hint">{t.templates.textHint}</span>
-            <textarea id="tpl-text" rows={16} value={text} onChange={(e) => setEdited(e.target.value)} /></div>
+            <textarea id="tpl-text" rows={9} value={text} onChange={(e) => setEdited(e.target.value)} /></div>
           <p role="status">{missing.length ? <Badge tone="warn">{t.templates.unfilled(missing.map((m) => `{{${m}}}`).join(", "))}</Badge> : <Badge tone="ok">{t.templates.allFilled}</Badge>}</p>
           <Field label={t.templates.draftName} hint={t.templates.draftNameHint} autoComplete="off" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
           <div className="actions">
@@ -92,35 +120,7 @@ export function TemplatesPage() {
           </div>
           <p role="status">{msg}</p>
         </Card>
-        <div style={{ height: 16 }} />
-        <details className="card-details">
-          <summary><strong>{t.templates.letterhead}</strong><span className="hint">{t.templates.letterheadLead}</span></summary>
-          <Card>
-            <div className="at-field"><label htmlFor="lh">{t.templates.header}</label><span className="hint">{t.templates.headerHint}</span>
-              <textarea id="lh" rows={3} value={header} onChange={(e) => setHead({ header: e.target.value, footer })} /></div>
-            <div className="at-field"><label htmlFor="lf">{t.templates.footer}</label>
-              <textarea id="lf" rows={2} value={footer} onChange={(e) => setHead({ header, footer: e.target.value })} /></div>
-            <div className="actions"><Button variant="line" onClick={async () => { await updateOrg({ letterhead: header, letterFooter: footer }); setHead(null); setMsg(t.templates.letterheadSaved); }}>{t.templates.letterheadSave}</Button></div>
-          </Card>
-        </details>
-        <div style={{ height: 24 }} />
-        <section aria-labelledby="dr-h">
-          <h2 id="dr-h" className="h-sec">{t.templates.drafts}</h2>
-          {sorted.length === 0 ? <EmptyState title={t.templates.drafts} text={t.templates.draftsEmpty} /> : (
-            <ul className="draft-list">
-              {sorted.map((d) => (
-                <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
-                  <div><strong>{d.name}</strong>
-                    <span className="hint">{t.templates.names[d.template as TemplateId] ?? d.template} · <span className="mono">{d.number}</span> · {t.templates.draftUpdated} {formatDate(d.updatedAt.slice(0, 10))}</span></div>
-                  <div className="row-actions">
-                    <Button variant="line" aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{t.templates.draftOpen}</Button>
-                    <Button variant="line" aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}>{t.templates.draftRemove}</Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        </div>
       </div>
       <pre className="resolution print-only">{full}</pre>
     </>

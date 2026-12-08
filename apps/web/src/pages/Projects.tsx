@@ -113,6 +113,7 @@ export function ProjectsPage() {
   }, [editId, projects, setParams]);
   const [shifting, setShifting] = useState<Project | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"budget" | "indicators" | "contributions">("budget");
   const sel = projects.find((x) => x.id === selId) ?? projects[0];
   const stats = (p: Project) => {
     const mine = docs.filter((d) => d.projectId === p.id && isProjectCost(d));
@@ -134,7 +135,7 @@ export function ProjectsPage() {
               {projects.map((x) => {
                 const st = stats(x);
                 return (
-                  <button key={x.id} type="button" className="at-card proj-pick-item" aria-current={x.id === p.id ? "true" : undefined} onClick={() => setSelId(x.id)}>
+                  <button key={x.id} type="button" className="at-card proj-pick-item" aria-current={x.id === p.id ? "true" : undefined} onClick={() => { setSelId(x.id); setTab("budget"); }}>
                     <h3>{x.name}</h3>
                     <span className="muted">{x.funder || t.projects.noFunder}</span>
                     <span className="at-bar" aria-hidden="true"><span style={{ width: `${st.pct}%` }} /></span>
@@ -150,7 +151,13 @@ export function ProjectsPage() {
               {warns.length > 0 && <ul className="plain" aria-label={t.projects.warnings}>{warns.map((w) => <li key={w.code}><Badge tone="warn">{t.projects.attention}</Badge> {t.projects.warn[w.code](w.count ?? 0, formatMoney(w.spent ?? 0), formatMoney(w.grant ?? 0))}</li>)}</ul>}
               <div className="at-bar" role="progressbar" aria-label={t.projects.spent} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
               <div className="at-meta"><span>{formatMoney(spent)}</span><span>{formatMoney(p.grant)}</span></div>
-              <div className="table-wrap" tabIndex={0} role="region" aria-label={`${t.projects.budget}: ${p.name}`} style={{ marginTop: 16 }}>
+              <div className="at-seg proj-tabs" role="group" aria-label={p.name}>
+                {(["budget", "indicators", "contributions"] as const).map((k) => (
+                  <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{k === "budget" ? t.projects.budget : k === "indicators" ? t.extras.indicators : t.extras.contributions}</button>
+                ))}
+              </div>
+              {tab === "budget" && <>
+              <div className="table-wrap" tabIndex={0} role="region" aria-label={`${t.projects.budget}: ${p.name}`}>
                 <table className="at-table stack">
                   <caption className="sr-only">{t.projects.budget}</caption>
                   <thead><tr><th>{t.projects.lineName}</th><th className="num">{t.projects.plan}</th><th className="num">{t.projects.spentCol}</th><th className="num">{t.projects.left}</th><th>{t.documents.cols.status}</th></tr></thead>
@@ -164,7 +171,8 @@ export function ProjectsPage() {
                     </tr>))}</tbody>
                 </table>
               </div>
-              <ProjectExtras project={p} />
+              </>}
+              {tab !== "budget" && <ProjectExtras project={p} part={tab} />}
               <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
             </Card>
             </section>

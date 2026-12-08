@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { calcDelegation, hoursBetween, parseMoney, type Person, type Vehicle } from "@atria/domain";
@@ -87,7 +88,7 @@ export function DelegationsPage() {
                 <td data-label={t.delegations.cols.person}>{d.counterparty}</td>
                 <td data-label={t.delegations.cols.purpose}>{d.description}</td>
                 <td data-label={t.delegations.cols.total} className="num">{formatMoney(d.amount)}</td>
-                <td><Button variant="line" aria-label={`${t.delegations.remove}: ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) pushUndo(t.toast.removedItem(gone.number), async () => { await restoreDocument(gone); }); }}>{t.delegations.remove}</Button></td>
+                <td><button type="button" className="iconbtn icon-del" title={t.delegations.remove} aria-label={`${t.delegations.remove}: ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) pushUndo(t.toast.removedItem(gone.number), async () => { await restoreDocument(gone); }); }}><Trash2 aria-hidden="true" /></button></td>
               </tr>))}
             </tbody>
           </table>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { contributionSummary, indicatorState, parseMoney, type ContributionKind, type IndicatorState, type Project } from "@atria/domain";
 import { Badge, Button, Field, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
@@ -56,7 +57,7 @@ function AddContribution({ project, onClose }: { project: Project; onClose: () =
   );
 }
 
-export function ProjectExtras({ project }: { project: Project }) {
+export function ProjectExtras({ project, part }: { project: Project; part: "indicators" | "contributions" }) {
   const { updateProject, pushUndo } = useStore();
   const [sheet, setSheet] = useState<"indicator" | "contribution" | null>(null);
   const inds = project.indicators ?? [];
@@ -66,7 +67,7 @@ export function ProjectExtras({ project }: { project: Project }) {
     updateProject(project.id, { indicators: inds.map((i) => (i.id === id ? { ...i, achieved: Math.max(0, Number(value.replace(",", ".")) || 0) } : i)) });
   return (
     <>
-      <h3 style={{ margin: "24px 0 8px" }}>{t.extras.indicators}</h3>
+      {part === "indicators" && <>
       {inds.length === 0 ? <p>{t.extras.indicatorsEmpty}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={`${t.extras.indicators}: ${project.name}`}>
           <table className="at-table stack"><caption className="sr-only">{t.extras.indicators}</caption>
@@ -88,8 +89,8 @@ export function ProjectExtras({ project }: { project: Project }) {
         </div>
       )}
       <div className="actions"><Button variant="line" onClick={() => setSheet("indicator")}>{t.extras.addIndicator}</Button></div>
-
-      <h3 style={{ margin: "24px 0 8px" }}>{t.extras.contributions}</h3>
+      </>}
+      {part === "contributions" && <>
       {cons.length === 0 ? <p>{t.extras.contributionsEmpty}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={`${t.extras.contributions}: ${project.name}`}>
           <table className="at-table stack"><caption className="sr-only">{t.extras.contributions}</caption>
@@ -100,7 +101,7 @@ export function ProjectExtras({ project }: { project: Project }) {
                 <td data-label={t.extras.cKind}>{t.extras.kinds[c.kind]}</td>
                 <td data-label={t.extras.cDate} className="mono">{formatDate(c.date)}</td>
                 <td data-label={t.extras.cAmount} className="num">{formatMoney(c.amount)}</td>
-                <td><Button variant="line" aria-label={`${t.extras.remove}: ${c.description}`} onClick={async () => { await updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) }); pushUndo(t.toast.removedItem(c.description), () => updateProject(project.id, { contributions: cons })); }}>{t.extras.remove}</Button></td>
+                <td className="num"><button type="button" className="iconbtn icon-del" title={t.extras.remove} aria-label={`${t.extras.remove}: ${c.description}`} onClick={async () => { await updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) }); pushUndo(t.toast.removedItem(c.description), () => updateProject(project.id, { contributions: cons })); }}><Trash2 aria-hidden="true" /></button></td>
               </tr>))}
             </tbody>
           </table>
@@ -108,6 +109,7 @@ export function ProjectExtras({ project }: { project: Project }) {
         </div>
       )}
       <div className="actions"><Button variant="line" onClick={() => setSheet("contribution")}>{t.extras.addContribution}</Button></div>
+      </>}
       {sheet === "indicator" && <AddIndicator project={project} onClose={() => setSheet(null)} />}
       {sheet === "contribution" && <AddContribution project={project} onClose={() => setSheet(null)} />}
     </>
