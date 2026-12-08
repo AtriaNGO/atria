@@ -142,3 +142,8 @@ dl.kv dd{margin:0;text-align:right}
 .dash-chart g[tabindex]:focus-visible rect,.dash-chart g.bar-on rect{stroke:var(--ink);stroke-width:1.5}
 .chart-read{min-height:1.5em;font-size:14px;margin:var(--space-2) 0 0;color:var(--ink-2)}
 @media (max-width:600px){.cards.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}.kpi .stat{font-size:16px;overflow-wrap:anywhere}.kpi .kpi-h{font-size:13px}}
+
+/* Okładka z konstelacją Trójkąta Południowego (motyw z design systemu, dekoracja) */
+.cover{display:block;width:100%;height:auto;margin-bottom:var(--space-4);border-radius:var(--radius-xl);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.cover .b1{fill:var(--grad-1)}.cover .b2{fill:var(--grad-2)}.cover .b3{fill:var(--ink)}.cover .b4{fill:var(--accent-soft)}
+.cover .cut line{stroke:var(--surface);stroke-width:1.2}.cover .cut circle{fill:var(--surface)}

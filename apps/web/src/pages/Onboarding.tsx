@@ -27,6 +27,14 @@ export function OnboardingPage() {
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto" }}>
+      <svg className="cover" viewBox="0 0 560 150" aria-hidden="true" focusable="false">
+        <rect className="b2" x="388" y="-12" width="180" height="174" rx="22" />
+        <rect className="b3" x="300" y="32" width="72" height="100" rx="16" />
+        <rect className="b1" x="336" y="-12" width="36" height="36" rx="16" />
+        <rect className="b4" x="496" y="118" width="56" height="44" rx="16" />
+        <g className="cut"><line x1="414" y1="116" x2="478" y2="34" /><line x1="478" y1="34" x2="530" y2="106" /><line x1="530" y1="106" x2="414" y2="116" />
+          <circle cx="478" cy="34" r="4" /><circle cx="530" cy="106" r="4" /><circle cx="414" cy="116" r="8" /></g>
+      </svg>
       <h1>{t.onboarding.title}</h1>
       <p className="lead" style={{ color: "var(--ink-2)" }}>{t.onboarding.lead}</p>
 
