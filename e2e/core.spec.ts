@@ -123,6 +123,7 @@ test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
   await d.getByLabel(/Nazwisko/).fill("Cofnij");
   await d.getByLabel(/PESEL/).fill("44051401359");
   await d.getByRole("button", { name: "Zapisz osobę" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Jan Cofnij" }).getByText("Więcej", { exact: true }).click();
   await page.getByRole("button", { name: /^Usuń: Jan Cofnij/ }).click();
   await expect(page.getByText("Usunięto: Jan Cofnij.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
@@ -178,7 +179,6 @@ test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
   const card = page.locator("section", { hasText: "Projekt do usunięcia" });
   await card.getByText("Więcej", { exact: true }).click();
   await card.getByRole("button", { name: "Usuń projekt", exact: true }).click();
-  await card.getByRole("button", { name: /^Usuń projekt „/ }).click();
   await expect(page.getByText("Usunięto: Projekt do usunięcia.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(page.getByRole("heading", { name: "Projekt do usunięcia" })).toBeVisible();

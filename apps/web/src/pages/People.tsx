@@ -141,7 +141,7 @@ export function PeoplePage() {
               <li key={p.id}>
                 <strong>{p.firstName} {p.lastName}</strong> · {t.hr.born} <span className="mono">{formatDate(p.birthDate)}</span> · {t.hr.age(ageOn(p.birthDate, today()))} {ageOn(p.birthDate, today()) < 18 && <Badge tone="warn">{t.hr.minorBadge}</Badge>} <Badge>{t.hr.zusOptions[p.zus].split(" (")[0]}</Badge>{" "}
                 <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>{" "}
-                <Button variant="line" aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button>
+                <details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => void removePerson(p.id)}>{t.hr.remove}</Button></details>
               </li>
             ))}
           </ul>

@@ -94,7 +94,6 @@ export function ProjectsPage() {
     if (p) { setEditing(p); setParams({}, { replace: true }); }
   }, [editId, projects, setParams]);
   const [shifting, setShifting] = useState<Project | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
   const add = <Button variant="accent" onClick={() => setAdding(true)}>{t.projects.new}</Button>;
   return (
     <>
@@ -128,15 +127,7 @@ export function ProjectsPage() {
                 </table>
               </div>
               <ProjectExtras project={p} />
-              {removing === p.id ? (
-                <div role="group" aria-label={t.projects.removeConfirm(p.name)}>
-                  {docs.some((d) => d.projectId === p.id) && <p role="alert">{t.projects.removeBlocked(docs.filter((d) => d.projectId === p.id).length)}</p>}
-                  <div className="actions">
-                    <Button variant="dark" onClick={async () => { await removeProject(p.id); setRemoving(null); }}>{t.projects.removeConfirm(p.name)}</Button>
-                    <Button variant="line" onClick={() => setRemoving(null)}>{t.projects.removeKeep}</Button>
-                  </div>
-                </div>
-              ) : <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" onClick={() => setRemoving(p.id)}>{t.projects.remove}</Button></details></div>}
+              <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary><Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
             </Card>
           </section>
         );

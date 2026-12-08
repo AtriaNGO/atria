@@ -17,3 +17,7 @@ Otwarte:
 
 ## Aktualizacja po poprawkach
 Naprawione dodatkowo: formularz projektu (rzadkie pola pod „Więcej szczegółów”, widoczne ≤7 pól), „Cofnij” po usunięciu osoby i wyposażenia (toast w store, test E2E). Otwarte: formularz dokumentu i delegacji (kroki), cofnij dla projektu/organizacji, stany ładowanie/błąd per strona.
+
+## Ponowny przegląd (commit 49b144f): werdykt UX TAK, zero „blokuje”
+Blokery (budżet pól, Cofnij) uznane za zamknięte. Po przeglądzie naprawiono: usunięcie projektu w jednym kroku z Cofnij, „Usuń” osoby w menu „Więcej”.
+Otwarte (ważne/drobne): pola pozycji budżetu i księgowania ręcznego (liczba pól, oznaczenia, błędy przy polu), delegacje bez edycji/usuwania, dwa toasty naraz (Dokumenty i globalny), axe nie obejmuje otwartych formularzy, ujednolicenie „Więcej”.
