@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Field, PageHead, FilterBar, FilterSele
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -55,6 +56,7 @@ function NewItem({ onClose }: { onClose: () => void }) {
 
 export function EquipmentPage() {
   const { equipment, writeOffEquipment, removeEquipment } = useStore();
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const rows = [...equipment].sort((a, b) => a.number.localeCompare(b.number, "pl", { numeric: true }));
   const totals = equipmentTotals(equipment);
@@ -86,7 +88,7 @@ export function EquipmentPage() {
                     <td data-label={t.equipment.status}>{e.writtenOff ? <Badge tone="warn">{t.equipment.writtenOff(formatDate(e.writtenOff))}</Badge> : <Badge tone="ok">{t.equipment.inUse}</Badge>}</td>
                     <td className="actions">
                       <Button variant="line" onClick={() => writeOffEquipment(e.id, e.writtenOff ? undefined : today())}>{e.writtenOff ? t.equipment.restore : t.equipment.writeOff}</Button>
-                      <button type="button" className="iconbtn icon-del" title={t.equipment.remove} aria-label={`${t.equipment.remove}: ${e.name}`} onClick={() => void removeEquipment(e.id)}><Trash2 aria-hidden="true" /></button>
+                      <button type="button" className="iconbtn icon-del" title={t.equipment.remove} aria-label={`${t.equipment.remove}: ${e.name}`} onClick={() => confirm.ask(`${e.number} ${e.name}`, () => removeEquipment(e.id))}><Trash2 aria-hidden="true" /></button>
                     </td>
                   </tr>
                 ))}
@@ -96,6 +98,7 @@ export function EquipmentPage() {
         </>
       )}
       {open && <NewItem onClose={() => setOpen(false)} />}
+      {confirm.dialog}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { budgetReport, shiftRange, isProjectCost, parseMoney, projectWarnings, t
 import { Badge, Button, Card, EmptyState, Field, PageHead, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 import { AppWizard } from "../Wizard";
 import { ProjectExtras } from "./ProjectExtras";
 
@@ -103,6 +104,7 @@ function ShiftSheet({ project, onClose }: { project: Project; onClose: () => voi
 
 export function ProjectsPage() {
   const { projects, docs, removeProject } = useStore();
+  const confirm = useConfirm();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [params, setParams] = useSearchParams();
@@ -180,7 +182,7 @@ export function ProjectsPage() {
               </div>
               </>}
               {tab !== "budget" && <ProjectExtras project={p} part={tab} />}
-              <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => void removeProject(p.id)}>{t.projects.remove}</Button></details></div>
+              <div className="actions"><Button variant="line" onClick={() => setEditing(p)}>{t.projects.edit}</Button><details className="more"><summary className="at-btn at-btn-line">{t.common.more}</summary>{p.lines.length > 1 && <Button variant="line" onClick={() => setShifting(p)}>{t.projects.shiftBtn}</Button>}<Button variant="line" onClick={() => confirm.ask(p.name, () => removeProject(p.id))}>{t.projects.remove}</Button></details></div>
             </Card>
             </section>
           </div>
@@ -189,6 +191,7 @@ export function ProjectsPage() {
       {adding && <ProjectForm onClose={() => setAdding(false)} />}
       {shifting && <ShiftSheet project={shifting} onClose={() => setShifting(null)} />}
       {editing && <ProjectForm project={editing} onClose={() => setEditing(null)} />}
+      {confirm.dialog}
     </>
   );
 }

@@ -2,12 +2,15 @@ import { journal } from "@atria/domain";
 import { EmptyState, PageHead, FilterBar } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
 
 export function JournalPage() {
   const { docs } = useStore();
   const rows = journal(docs);
   const f = useFilters();
+  const acts = useDocActions();
+  const byNumber = new Map(docs.map((d) => [d.number, d]));
   const shown = f.apply(rows, { text: (r) => [r.number, r.debit, r.credit], date: (r) => r.date, amount: (r) => r.amount });
   return (
     <>
@@ -18,7 +21,7 @@ export function JournalPage() {
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.journal.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack">
             <caption className="sr-only">{t.journal.title}</caption>
-            <thead><tr><th>{t.documents.cols.date}</th><th>{t.documents.cols.number}</th><th>{t.journal.debit}</th><th>{t.journal.credit}</th><th className="num">{t.documents.cols.amount}</th></tr></thead>
+            <thead><tr><th>{t.documents.cols.date}</th><th>{t.documents.cols.number}</th><th>{t.journal.debit}</th><th>{t.journal.credit}</th><th className="num">{t.documents.cols.amount}</th><th><span className="sr-only">{t.edit.title}</span></th></tr></thead>
             <tbody>
               {shown.map((r, i) => (
                 <tr key={i}>
@@ -27,6 +30,7 @@ export function JournalPage() {
                   <td data-label={t.journal.debit} className="mono">{r.debit}</td>
                   <td data-label={t.journal.credit} className="mono">{r.credit}</td>
                   <td data-label={t.documents.cols.amount} className="num">{formatMoney(r.amount)}</td>
+                  <td className="actions">{byNumber.get(r.number) && acts.buttons(byNumber.get(r.number)!)}</td>
                 </tr>
               ))}
             </tbody>
@@ -34,6 +38,7 @@ export function JournalPage() {
         </div>
         </>
       )}
+      {acts.dialogs}
     </>
   );
 }

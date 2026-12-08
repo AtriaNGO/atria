@@ -2,6 +2,22 @@ import { formatMoney } from "@atria/domain";
 
 export const pl = {
   app: { name: "Atria", skip: "Przejdź do treści", demo: "Wersja demo. Nie wpisuj prawdziwych danych osobowych.", example: "Przykład" },
+  edit: {
+    title: "Edytuj", description: "Opis", dueDate: "Termin płatności", category: "Kategoria w zestawieniu", save: "Zapisz zmiany", errNumberUsed: "Ten numer ma już inny dokument.",
+    amountHint: "Nowa kwota zmieni wszystkie zapisy tego dokumentu.", amountLocked: (a: string) => `Kwota ${a} wynika z umowy i składek. Aby ją zmienić, usuń rachunek i wystaw go ponownie.`,
+    auditNote: "Każda zmiana zapisze się w historii zmian: kto, kiedy i co poprawił.",
+    deleteItemTitle: "Na pewno usunąć?", deleteItemText: (n: string) => `Usuniesz: ${n}. Usunięcie zapisze się w historii zmian. Przez chwilę będzie można je cofnąć.`,
+    deleteTitle: "Usunąć dokument?", deleteConfirm: "Tak, usuń", deleteText: (n: string, who: string, a: string) => `Usuniesz dokument ${n} (${who}, ${a}) razem z jego zapisami w księgach. Usunięcie zapisze się w historii zmian. Przez chwilę będzie można je cofnąć.`,
+  },
+  audit: {
+    title: "Historia zmian", lead: "Każde dodanie, edycja i usunięcie w tej organizacji. Wpisów nie można zmienić ani usunąć.",
+    actorLocal: "Użytkownik tego urządzenia", sampleLoaded: (n: number) => `Wczytano dane przykładowe (${n} dokumentów)`, backupRestored: (n: number) => `Wczytano kopię zapasową (${n} dokumentów)`,
+    actions: { create: "Dodanie", update: "Edycja", delete: "Usunięcie", event: "Zdarzenie" } as Record<string, string>,
+    entities: { document: "Dokument", project: "Projekt", application: "Wniosek", person: "Osoba", letter: "Pismo", equipment: "Wyposażenie", draft: "Szkic", organization: "Organizacja", data: "Dane" } as Record<string, string>,
+    cols: { when: "Kiedy", who: "Kto", what: "Co", item: "Pozycja", changes: "Zmiany" },
+    fields: { number: "Numer", date: "Data", counterparty: "Kontrahent", description: "Opis", amount: "Kwota", paid: "Zapłacone", entries: "Zapisy księgowe", dueDate: "Termin płatności", projectId: "Projekt", lineId: "Pozycja budżetu", name: "Nazwa", firstName: "Imię", lastName: "Nazwisko", subject: "Temat", party: "Adresat lub nadawca", replied: "Odpowiedziano", status: "Stan", value: "Wartość", holder: "Osoba", location: "Miejsce", writtenOff: "Wycofane", uepik: "Kategoria", lines: "Pozycje budżetu", indicators: "Wskaźniki", contributions: "Wkład własny", grant: "Dotacja" } as Record<string, string>,
+    empty: "Brak wpisów w historii.", searchPh: "Szukaj (pozycja, pole, wartość)",
+  },
   filters: { docKinds: { FZ: "Faktury kosztowe", FS: "Faktury sprzedaży", WB: "Wyciągi bankowe", RK: "Raporty kasowe", UZ: "Rachunki do umów", PK: "Polecenia księgowania i delegacje", BO: "Bilans otwarcia" } as Record<string, string>, statuses: { paid: "Rozliczone", open: "Do zapłaty lub otrzymania", overdue: "Po terminie" } as Record<string, string>,
     search: "Szukaj (kontrahent, opis, numer)", searchJournal: "Szukaj (numer dowodu, konto)", searchEquipment: "Szukaj (nazwa, numer, osoba, miejsce)", searchLetters: "Szukaj (temat, nadawca, numer)", searchCounterparty: "Szukaj kontrahenta", person: "Osoba", searchSimple: "Szukaj", from: "Data od", to: "Data do", amountMin: "Kwota od", amountMax: "Kwota do", clear: "Wyczyść filtry", kind: "Rodzaj", status: "Stan", all: "Wszystkie", project: "Projekt", direction: "Kierunek", results: (n: number, all: number) => (n === all ? `${all} pozycji` : `${n} z ${all}`) },
   period: { label: "Okres", month: "Miesiąc", range: "Zakres", year: "Cały rok", hintRange: "Kliknij miesiąc początkowy i końcowy.", months: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"] as const },

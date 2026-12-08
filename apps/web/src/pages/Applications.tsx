@@ -6,6 +6,7 @@ import { Badge, Button, Card, EmptyState, Field, PageHead } from "@atria/ui";
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 
 const TONE: Record<ApplicationStatus, "ok" | "warn" | "bad" | "info"> = { draft: "info", submitted: "warn", awarded: "ok", rejected: "bad" };
 
@@ -47,6 +48,7 @@ function NewApplication({ onClose }: { onClose: () => void }) {
 
 export function ApplicationsPage() {
   const { applications, setApplicationStatus, removeApplication, createProjectFromApplication } = useStore();
+  const confirm = useConfirm();
   const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
   const sum = applicationSummary(applications);
@@ -74,7 +76,7 @@ export function ApplicationsPage() {
                   <span className="grow" />
                   {canCreateProject(a) && <Button variant="accent" onClick={async () => { const id = await createProjectFromApplication(a.id); if (id) navigate(`/projekty?edytuj=${id}`); }}>{t.applications.createProject}</Button>}
                   {a.projectId && <Link className="at-btn at-btn-line" to="/projekty">{t.applications.openProject}</Link>}
-                  <button type="button" className="iconbtn" title={t.applications.remove} aria-label={`${t.applications.remove}: ${a.name}`} onClick={() => void removeApplication(a.id)}><Trash2 aria-hidden="true" /></button>
+                  <button type="button" className="iconbtn" title={t.applications.remove} aria-label={`${t.applications.remove}: ${a.name}`} onClick={() => confirm.ask(a.name, () => removeApplication(a.id))}><Trash2 aria-hidden="true" /></button>
                 </div>
               </Card>
             ))}
@@ -82,6 +84,7 @@ export function ApplicationsPage() {
         </>
       )}
       {adding && <NewApplication onClose={() => setAdding(false)} />}
+      {confirm.dialog}
     </>
   );
 }

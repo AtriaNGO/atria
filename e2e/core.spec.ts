@@ -131,7 +131,11 @@ test("projekt: przesunięcie środków mieści się w limicie, większe jest odr
   await form.getByRole("button", { name: "Zapisz projekt" }).click();
   await expect(form).toBeHidden();
   const card = page.getByRole("region", { name: "Projekt E2E" });
-  await card.getByText("Więcej", { exact: true }).click();
+  // Po zapisie lista projektów przerysowuje się (nowy projekt staje się wybrany); ponawiamy otwarcie menu „Więcej”.
+  await expect(async () => {
+    if (!(await card.getByRole("button", { name: "Przesuń środki" }).isVisible())) await card.getByText("Więcej", { exact: true }).click();
+    await expect(card.getByRole("button", { name: "Przesuń środki" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
   await card.getByRole("button", { name: "Przesuń środki" }).click();
   const shift = page.getByRole("dialog");
   await shift.getByLabel("Kwota").fill("500,00");
@@ -154,6 +158,7 @@ test("kadry: usunięcie osoby można cofnąć", async ({ page }) => {
   await next(d, 2);
   await d.getByRole("button", { name: "Zapisz osobę" }).click();
   await page.getByRole("button", { name: /^Usuń: Jan Cofnij/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Tak, usuń" }).click();
   await expect(page.getByText("Usunięto: Jan Cofnij.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(page.getByText("Jan Cofnij").first()).toBeVisible();
@@ -189,7 +194,7 @@ test("migracja: baza w wersji 1 przechodzi do bieżącej bez utraty dokumentów"
       req.onsuccess = () => { const out = { version: db.version, stores, docs: req.result }; db.close(); res(out); };
     };
   }));
-  expect(info.version).toBe(80);
+  expect(info.version).toBe(90);
   expect(info.docs).toBe(1);
   for (const s of ["organizations", "projects", "applications", "people", "letters", "equipment"]) expect(info.stores).toContain(s);
 });
@@ -210,6 +215,7 @@ test("projekt: usunięcie projektu można cofnąć", async ({ page }) => {
   const card = page.locator("section", { hasText: "Projekt do usunięcia" });
   await card.getByText("Więcej", { exact: true }).click();
   await card.getByRole("button", { name: "Usuń projekt", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Tak, usuń" }).click();
   await expect(page.getByText("Usunięto: Projekt do usunięcia.")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(page.getByRole("heading", { name: "Projekt do usunięcia", level: 2 })).toBeVisible();
@@ -227,4 +233,24 @@ test("okno dodawania: Escape przy wpisanych danych pyta o odrzucenie, a fokus tr
   await page.keyboard.press("Escape");
   await expect(page.getByRole("alertdialog")).toBeHidden();
   await expect(dialog).toBeVisible();
+});
+
+test("edycja i usunięcie dokumentu z potwierdzeniem; obie czynności w historii zmian", async ({ page }) => {
+  await page.getByRole("button", { name: /Otwórz przykład: pełna księgowość/ }).click();
+  await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible();
+  await page.goto("/#/darowizny");
+  const row = page.getByRole("row", { name: /Maria Szczodra/ });
+  await row.getByRole("button", { name: /^Edytuj:/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Kontrahent").fill("Maria Szczodra-Nowak");
+  await dialog.getByRole("button", { name: "Zapisz zmiany" }).click();
+  await expect(page.getByRole("row", { name: /Maria Szczodra-Nowak/ })).toBeVisible();
+  await page.getByRole("row", { name: /Maria Szczodra-Nowak/ }).getByRole("button", { name: /^Usuń/ }).click();
+  const confirm = page.getByRole("dialog");
+  await expect(confirm.getByRole("button", { name: "Anuluj" })).toBeFocused();
+  await confirm.getByRole("button", { name: "Tak, usuń" }).click();
+  await expect(page.getByRole("row", { name: /Maria Szczodra-Nowak/ })).toHaveCount(0);
+  await page.goto("/#/historia");
+  await expect(page.getByRole("row", { name: /Edycja.*Maria Szczodra → Maria Szczodra-Nowak/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Usunięcie.*Maria Szczodra-Nowak/ })).toBeVisible();
 });

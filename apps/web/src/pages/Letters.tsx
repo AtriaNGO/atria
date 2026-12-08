@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, FilterBa
 import { AppWizard } from "../Wizard";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -57,6 +58,7 @@ function NewLetter({ onClose }: { onClose: () => void }) {
 
 export function LettersPage() {
   const { letters, setLetterReplied, removeLetter } = useStore();
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | LetterDirection>("all");
   const now = today();
@@ -93,7 +95,7 @@ export function LettersPage() {
                     </span>
                     <span className="reg-act">
                       {l.direction === "in" && l.replyDue && <Button variant="line" className="at-btn-sm" onClick={() => setLetterReplied(l.id, !l.replied)}>{l.replied ? t.letters.markOpen : t.letters.markReplied}</Button>}
-                      <button type="button" className="iconbtn icon-del" title={t.letters.remove} aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => void removeLetter(l.id)}><Trash2 aria-hidden="true" /></button>
+                      <button type="button" className="iconbtn icon-del" title={t.letters.remove} aria-label={`${t.letters.remove}: ${l.subject}`} onClick={() => confirm.ask(`${l.number} ${l.subject}`, () => removeLetter(l.id))}><Trash2 aria-hidden="true" /></button>
                     </span>
                   </li>
                 );
@@ -103,6 +105,7 @@ export function LettersPage() {
         </>
       )}
       {open && <NewLetter onClose={() => setOpen(false)} />}
+      {confirm.dialog}
     </>
   );
 }

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Button, useFocusTrap } from "@atria/ui";
 import { OrgSwitcher } from "./OrgSwitcher";
-import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop, Wallet } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility, Settings, Landmark, BookOpen, Briefcase, CalendarClock, Users, ListTree, HeartHandshake, TrendingUp, FileSignature, UserRound, Plane, ScrollText, Mail, FileType, Laptop, Wallet, History } from "lucide-react";
 import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
@@ -24,6 +24,7 @@ const PeoplePage = lazy(() => import("./pages/People").then((m) => ({ default: m
 const LettersPage = lazy(() => import("./pages/Letters").then((m) => ({ default: m.LettersPage })));
 const DocumentCardPage = lazy(() => import("./pages/DocumentCard").then((m) => ({ default: m.DocumentCardPage })));
 const EquipmentPage = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentPage })));
+const AuditLogPage = lazy(() => import("./pages/AuditLog").then((m) => ({ default: m.AuditLogPage })));
 const TemplatesPage = lazy(() => import("./pages/Templates").then((m) => ({ default: m.TemplatesPage })));
 const DelegationsPage = lazy(() => import("./pages/Delegations").then((m) => ({ default: m.DelegationsPage })));
 const AnnualPage = lazy(() => import("./pages/Annual").then((m) => ({ default: m.AnnualPage })));
@@ -102,6 +103,7 @@ function Shell() {
         <Link className="brand" to="/" aria-label={t.common.homeLink}><img className="logo-light" src="brand/atria-logo.svg" alt="" width="126" height="40" /><img className="logo-dark" src="brand/atria-logo-na-ciemne.svg" alt="" width="126" height="40" /></Link>
         <div className="right">
           <button className="iconbtn" aria-label={t.common.a11y} title={t.common.a11y} onClick={() => { setOpen(false); setPanel(true); }}><Accessibility /></button>
+          {org && <NavLink className="iconbtn" to="/historia" end aria-label={t.audit.title} title={t.audit.title}><History aria-hidden /></NavLink>}
           {org && <NavLink className="iconbtn" to="/ustawienia" end aria-label={t.nav.settings} title={t.nav.settings}><Settings aria-hidden /></NavLink>}
         </div>
       </header>
@@ -136,6 +138,7 @@ function Shell() {
           <Route path="/delegacje" element={<DelegationsPage />} />
           <Route path="/dokumenty/:id/opis" element={<DocumentCardPage />} />
           <Route path="/wyposazenie" element={<EquipmentPage />} />
+          <Route path="/historia" element={<AuditLogPage />} />
           <Route path="/wzory" element={<TemplatesPage />} />
           <Route path="/pisma" element={<LettersPage />} />
           <Route path="/kadry" element={<PeoplePage />} />

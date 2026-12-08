@@ -1,4 +1,4 @@
-import { FileText, Trash2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DEFAULT_CHART, nextNumber, parseMoney, type Entry } from "@atria/domain";
@@ -6,6 +6,7 @@ import { Badge, Button, EmptyState, Field, NumberField, PageHead, FilterBar, Fil
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
 
 type NewKind = "FZ" | "FS" | "PK" | "BO";
@@ -141,8 +142,9 @@ function NewInvoice({ kind, onKind, onClose }: { kind: "FZ" | "FS"; onKind: (k: 
 }
 
 export function DocumentsPage() {
-  const { docs, projects, loading, pay, unpay, removeDocument, restoreDocument } = useStore();
+  const { docs, projects, loading, pay, unpay } = useStore();
   const f = useFilters();
+  const acts = useDocActions();
   const [status, setStatus] = useState("");
   const [proj, setProj] = useState("");
   const [adding, setAdding] = useState<NewKind | null>(null);
@@ -192,8 +194,7 @@ export function DocumentsPage() {
                       </span>
                     )}
                   </td>
-                  <td data-label={t.docCard.title} className="actions"><Link className="iconbtn icon-act" to={`/dokumenty/${d.id}/opis`} title={t.docCard.title} aria-label={`${t.docCard.title} ${d.number}`}><FileText aria-hidden /></Link>
-                    <button type="button" className="iconbtn icon-del" title={t.documents.remove} aria-label={`${t.documents.remove} ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) { setUndo(() => async () => { await restoreDocument(gone); }); setToast(t.toast.removed); } }}><Trash2 aria-hidden="true" /></button></td>
+                  <td data-label={t.docCard.title} className="actions"><Link className="iconbtn icon-act" to={`/dokumenty/${d.id}/opis`} title={t.docCard.title} aria-label={`${t.docCard.title} ${d.number}`}><FileText aria-hidden /></Link>{acts.buttons(d)}</td>
                 </tr>
               ))}
             </tbody>
@@ -201,6 +202,7 @@ export function DocumentsPage() {
         </div>
         </>
       )}
+      {acts.dialogs}
       {adding && adding !== "PK" && adding !== "BO" && <NewInvoice kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.added); }} />}
       {(adding === "PK" || adding === "BO") && <ManualEntry kind={adding} onKind={setAdding} onClose={(saved) => { setAdding(null); if (saved) setToast(t.toast.addedPk); }} />}
       <div className={toast ? "toast" : "toast sr-only"} role="status">{toast}{undo && <> <Button variant="line" onClick={async () => { await undo(); setUndo(null); setToast(""); }}>{t.toast.undo}</Button></>}</div>

@@ -185,3 +185,18 @@ export function Wizard({ title, titleId, steps, summary, saveLabel, onSave, onCl
     </Sheet>
   );
 }
+
+/** Potwierdzenie działania nieodwracalnego (usunięcie). Fokus startuje na „Anuluj”, Escape zamyka. */
+export function ConfirmDialog({ title, text, confirmLabel, cancelLabel, onConfirm, onClose }: { title: string; text: string; confirmLabel: string; cancelLabel: string; onConfirm: () => void | Promise<void>; onClose: () => void }) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { cancelRef.current?.focus(); }, []);
+  return (
+    <Sheet title={title} titleId="confirm-h" onClose={onClose}>
+      <p className="confirm-text">{text}</p>
+      <div className="actions confirm-actions">
+        <button type="button" className="at-btn at-btn-danger" onClick={async () => { await onConfirm(); onClose(); }}>{confirmLabel}</button>
+        <button type="button" ref={cancelRef} className="at-btn at-btn-line" onClick={onClose}>{cancelLabel}</button>
+      </div>
+    </Sheet>
+  );
+}

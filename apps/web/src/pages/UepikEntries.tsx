@@ -4,6 +4,7 @@ import { Badge, Button, EmptyState, Field, NumberField, PageHead, FilterBar, Fil
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -71,6 +72,7 @@ export function UepikEntriesPage() {
   const { docs } = useStore();
   const [adding, setAdding] = useState(false);
   const f = useFilters();
+  const acts = useDocActions();
   const list = docs.filter((d) => d.uepik).sort((a, b) => b.date.localeCompare(a.date));
   const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => (d.uepik?.revenue ? `r:${d.uepik.revenue}` : `c:${d.uepik?.cost ?? ""}`) });
   const kindOpts = [{ value: "", label: t.filters.all }, { value: "r:", label: t.uepik.revenue }, ...Object.entries(t.uepik.revenues).map(([k, v]) => ({ value: `r:${k}`, label: `— ${v}` })), { value: "c:", label: t.uepik.cost }, ...Object.entries(t.uepik.costs).map(([k, v]) => ({ value: `c:${k}`, label: `— ${v}` }))];
@@ -83,7 +85,7 @@ export function UepikEntriesPage() {
         <FilterBar search={f.search} onSearch={f.setSearch} dateFrom={f.from} dateTo={f.to} onDates={f.setDates} amountMin={f.min} amountMax={f.max} onAmounts={f.setAmounts} count={shown.length} total={list.length} onClear={f.clear} texts={t.filters} extra={<FilterSelect label={t.filters.kind} value={f.kind} onChange={f.setKind} options={kindOpts} />} />
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t.uepik.title} style={{ ["--table-offset" as string]: "380px" }}>
           <table className="at-table stack"><caption className="sr-only">{t.uepik.title}</caption>
-            <thead><tr><th>{t.uepik.doc}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th><th className="num">{t.uepik.amount}</th><th /></tr></thead>
+            <thead><tr><th>{t.uepik.doc}</th><th>{t.uepik.dateCol}</th><th>{t.uepik.who}</th><th>{t.uepik.what}</th><th className="num">{t.uepik.amount}</th><th /><th><span className="sr-only">{t.edit.title}</span></th></tr></thead>
             <tbody>{shown.map((d) => (
               <tr key={d.id}>
                 <th scope="row" data-label={t.uepik.doc} className="mono">{d.number}</th>
@@ -92,12 +94,14 @@ export function UepikEntriesPage() {
                 <td data-label={t.uepik.what}>{d.description}</td>
                 <td data-label={t.uepik.amount} className="num">{formatMoney(d.amount)}</td>
                 <td><Badge tone={d.uepik?.revenue ? "ok" : "info"}>{d.uepik?.revenue ? t.uepik.revenue : t.uepik.cost}</Badge></td>
+                <td className="actions">{acts.buttons(d)}</td>
               </tr>))}
             </tbody>
           </table>
         </div>
         </>
       )}
+      {acts.dialogs}
       {adding && <NewEntry onClose={() => setAdding(false)} />}
     </>
   );

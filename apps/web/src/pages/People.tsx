@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Field, NumberField, PageHead, Sheet } 
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -139,6 +140,7 @@ function PersonDocs({ person, onClose }: { person: Person; onClose: () => void }
 
 export function PeoplePage() {
   const { people, docs, removePerson } = useStore();
+  const confirm = useConfirm();
   const [sheet, setSheet] = useState<"person" | "bill" | null>(null);
   const [docsFor, setDocsFor] = useState<Person | null>(null);
   const bills = docs.filter((d) => d.payroll);
@@ -165,7 +167,7 @@ export function PeoplePage() {
                 <div className="item-foot">
                   <Button variant="line" onClick={() => setDocsFor(p)}>{t.hr.docs.button}</Button>
                   <span className="grow" />
-                  <button type="button" className="iconbtn" title={t.hr.remove} aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => void removePerson(p.id)}><Trash2 aria-hidden="true" /></button>
+                  <button type="button" className="iconbtn" title={t.hr.remove} aria-label={`${t.hr.remove}: ${p.firstName} ${p.lastName}`} onClick={() => confirm.ask(`${p.firstName} ${p.lastName}`, () => removePerson(p.id))}><Trash2 aria-hidden="true" /></button>
                 </div>
               </Card>
             ))}
@@ -187,6 +189,7 @@ export function PeoplePage() {
       {docsFor && <PersonDocs person={docsFor} onClose={() => setDocsFor(null)} />}
       {sheet === "person" && <NewPerson onClose={() => setSheet(null)} />}
       {sheet === "bill" && <NewBill people={people} onClose={() => setSheet(null)} />}
+      {confirm.dialog}
     </>
   );
 }

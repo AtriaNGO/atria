@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { t } from "@atria/i18n";
-import { AuthService, createDexieRepositories, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, SAMPLE_VERSION, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
+import { AuthService, createDexie, createMemoryAudit, withAudit, type AuditEntry, type AuditRepository, exportOrganization, importBackup, summarizeBackup, type Backup, type BackupSummary, SAMPLE_ORG, SAMPLE_UEPIK_ORG, SAMPLE_VERSION, seedBundle, seedUepikBundle, type SeedBundle, type Repositories } from "@atria/data";
 import { BANK_ACCOUNT, isProjectCost, shiftFunds, type ShiftError, canCreateProject, closingNumber, isClosingDoc, postOperation, postPayment, postPurchaseInvoice, postReceipt, postSalesInvoice, type Entry, type UepikData, type Person, calcPayroll, postContract, postDelegation, type PayrollInput, type Application, type ApplicationStatus, type Document, type Letter, type DocDraft, type Equipment, type Operation, type Organization, type Project } from "@atria/domain";
 
 interface Store {
+  /** Historia zmian bieżącej organizacji (od najnowszych). */
+  listAudit(): Promise<AuditEntry[]>;
   /** Terminy oznaczone jako zrobione (identyfikatory), zapisane lokalnie dla organizacji. */
   doneDeadlines: string[];
   toggleDeadline(id: string): void;
@@ -55,6 +57,8 @@ interface Store {
   /** Cofa oznaczenie zapłaty (zostaje samo księgowanie faktury). */
   unpay(id: string): Promise<void>;
   removeDocument(id: string): Promise<Document | null>;
+  /** Zapisuje poprawiony dokument (zmiana trafia do historii z polami przed i po). */
+  updateDocument(d: Document): Promise<void>;
   restoreDocument(d: Document): Promise<void>;
   closeYear(entries: Document["entries"]): Promise<void>;
   reopenYear(): Promise<void>;
@@ -77,7 +81,10 @@ function markSampleDone(orgId: string) {
 }
 
 export function StoreProvider({ children, repos }: { children: ReactNode; repos?: Repositories }) {
-  const r = useMemo(() => repos ?? createDexieRepositories(), [repos]);
+  // Surowe repozytoria (dane przykładowe, kopia) i repozytoria z historią zmian (każda czynność użytkownika).
+  const base = useMemo<{ raw: Repositories; audit: AuditRepository }>(() => (repos ? { raw: repos, audit: createMemoryAudit() } : (() => { const d = createDexie(); return { raw: d.repos, audit: d.audit }; })()), [repos]);
+  const r = useMemo(() => withAudit(base.raw, base.audit, () => t.audit.actorLocal), [base]);
+  const logEvent = useCallback((org: string, label: string) => base.audit.add({ id: crypto.randomUUID(), organizationId: org, at: new Date().toISOString(), actor: t.audit.actorLocal, action: "event", entity: "data", entityId: org, label }), [base]);
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [orgId, setOrgId] = useState<string | null>(() => AuthService.current().organizationId);
   const [docs, setDocs] = useState<Document[]>([]);
@@ -128,19 +135,22 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
   const switchOrg = async (id: string | null) => { AuthService.switchOrganization(id); setOrgId(id); };
 
   const saveBundle = async (b: SeedBundle) => {
-    for (const d of b.documents) await r.documents.save(d);
-    for (const x of b.projects) await r.projects.save(x);
-    for (const x of b.applications) await r.applications.save(x);
-    for (const x of b.people) await r.people.save(x);
-    for (const x of b.letters) await r.letters.save(x);
-    for (const x of b.equipment) await r.equipment.save(x);
-    for (const x of b.drafts) await r.drafts.save(x);
+    const raw = base.raw;
+    for (const d of b.documents) await raw.documents.save(d);
+    for (const x of b.projects) await raw.projects.save(x);
+    for (const x of b.applications) await raw.applications.save(x);
+    for (const x of b.people) await raw.people.save(x);
+    for (const x of b.letters) await raw.letters.save(x);
+    for (const x of b.equipment) await raw.equipment.save(x);
+    for (const x of b.drafts) await raw.drafts.save(x);
+    const org = b.documents[0]?.organizationId ?? b.projects[0]?.organizationId;
+    if (org) await logEvent(org, t.audit.sampleLoaded(b.documents.length));
   };
   /** Nowa wersja danych przykładowych: dopisz brakujące i usuń dokumenty przykładowe, których już nie ma (tylko identyfikatory „demo-”). */
   const refreshSample = async (orgId: string, regime: "full" | "uepik") => {
     const b = (regime === "uepik" ? seedUepikBundle : seedBundle)(orgId);
     const keep = new Set(b.documents.map((d) => d.id));
-    for (const d of await r.documents.list(orgId)) if (d.id.startsWith("demo-") && !keep.has(d.id)) await r.documents.remove(orgId, d.id);
+    for (const d of await base.raw.documents.list(orgId)) if (d.id.startsWith("demo-") && !keep.has(d.id)) await base.raw.documents.remove(orgId, d.id);
     await saveBundle(b);
   };
   const value: Store = {
@@ -319,6 +329,7 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       await switchOrg(sample.id);
     },
     switchOrg,
+    listAudit: async () => (orgId ? base.audit.list(orgId) : []),
     doneDeadlines,
     toggleDeadline,
     async removeOrg(id) {
@@ -332,7 +343,8 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
     },
     previewBackup: (b) => summarizeBackup(r, b),
     async restoreBackup(b) {
-      const created = await importBackup(r, b);
+      const created = await importBackup(base.raw, b);
+      await logEvent(created.id, t.audit.backupRestored(b.documents.length));
       await reloadOrgs();
       await switchOrg(created.id);
     },
@@ -396,6 +408,11 @@ export function StoreProvider({ children, repos }: { children: ReactNode; repos?
       if (d.delegation) { await r.documents.save({ ...d, paid: false, entries: d.entries.filter((e) => e.debit !== "234") }); await reloadDocs(org.id); return; }
       if (d.kind === "UZ" && d.payroll) { await r.documents.save({ ...d, paid: false, entries: postContract({ gross: d.payroll.gross, employeeZus: d.payroll.employeeZus, pit: d.payroll.pit, employerZus: d.payroll.employerZus }, false) }); await reloadDocs(org.id); return; }
       await r.documents.save({ ...d, paid: false, entries: d.kind === "FS" ? postSalesInvoice(d.amount) : postPurchaseInvoice(d.amount) });
+      await reloadDocs(org.id);
+    },
+    async updateDocument(d) {
+      if (!org) return;
+      await r.documents.save({ ...d, organizationId: org.id });
       await reloadDocs(org.id);
     },
     async removeDocument(id) {

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { AuditEntry, AuditRepository } from "./audit";
 import type { DocDraft, Equipment, Letter, Person, Application, Document, Organization, OrganizationId, Project } from "@atria/domain";
 
 /** Kontrakty repozytoriów. Każde zapytanie o dane jest ograniczone do organizacji (SaaS-ready). */
@@ -69,6 +70,7 @@ class AtriaDb extends Dexie {
   letters!: Table<Letter, string>;
   equipment!: Table<Equipment, string>;
   drafts!: Table<DocDraft, string>;
+  audit!: Table<AuditEntry, string>;
   constructor() {
     super("atria");
     this.version(1).stores({ documents: "id, organizationId, [organizationId+date]" });
@@ -79,12 +81,22 @@ class AtriaDb extends Dexie {
     this.version(6).stores({ letters: "id, organizationId" });
     this.version(7).stores({ equipment: "id, organizationId" });
     this.version(8).stores({ drafts: "id, organizationId" });
+    this.version(9).stores({ audit: "id, organizationId, [organizationId+at]" });
   }
 }
 
 export function createDexieRepositories(): Repositories {
+  return createDexie().repos;
+}
+
+/** Repozytoria IndexedDB i dziennik historii zmian (ta sama baza). */
+export function createDexie(): { repos: Repositories; audit: AuditRepository } {
   const db = new AtriaDb();
-  return {
+  const audit: AuditRepository = {
+    list: (org) => db.audit.where("organizationId").equals(org).reverse().sortBy("at"),
+    add: async (e) => { await db.audit.add(e); },
+  };
+  const repos: Repositories = {
     documents: {
       list: (org) => db.documents.where("organizationId").equals(org).sortBy("date"),
       save: async (doc) => { await db.documents.put(doc); },
@@ -135,9 +147,11 @@ export function createDexieRepositories(): Repositories {
           await db.documents.where("organizationId").equals(id).delete();
           await db.organizations.delete(id);
         });
+        await db.audit.where("organizationId").equals(id).delete();
       },
     },
   };
+  return { repos, audit };
 }
 
 export function createMemoryRepositories(): Repositories {
@@ -196,3 +210,10 @@ export function createMemoryRepositories(): Repositories {
 
 export { seedBundle, seedUepikBundle, type SeedBundle, seedDocuments, seedUepikDocuments, SAMPLE_ORG, SAMPLE_UEPIK_ORG, SAMPLE_VERSION } from "./seed";
 export * from "./backup";
+export * from "./audit";
+
+/** Dziennik historii w pamięci (testy). */
+export function createMemoryAudit(): AuditRepository {
+  const all: AuditEntry[] = [];
+  return { list: async (org) => all.filter((e) => e.organizationId === org).sort((a, b) => b.at.localeCompare(a.at)), add: async (e) => { all.push(e); } };
+}

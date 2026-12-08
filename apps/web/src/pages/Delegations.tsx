@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { calcDelegation, hoursBetween, parseMoney, type Person, type Vehicle } from "@atria/domain";
@@ -6,6 +6,7 @@ import { Button, EmptyState, Field, PageHead, FilterBar, FilterSelect } from "@a
 import { AppWizard } from "../Wizard";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useDocActions } from "../DocActions";
 import { useFilters } from "../useFilters";
 
 const now = () => new Date().toISOString().slice(0, 16);
@@ -71,8 +72,9 @@ function NewDelegation({ people, onClose }: { people: Person[]; onClose: () => v
 }
 
 export function DelegationsPage() {
-  const { people, docs, removeDocument, restoreDocument, pushUndo } = useStore();
+  const { people, docs } = useStore();
   const f = useFilters();
+  const acts = useDocActions();
   const [adding, setAdding] = useState(false);
   const list = docs.filter(isDelegation).sort((a, b) => b.date.localeCompare(a.date));
   const shown = f.apply(list, { text: (d) => [d.number, d.counterparty, d.description], date: (d) => d.date, amount: (d) => d.amount, kind: (d) => d.counterparty });
@@ -93,13 +95,14 @@ export function DelegationsPage() {
                 <td data-label={t.delegations.cols.person}>{d.counterparty}</td>
                 <td data-label={t.delegations.cols.purpose}>{d.description}</td>
                 <td data-label={t.delegations.cols.total} className="num">{formatMoney(d.amount)}</td>
-                <td><button type="button" className="iconbtn icon-del" title={t.delegations.remove} aria-label={`${t.delegations.remove}: ${d.number}`} onClick={async () => { const gone = await removeDocument(d.id); if (gone) pushUndo(t.toast.removedItem(gone.number), async () => { await restoreDocument(gone); }); }}><Trash2 aria-hidden="true" /></button></td>
+                <td className="actions">{acts.buttons(d)}</td>
               </tr>))}
             </tbody>
           </table>
         </div>
         </>
       )}
+      {acts.dialogs}
       {adding && <NewDelegation people={people} onClose={() => setAdding(false)} />}
     </>
   );

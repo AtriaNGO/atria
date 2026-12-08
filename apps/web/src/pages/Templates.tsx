@@ -4,6 +4,7 @@ import { fillTemplate, nextDraftNumber, nextLetterNumber, TEMPLATE_IDS, toWordHt
 import { Badge, Button, Card, Field, NumberField, PageHead } from "@atria/ui";
 import { formatDate, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const VAR_KEYS = ["miejscowosc", "data", "adresat", "temat", "osoba", "podpis"] as const;
@@ -15,6 +16,7 @@ const NUMBERED: TemplateId[] = ["letter", "resolution"];
 
 export function TemplatesPage() {
   const { org, letters, addLetter, drafts, saveDraft, removeDraft, updateOrg } = useStore();
+  const confirm = useConfirm();
   const [id, setId] = useState<TemplateId>("letter");
   const [vars, setVars] = useState<Record<string, string>>({ data: today() });
   const [edited, setEdited] = useState<string | null>(null);
@@ -102,7 +104,7 @@ export function TemplatesPage() {
               {sorted.map((d) => (
                 <li key={d.id} className={d.id === draftId ? "is-open" : undefined}>
                   <button type="button" className="draft-open" title={`${t.templates.names[d.template as TemplateId] ?? d.template} · ${d.number} · ${t.templates.draftUpdated} ${formatDate(d.updatedAt.slice(0, 10))}`} aria-label={`${t.templates.draftOpen}: ${d.name}`} onClick={() => open(d)}>{d.name}</button>
-                  <button type="button" className="draft-del" title={t.templates.draftRemove} aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => removeDraft(d.id)}><X aria-hidden="true" /></button>
+                  <button type="button" className="draft-del" title={t.templates.draftRemove} aria-label={`${t.templates.draftRemove}: ${d.name}`} onClick={() => confirm.ask(d.name, () => removeDraft(d.id))}><X aria-hidden="true" /></button>
                 </li>
               ))}
             </ul>
@@ -122,6 +124,7 @@ export function TemplatesPage() {
         </div>
       </div>
       <pre className="resolution print-only">{full}</pre>
+      {confirm.dialog}
     </>
   );
 }

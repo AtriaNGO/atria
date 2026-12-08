@@ -4,6 +4,7 @@ import { contributionSummary, indicatorState, parseMoney, type ContributionKind,
 import { Badge, Button, Field, Sheet } from "@atria/ui";
 import { formatDate, formatMoney, t } from "@atria/i18n";
 import { useStore } from "../store";
+import { useConfirm } from "../useConfirm";
 
 const TONE: Record<IndicatorState, "ok" | "warn" | "bad" | "info"> = { noValue: "info", done: "ok", aboveMin: "ok", belowAfterEnd: "bad", atRisk: "warn", inProgress: "info" };
 const KINDS: ContributionKind[] = ["financial", "personal", "inkind"];
@@ -59,6 +60,7 @@ function AddContribution({ project, onClose }: { project: Project; onClose: () =
 
 export function ProjectExtras({ project, part }: { project: Project; part: "indicators" | "contributions" }) {
   const { updateProject, pushUndo } = useStore();
+  const confirm = useConfirm();
   const [sheet, setSheet] = useState<"indicator" | "contribution" | null>(null);
   const inds = project.indicators ?? [];
   const cons = project.contributions ?? [];
@@ -101,7 +103,7 @@ export function ProjectExtras({ project, part }: { project: Project; part: "indi
                 <td data-label={t.extras.cKind}>{t.extras.kinds[c.kind]}</td>
                 <td data-label={t.extras.cDate} className="mono">{formatDate(c.date)}</td>
                 <td data-label={t.extras.cAmount} className="num">{formatMoney(c.amount)}</td>
-                <td className="num"><button type="button" className="iconbtn icon-del" title={t.extras.remove} aria-label={`${t.extras.remove}: ${c.description}`} onClick={async () => { await updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) }); pushUndo(t.toast.removedItem(c.description), () => updateProject(project.id, { contributions: cons })); }}><Trash2 aria-hidden="true" /></button></td>
+                <td className="num"><button type="button" className="iconbtn icon-del" title={t.extras.remove} aria-label={`${t.extras.remove}: ${c.description}`} onClick={() => confirm.ask(c.description, async () => { await updateProject(project.id, { contributions: cons.filter((x) => x.id !== c.id) }); pushUndo(t.toast.removedItem(c.description), () => updateProject(project.id, { contributions: cons })); })}><Trash2 aria-hidden="true" /></button></td>
               </tr>))}
             </tbody>
           </table>
@@ -112,6 +114,7 @@ export function ProjectExtras({ project, part }: { project: Project; part: "indi
       </>}
       {sheet === "indicator" && <AddIndicator project={project} onClose={() => setSheet(null)} />}
       {sheet === "contribution" && <AddContribution project={project} onClose={() => setSheet(null)} />}
+      {confirm.dialog}
     </>
   );
 }

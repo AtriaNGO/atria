@@ -125,3 +125,22 @@ describe("dane przykładowe: brak dat z przyszłości", async () => {
     for (const b of [seedBundle(SAMPLE_ORG.id), seedUepikBundle(SAMPLE_UEPIK_ORG.id)]) for (const d of b.documents) expect(d.date <= "2026-12-05", `${d.number} ${d.date}`).toBe(true);
   });
 });
+
+describe("historia zmian", () => {
+  it("dopisuje wpis przy dodaniu, edycji (z polami przed i po) i usunięciu; bez zmian nie dopisuje nic", async () => {
+    const { createMemoryRepositories, createMemoryAudit, withAudit } = await import("./index");
+    const audit = createMemoryAudit();
+    const r = withAudit(createMemoryRepositories(), audit, () => "Test");
+    const d = { id: "d1", organizationId: "A", kind: "FZ" as const, number: "FZ/1", date: "2026-01-02", counterparty: "Darczynca", description: "", amount: 100, paid: true, entries: [] };
+    await r.documents.save(d);
+    await r.documents.save({ ...d, counterparty: "Darczyńca" });
+    await r.documents.save({ ...d, counterparty: "Darczyńca" });
+    await r.documents.remove("A", "d1");
+    const log = await audit.list("A");
+    expect(log.map((e) => e.action).sort()).toEqual(["create", "delete", "update"]);
+    const upd = log.find((e) => e.action === "update")!;
+    expect(upd.changes).toEqual([{ field: "counterparty", before: "Darczynca", after: "Darczyńca" }]);
+    expect(upd.actor).toBe("Test");
+    expect(await audit.list("B")).toHaveLength(0);
+  });
+});
