@@ -1,5 +1,8 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { useId } from "react";
+import "@fontsource/ledger/400.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
 import "./tokens.css";
 import "./components.css";
 import "./layout.css";

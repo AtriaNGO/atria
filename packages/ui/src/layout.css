@@ -49,3 +49,12 @@ table.at-table{width:100%;border-collapse:collapse;background:var(--surface);bor
 .stat{font:600 26px var(--font-mono);margin-top:6px}
 @media(max-width:640px){.org{display:none}.at-table.stack thead{display:none}.at-table.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.at-table.stack td{display:flex;justify-content:space-between;border:0;padding:4px 16px}.at-table.stack td::before{content:attr(data-label);color:var(--ink-3);font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Panel dostępności */
+html[data-text="l"]{font-size:18px}html[data-text="xl"]{font-size:20px}
+html[data-contrast="high"]{--line:var(--line-2);--ink-2:var(--ink);--ink-3:var(--ink)}
+html[data-invert="true"]{filter:invert(1) hue-rotate(180deg)}
+html[data-links="true"] a{text-decoration:underline}
+html[data-spacing="true"] body{line-height:1.9;letter-spacing:.02em;word-spacing:.08em}
+html[data-motion="off"] *{transition:none!important;animation:none!important}
+.a11y-row{display:grid;gap:8px;margin-bottom:var(--space-4)}
+.a11y-row>span{font:600 14px var(--font-sans)}

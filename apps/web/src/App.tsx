@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { LayoutDashboard, FileText, Scale, Menu, X, Moon, Sun } from "lucide-react";
+import { LayoutDashboard, FileText, Scale, Menu, X, Accessibility } from "lucide-react";
+import { A11yPanel, useA11y } from "./a11y";
 import { t } from "@atria/i18n";
 import { StoreProvider, useStore } from "./store";
 import { DocumentsPage } from "./pages/Documents";
@@ -17,10 +18,9 @@ const GROUPS = [
 
 function Shell() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">(() => (localStorage.getItem("atria-theme") as "light" | "dark") ??
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const a11y = useA11y();
+  const [panel, setPanel] = useState(false);
   const { orgName } = useStore();
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("atria-theme", theme); }, [theme]);
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -37,11 +37,10 @@ function Shell() {
         <Link className="brand" to="/">atria</Link>
         <div className="right">
           <span className="org">{orgName}</span>
-          <button className="iconbtn" aria-label={t.nav.theme} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-            {theme === "dark" ? <Sun /> : <Moon />}
-          </button>
+          <button className="iconbtn" aria-label="Dostępność" onClick={() => setPanel(true)}><Accessibility /></button>
         </div>
       </header>
+      {panel && <A11yPanel api={a11y} onClose={() => setPanel(false)} />}
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <nav className="drawer" data-open={open} aria-label="Menu główne" inert={!open}>
         <button className="iconbtn" aria-label={t.nav.close} onClick={() => setOpen(false)}><X /></button>

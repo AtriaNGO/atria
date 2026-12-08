@@ -11,6 +11,8 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/ledger": "^5.3.1",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1"
   },
