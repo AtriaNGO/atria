@@ -4,6 +4,8 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   timeout: 30_000,
-  use: { baseURL: "http://localhost:4173", channel: "chrome", locale: "pl-PL" },
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: { baseURL: "http://localhost:4173", channel: "chrome", locale: "pl-PL", trace: "retain-on-failure" },
   webServer: { command: "pnpm --filter @atria/web exec vite preview --port 4173 --strictPort", url: "http://localhost:4173", reuseExistingServer: true, timeout: 60_000 },
 });

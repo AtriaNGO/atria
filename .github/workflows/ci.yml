@@ -51,3 +51,13 @@ jobs:
       - name: Testy E2E (Chrome z runnera)
         if: steps.scaffold.outputs.present == 'true'
         run: pnpm e2e
+
+      - name: Raport E2E przy błędzie
+        if: failure() && steps.scaffold.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-raport
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
